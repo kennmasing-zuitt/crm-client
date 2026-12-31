@@ -49,9 +49,9 @@ const tone = computed(() =>
     </LDataRow>
     <LDataRow label="Contacts">
       <span v-if="!deal.contacts.length" class="l-muted">None</span>
-      <span v-for="(c, i) in deal.contacts" :key="c.id"
-        ><template v-if="i">, </template><ContactChip :id="c.id" :title="c.title"
-      /></span>
+      <ul v-else class="deal-props-list">
+        <li v-for="c in deal.contacts" :key="c.id"><ContactChip :id="c.id" :title="c.title" /></li>
+      </ul>
     </LDataRow>
     <LDataRow label="Owner">
       <span>{{ deal.owner.name }}</span>
