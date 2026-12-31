@@ -3,15 +3,17 @@ import type { Component } from 'vue';
 import type { PermissionKey } from '@/generated/authz';
 import type { RecordType } from '@/generated/schema';
 
-/** Where an entry sits in the left nav. The order of sections is fixed in src/app/nav.ts. */
+/**
+ * Where an entry sits in the left nav. src/app/nav.ts fixes the order and draws work, customers,
+ * sales and service as one unlabelled block, then Marketing, Insights and Admin (DECISIONS 17).
+ */
 export type NavSection =
-  'work' | 'customers' | 'sales' | 'service' | 'marketing' | 'reports' | 'admin';
+  'work' | 'customers' | 'sales' | 'service' | 'marketing' | 'insights' | 'admin';
 
 /** One entry of a module's <m>.nav.ts: shown only when the user holds `perm`. */
 export interface NavEntry {
   to: string;
   label: string;
-  icon: Component;
   perm: PermissionKey;
   section: NavSection;
 }

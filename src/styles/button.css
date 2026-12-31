@@ -77,16 +77,24 @@
   width: 100%;
 }
 .l-btn:disabled:not(.is-loading),
-.l-btn:disabled:not(.is-loading):hover {
+.l-btn:disabled:not(.is-loading):hover,
+.l-btn[aria-disabled='true'],
+.l-btn[aria-disabled='true']:hover {
   background: var(--page);
   border-color: var(--rule);
   color: var(--support);
   cursor: not-allowed;
 }
 .l-btn-ghost:disabled:not(.is-loading),
-.l-btn-ghost:disabled:not(.is-loading):hover {
+.l-btn-ghost:disabled:not(.is-loading):hover,
+.l-btn-ghost[aria-disabled='true'],
+.l-btn-ghost[aria-disabled='true']:hover {
   background: transparent;
   border-color: transparent;
+}
+.l-btn-icon.l-btn-ghost:disabled,
+.l-btn-icon.l-btn-ghost[aria-disabled='true'] {
+  color: var(--rule-strong);
 }
 .l-btn.is-loading {
   cursor: progress;
@@ -98,36 +106,6 @@
   position: absolute;
   inset: 0;
   margin: auto;
-}
-.l-spinner {
-  display: inline-block;
-  width: var(--icon);
-  height: var(--icon);
-  border: 2px solid var(--rule);
-  border-top-color: currentcolor;
-  border-radius: var(--radius-full);
-  animation: l-spin 700ms linear infinite;
-  color: var(--primary);
-}
-.l-btn .l-spinner {
-  border-color: transparent;
-  border-top-color: currentcolor;
-  border-right-color: currentcolor;
-  color: inherit;
-}
-.l-spinner-lg {
-  width: var(--space-xl);
-  height: var(--space-xl);
-}
-@keyframes l-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .l-spinner {
-    animation-duration: 2s;
-  }
 }
 .l-link-btn {
   border: 0;

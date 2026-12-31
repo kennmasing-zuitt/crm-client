@@ -10,7 +10,7 @@ for (const account of ALL_ACCOUNTS) {
     await expect(page).toHaveURL(new RegExp(`${account.home}$`));
     await expectSignedInAs(page, account.name, account.roleLabel);
     const nav = page.getByRole('navigation', { name: 'Main' });
-    await expect(nav.locator('.l-nav-group a')).toHaveText(account.nav);
+    await expect(nav.locator('.l-nav-group .l-nav-text')).toHaveText(account.nav);
   });
 }
 

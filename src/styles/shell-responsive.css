@@ -31,9 +31,6 @@
     flex: 1;
     min-width: 0;
   }
-  .l-search .l-keycap {
-    display: none;
-  }
   .l-account-btn .l-account-name {
     display: none;
   }

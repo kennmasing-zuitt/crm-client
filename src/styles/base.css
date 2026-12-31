@@ -36,7 +36,6 @@ body {
   font: var(--type-body-md);
   color: var(--ink);
   background: var(--page);
-  font-feature-settings: 'tnum' 1;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -117,6 +116,11 @@ svg {
 }
 .t-num {
   text-align: right;
+  font-feature-settings: 'tnum' 1;
+}
+/* Tabular figures on numbers and money only, never on whole rows, IDs or hyphenated text
+   (DECISIONS 17, a2 graft). */
+.l-fig {
   font-feature-settings: 'tnum' 1;
 }
 .l-err {

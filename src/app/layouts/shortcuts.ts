@@ -1,3 +1,5 @@
+import { typingIn } from '@/lib/dom/typing';
+
 /** Minimal shape of a keydown, so the rule is testable without a DOM. */
 export interface KeyLike {
   key: string;
@@ -5,14 +7,6 @@ export interface KeyLike {
   ctrlKey: boolean;
   altKey: boolean;
   target: EventTarget | null;
-}
-
-function typingIn(target: EventTarget | null): boolean {
-  const el = target as { tagName?: string; isContentEditable?: boolean } | null;
-  if (!el) return false;
-  return (
-    el.isContentEditable === true || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName ?? '')
-  );
 }
 
 /**

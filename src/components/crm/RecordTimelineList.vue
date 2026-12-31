@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 
-import { formatTime } from '@/lib/format/dates';
+import TimelineTag from '../ui/TimelineTag.vue';
+import { groupByDay, tagFor, whenOf, type TimelineItem } from './timeline';
 
-import { glyphFor, groupByDay, type TimelineItem } from './timeline';
-
-// A record's history: one 36 px line per entry (glyph, summary, actor and time), grouped by
-// Manila day under a 28 px day header. A click opens the line in place to show it all.
+// A record's timeline: Upcoming first, then history grouped by Manila day under a 28 px header
+// with its count. One 36 px line per entry: type tag (outlined = scheduled, filled = done),
+// summary, then time and actor right-aligned. A click opens the line in place to show it all.
 const props = withDefaults(
   defineProps<{ items: readonly TimelineItem[]; now?: Date; empty?: string }>(),
   { now: () => new Date(), empty: 'No activity' },
@@ -24,7 +24,9 @@ function toggle(id: string) {
   <div class="l-timeline">
     <p v-if="!items.length" class="l-empty">{{ empty }}</p>
     <section v-for="day in days" :key="day.key" :aria-label="day.label">
-      <h3 class="l-timeline-day">{{ day.label }}</h3>
+      <h3 class="l-timeline-day" :class="{ 'is-today': day.today }">
+        <span>{{ day.label }}</span><span class="l-fig">{{ day.items.length }}</span>
+      </h3>
       <ul>
         <li v-for="item in day.items" :key="item.id">
           <button
@@ -34,14 +36,12 @@ function toggle(id: string) {
             :aria-expanded="open.has(item.id)"
             @click="toggle(item.id)"
           >
-            <component
-              :is="glyphFor(item.kind)"
-              :size="16"
-              :stroke-width="1.5"
-              aria-hidden="true"
+            <TimelineTag
+              :label="tagFor(item.kind)"
+              :variant="item.scheduled ? 'scheduled' : 'done'"
             />
             <span class="l-timeline-summary">{{ item.summary }}</span>
-            <span class="l-timeline-meta">{{ item.actorName }} · {{ formatTime(item.at) }}</span>
+            <span class="l-timeline-meta">{{ whenOf(item, now) }} · {{ item.actorName }}</span>
           </button>
         </li>
       </ul>

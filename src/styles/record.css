@@ -29,6 +29,7 @@
 .l-timeline-day {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   height: var(--property-row);
   padding: 0 var(--space-md);
   background: var(--page);
@@ -36,10 +37,13 @@
   font: var(--type-label-sm);
   color: var(--support);
 }
+.l-timeline-day.is-today {
+  color: var(--primary);
+}
 .l-timeline-entry {
   display: flex;
   align-items: center;
-  gap: var(--space-sm);
+  gap: var(--space-md);
   width: 100%;
   min-height: var(--row);
   padding: 0 var(--space-md);
@@ -50,9 +54,6 @@
   color: var(--ink);
   text-align: left;
   animation: l-fade var(--motion-row);
-}
-.l-timeline-entry > svg {
-  color: var(--support);
 }
 .l-timeline-summary {
   flex: 1;

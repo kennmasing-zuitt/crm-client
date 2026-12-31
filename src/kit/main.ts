@@ -15,10 +15,13 @@ const router = createRouter({
     '/contacts',
     '/contacts/:id',
     '/companies',
+    '/tickets',
+    '/segments',
+    '/forecast',
     '/pipeline',
     '/deals/:id',
     '/admin/accounts',
   ].map((path) => ({ path, component: Blank })),
 });
-void router.push('/contacts');
-createApp(KitPreview).use(router).mount('#kit');
+const app = createApp(KitPreview).use(router);
+void router.push('/contacts').then(() => app.mount('#kit'));

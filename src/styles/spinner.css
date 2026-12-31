@@ -1,0 +1,31 @@
+/* Busy spinner: standalone, and inside a loading button. */
+.l-spinner {
+  display: inline-block;
+  width: var(--icon);
+  height: var(--icon);
+  border: 2px solid var(--rule);
+  border-top-color: currentcolor;
+  border-radius: var(--radius-full);
+  animation: l-spin 700ms linear infinite;
+  color: var(--primary);
+}
+.l-btn .l-spinner {
+  border-color: transparent;
+  border-top-color: currentcolor;
+  border-right-color: currentcolor;
+  color: inherit;
+}
+.l-spinner-lg {
+  width: var(--space-xl);
+  height: var(--space-xl);
+}
+@keyframes l-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .l-spinner {
+    animation-duration: 2s;
+  }
+}

@@ -20,6 +20,20 @@ export { default as LField } from './LField.vue';
 export { default as LDataRow } from './LDataRow.vue';
 export { default as LEmpty } from './LEmpty.vue';
 export { default as PageHeading } from './PageHeading.vue';
+export { default as LPalette } from './LPalette.vue';
+export { default as WeightBar } from './WeightBar.vue';
+export { default as TimelineTag } from './TimelineTag.vue';
+export type { DrawerPosition } from './LDrawer.vue';
+export { isFigure, showFact, type HeadingFact } from './facts';
+export {
+  flatRows,
+  goToRows,
+  groupRows,
+  type PaletteDestination,
+  type PaletteGroup,
+  type PaletteRow,
+} from './palette';
+export { weightBar, weightBarLabel, type WeightBarShape } from './weight';
 export type { Column } from './table';
 export { useToast, type Toast, type ToastTone } from './toast';
 export { useFocusTrap } from './focusTrap';

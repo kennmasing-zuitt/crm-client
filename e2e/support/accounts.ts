@@ -10,20 +10,22 @@ export interface DemoAccount {
   nav: string[];
 }
 
-const ADMIN_BASE = ['My day', 'Tasks', 'Contacts', 'Companies', 'Pipeline', 'Forecast', 'Tickets'];
+// Blocks (DECISIONS 17): work (no label), Marketing, Insights (Forecast, Trends), Admin.
+const ADMIN_BASE = ['My day', 'Tasks', 'Contacts', 'Companies', 'Pipeline', 'Tickets'];
 const MARKETING_NAV = ['Segments', 'Campaigns', 'Outbox'];
+const INSIGHTS = ['Forecast', 'Trends'];
 const SALES = ['My day', 'Tasks', 'Contacts', 'Companies', 'Pipeline', 'Forecast'];
 const SUPER_NAV = [
   ...ADMIN_BASE,
   ...MARKETING_NAV,
-  'Trends',
+  ...INSIGHTS,
   'Accounts',
   'Routing',
   'Security',
   'Audit',
 ];
-const REGULAR_NAV = [...ADMIN_BASE, ...MARKETING_NAV, 'Trends', 'Accounts', 'Routing'];
-const SUPPORT_ADMIN_NAV = [...ADMIN_BASE, ...MARKETING_NAV, 'Trends', 'Accounts'];
+const REGULAR_NAV = [...ADMIN_BASE, ...MARKETING_NAV, ...INSIGHTS, 'Accounts', 'Routing'];
+const SUPPORT_ADMIN_NAV = [...ADMIN_BASE, ...MARKETING_NAV, ...INSIGHTS, 'Accounts'];
 
 const account = (
   local: string,
@@ -93,7 +95,7 @@ export const VIEWER = account('viewer', 'Marites Castillo', 'Viewer', '/today', 
   ...ADMIN_BASE,
   'Segments',
   'Campaigns',
-  'Trends',
+  ...INSIGHTS,
 ]);
 
 /** One account per role, in table order. */

@@ -3,6 +3,8 @@
   grid-template-columns: var(--nav-width) minmax(0, 1fr);
   min-height: 100vh;
 }
+/* Text-only nav (DECISIONS 17, a1 Ledger Strict): label left, optional count right, section
+   labels above Marketing, Insights and Admin. */
 .l-nav {
   position: sticky;
   top: 0;
@@ -16,26 +18,25 @@
   display: flex;
   align-items: center;
   height: var(--top-bar);
-  padding: 0 var(--space-sm);
-  font: var(--type-headline-section);
-  letter-spacing: var(--track-headline-section);
+  margin: 0 calc(-1 * var(--space-sm)) var(--space-sm);
+  padding: 0 var(--space-lg);
+  border-bottom: var(--hairline);
+  font: var(--type-body-strong);
   color: var(--ink);
 }
 .l-nav-brand:hover {
   text-decoration: none;
 }
-.l-nav-group + .l-nav-group {
-  margin-top: var(--space-lg);
-}
 .l-nav-label {
   display: block;
-  padding: var(--space-xs) var(--space-sm);
+  padding: var(--space-lg) var(--space-sm) var(--space-xs);
   font: var(--type-label-sm);
   color: var(--support);
 }
-.l-nav a {
+.l-nav a:not(.l-nav-brand) {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space-sm);
   height: var(--control-sm);
   padding: 0 var(--space-sm);
@@ -44,18 +45,27 @@
   color: var(--ink);
   transition: background-color var(--motion-state);
 }
-.l-nav a svg {
-  color: var(--support);
-}
-.l-nav a:hover {
+.l-nav a:not(.l-nav-brand):hover {
   background: var(--page);
   text-decoration: none;
 }
-.l-nav a[aria-current='page'] {
+.l-nav a:not(.l-nav-brand)[aria-current='page'] {
   background: var(--accent-tint);
   color: var(--primary);
 }
-.l-nav a[aria-current='page'] svg {
+.l-nav-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.l-nav-count {
+  flex: none;
+  font: var(--type-meta-sm);
+  font-feature-settings: 'tnum' 1;
+  color: var(--support);
+}
+.l-nav a[aria-current='page'] .l-nav-count {
   color: var(--primary);
 }
 .l-column {
@@ -93,22 +103,9 @@
   color: var(--support);
   cursor: text;
 }
-.l-search > span:first-of-type {
+.l-search > span {
   flex: 1;
   text-align: left;
-}
-.l-keycap {
-  display: inline-grid;
-  place-items: center;
-  min-width: var(--chip);
-  height: var(--chip);
-  padding: 0 var(--space-xs);
-  border: var(--hairline);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  font: var(--type-micro);
-  letter-spacing: var(--track-micro);
-  color: var(--support);
 }
 .l-topbar-end {
   margin-left: auto;

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { roleHolds, ROLE_KEYS, type RoleKey } from '@/lib/authz/table';
 
-import { NAV, navFor } from './nav';
+import { NAV, navFor, SECTIONS } from './nav';
 
 // The nav of each role, read from the ONE permission table (contract/permissions.json) and the
 // module nav files. The expected lists are plan C section 4 read by hand: if the table or a nav
@@ -14,11 +14,11 @@ const EXPECTED: Record<RoleKey, string[]> = {
     'Contacts',
     'Companies',
     'Pipeline',
-    'Forecast',
     'Tickets',
     'Segments',
     'Campaigns',
     'Outbox',
+    'Forecast',
     'Trends',
     'Accounts',
     'Routing',
@@ -31,11 +31,11 @@ const EXPECTED: Record<RoleKey, string[]> = {
     'Contacts',
     'Companies',
     'Pipeline',
-    'Forecast',
     'Tickets',
     'Segments',
     'Campaigns',
     'Outbox',
+    'Forecast',
     'Trends',
     'Accounts',
     'Routing',
@@ -46,11 +46,11 @@ const EXPECTED: Record<RoleKey, string[]> = {
     'Contacts',
     'Companies',
     'Pipeline',
-    'Forecast',
     'Tickets',
     'Segments',
     'Campaigns',
     'Outbox',
+    'Forecast',
     'Trends',
     'Accounts',
   ],
@@ -64,10 +64,10 @@ const EXPECTED: Record<RoleKey, string[]> = {
     'Contacts',
     'Companies',
     'Pipeline',
-    'Forecast',
     'Tickets',
     'Segments',
     'Campaigns',
+    'Forecast',
     'Trends',
   ],
 };
@@ -80,9 +80,12 @@ describe('navFor (permission table x module nav files)', () => {
     expect(labelsFor(roleKey)).toEqual(EXPECTED[roleKey]);
   });
 
-  it('groups entries under section labels and leaves empty sections out', () => {
+  it('draws the a1 blocks: unlabelled work, then Marketing, Insights, Admin; empty ones left out', () => {
     const groups = navFor((key) => roleHolds('MARKETING', key));
-    expect(groups.map((g) => g.label)).toEqual(['Customers', 'Marketing', 'Reports']);
+    expect(groups.map((g) => g.label)).toEqual([null, 'Marketing', 'Insights']);
+    const all = navFor((key) => roleHolds('SUPER_ADMIN', key));
+    expect(all.map((g) => g.label)).toEqual([null, 'Marketing', 'Insights', 'Admin']);
+    expect(all[2]?.entries.map((e) => e.label)).toEqual(['Forecast', 'Trends']);
     const admin = navFor((key) => roleHolds('SUPER_ADMIN', key)).at(-1);
     expect(admin?.label).toBe('Admin');
     expect(admin?.entries.map((e) => e.to)).toEqual([
@@ -95,6 +98,15 @@ describe('navFor (permission table x module nav files)', () => {
 
   it('nobody holding no key sees anything', () => {
     expect(navFor(() => false)).toEqual([]);
+  });
+
+  it('every module section belongs to exactly one nav block', () => {
+    for (const entry of NAV) {
+      expect(
+        SECTIONS.filter((s) => s.holds.includes(entry.section)),
+        entry.to,
+      ).toHaveLength(1);
+    }
   });
 
   it('every entry is frozen in the registry and listed once', () => {

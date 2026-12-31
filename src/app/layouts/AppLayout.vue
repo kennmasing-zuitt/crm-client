@@ -6,6 +6,7 @@ import AppShell from '@/components/layout/AppShell.vue';
 import { initialsOf } from '@/components/layout/shellNav';
 import { LMenu } from '@/components/ui';
 import { PRODUCT_NAME } from '@/lib/config/brand';
+import { clearNavCounts, navCounts } from '@/lib/registry/navCounts';
 import { AiKeyDialog } from '@/mods/ai/public';
 import { signOutSession, useSession } from '@/mods/auth/public';
 import { useCan } from '@/mods/roles/public';
@@ -20,12 +21,19 @@ const can = useCan();
 const searching = ref(false);
 const aiKeyOpen = ref(false);
 
+const visible = computed(() => navFor(can));
 const groups = computed(() =>
-  navFor(can).map((group) => ({
+  visible.value.map((group) => ({
     key: group.key,
     label: group.label,
-    entries: group.entries.map(({ to, label, icon }) => ({ to, label, icon })),
+    entries: group.entries.map(({ to, label }) => ({ to, label, count: navCounts.get(to) })),
   })),
+);
+// The palette's "Go to" list: the same destinations the nav shows this reader.
+const destinations = computed(() =>
+  visible.value.flatMap((group) =>
+    group.entries.map(({ to, label }) => ({ to, label, section: group.label })),
+  ),
 );
 const name = computed(() => (me.value ? `${me.value.name.given} ${me.value.name.family}` : ''));
 
@@ -38,6 +46,7 @@ onMounted(() => document.addEventListener('keydown', onKey));
 onBeforeUnmount(() => document.removeEventListener('keydown', onKey));
 
 async function onSignOut() {
+  clearNavCounts();
   await signOutSession().catch(() => undefined);
   await router.replace('/sign-in');
 }
@@ -67,6 +76,6 @@ async function onSignOut() {
     </template>
     <slot />
   </AppShell>
-  <SearchPalette :open="searching" @close="searching = false" />
+  <SearchPalette :open="searching" :destinations="destinations" @close="searching = false" />
   <AiKeyDialog :open="aiKeyOpen" @close="aiKeyOpen = false" />
 </template>

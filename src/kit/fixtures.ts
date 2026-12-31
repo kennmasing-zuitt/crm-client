@@ -47,7 +47,7 @@ export const KIT_TIMELINE: TimelineItem[] = [
   {
     id: 't1',
     at: '2026-12-31T05:05:00Z',
-    kind: 'ACTIVITY_CALL_LOGGED',
+    kind: 'CALL_LOGGED',
     summary: 'Call with Maricel Dizon: connected, 12 min',
     actorName: 'Carmela Villanueva',
   },
@@ -61,7 +61,7 @@ export const KIT_TIMELINE: TimelineItem[] = [
   {
     id: 't3',
     at: '2026-12-30T08:15:00Z',
-    kind: 'ACTIVITY_EMAIL_LOGGED',
+    kind: 'EMAIL_LOGGED',
     summary: 'Email: Revised quotation for 40 units',
     actorName: 'Antonio Bautista',
   },
@@ -75,7 +75,7 @@ export const KIT_TIMELINE: TimelineItem[] = [
   {
     id: 't5',
     at: '2026-12-22T03:30:00Z',
-    kind: 'ACTIVITY_NOTE_ADDED',
+    kind: 'NOTE_LOGGED',
     summary: 'Note: decision maker is the operations head, budget set in January',
     actorName: 'Carmela Villanueva',
   },
@@ -92,6 +92,22 @@ const HITS: RecordHit[] = [
   { type: 'COMPANY', id: 'co1', title: 'Lakbay Freight Inc.', meta: 'Logistics · Quezon City' },
   { type: 'DEAL', id: 'd1', title: 'Fleet tracking renewal', meta: 'Proposal · ₱1,240,000' },
 ];
+const GROUP: Partial<Record<RecordHit['type'], string>> = {
+  CONTACT: 'Contacts',
+  COMPANY: 'Companies',
+  DEAL: 'Deals',
+};
+/** Palette rows for the kit: two characters before anything matches, like the real search. */
+export function kitHits(q: string) {
+  const term = q.trim().toLowerCase();
+  if (term.length < 2) return [];
+  return HITS.filter((hit) => hit.title.toLowerCase().includes(term)).map((hit) => ({
+    id: `${hit.type}:${hit.id}`,
+    title: hit.title,
+    meta: hit.meta,
+    group: GROUP[hit.type] ?? hit.type,
+  }));
+}
 export async function kitSearch(q: string): Promise<RecordHit[]> {
   const term = q.toLowerCase();
   return HITS.filter((hit) => hit.title.toLowerCase().includes(term));

@@ -77,14 +77,16 @@
   --check-tick-width: 9px;
   --check-tick-height: 5px;
   --chip: 20px;
-  --nav-width: 248px;
+  --nav-width: 240px; /* Weighted Ledger theme (DECISIONS 18): text-only nav */
   --nav-collapsed: 56px;
   --top-bar: 48px;
   --filter-bar: 48px;
   --properties-width: 288px;
   --associations-width: 304px;
-  --board-column-min: 216px;
+  --board-column-min: 184px; /* DECISIONS 18: six columns beside the nav at 1440 */
   --board-gap: 8px;
+  --weight-bar-height: 6px; /* DECISIONS 18: deal weight bar */
+  --timeline-tag-width: 64px; /* DECISIONS 18: timeline type tag */
   --dialog-width: 480px;
   --drawer-width: 480px;
   --palette-width: 640px;

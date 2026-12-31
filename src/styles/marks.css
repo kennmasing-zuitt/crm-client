@@ -1,0 +1,87 @@
+/* Weighted Ledger marks (DECISIONS 17-18): the deal weight bar, timeline type tags, heading
+   facts and the drawer's stepping header. */
+
+/* Weight bar: an outlined rule-strong track whose length is the value's share of the largest,
+   with the inked part at the stage weight (the canvas bar). */
+.l-weight {
+  height: var(--weight-bar-height);
+  min-width: 0;
+}
+.l-weight-track {
+  position: relative;
+  height: 100%;
+  min-width: var(--space-xs);
+  border: var(--rule-heavy);
+}
+.l-weight-fill {
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  left: -1px;
+  background: var(--ink);
+}
+@media (forced-colors: active) {
+  .l-weight-fill {
+    background: CanvasText;
+  }
+}
+
+/* Timeline type tag: 11 px uppercase in 64 px; outlined = scheduled, filled = done. */
+.l-tag {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--timeline-tag-width);
+  height: var(--chip);
+  border: 1px solid var(--closed-tint);
+  border-radius: var(--radius-sm);
+  background: var(--closed-tint);
+  font: var(--type-micro);
+  letter-spacing: var(--track-micro);
+  text-transform: uppercase;
+  color: var(--support);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.l-tag.is-scheduled {
+  background: transparent;
+  border-color: var(--border-control);
+}
+
+/* Heading facts: figures in ink and tabular, words in support grey. A fact never breaks inside;
+   the line wraps at the separators. */
+.l-heading-facts b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.l-fact {
+  white-space: nowrap;
+}
+.l-fact-sep {
+  white-space: pre-wrap;
+}
+
+/* Drawer stepping header: "3 of 12 in Proposal" with previous and next. */
+.l-drawer-step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  flex: none;
+  font: var(--type-data-md);
+  color: var(--support);
+}
+.l-drawer-step > span {
+  margin-right: var(--space-xs);
+  white-space: nowrap;
+}
+.l-drawer-head.has-step {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  row-gap: var(--space-sm);
+}
+.l-drawer-head.has-step h2 {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

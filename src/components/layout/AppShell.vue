@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Menu, Search } from 'lucide-vue-next';
+import { Menu } from 'lucide-vue-next';
 import { ref, useId } from 'vue';
 
 import { useFocusTrap } from '../ui/focusTrap';
@@ -7,8 +7,9 @@ import LButton from '../ui/LButton.vue';
 import NavList from './NavList.vue';
 import type { ShellNavGroup } from './shellNav';
 
-// App frame: left nav (248 px; a sheet under 960 px), top bar with the search field and the
-// account menu, then the page. The search field only opens the palette (`/` and ⌘K do too).
+// App frame: left nav (240 px; a sheet under 960 px), top bar with the search field and the
+// account menu, then the page. The search field only opens the palette (`/` and ⌘K do too);
+// shortcuts are listed inside the palette, never as key caps on controls (DECISIONS 17).
 defineProps<{ groups: ShellNavGroup[]; productName: string }>();
 const emit = defineEmits<{ search: [] }>();
 const sheetOpen = ref(false);
@@ -36,11 +37,13 @@ useFocusTrap(
           :aria-controls="sheetOpen ? sheetId : undefined"
           @click="sheetOpen = true"
         />
-        <button type="button" class="l-search" aria-label="Search" @click="emit('search')">
-          <Search :size="16" :stroke-width="1.5" aria-hidden="true" />
+        <button
+          type="button"
+          class="l-search"
+          aria-keyshortcuts="/ Meta+K Control+K"
+          @click="emit('search')"
+        >
           <span>Search</span>
-          <span class="l-keycap" aria-hidden="true">/</span>
-          <span class="l-keycap" aria-hidden="true">⌘K</span>
         </button>
         <div class="l-topbar-end"><slot name="account" /></div>
       </header>

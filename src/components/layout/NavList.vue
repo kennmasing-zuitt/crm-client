@@ -2,10 +2,11 @@
 import { computed } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 
-import { currentNav, type ShellNavGroup } from './shellNav';
+import { currentNav, formatCount, type ShellNavGroup } from './shellNav';
 
-// The left nav: product name, then each section (label + 32 px items). Built by the app from
-// the module nav files filtered by can(); this component only draws it.
+// The left nav: product name, then each section (label + 32 px text items with an optional count
+// at the right end). No icons (DECISIONS 17). Built by the app from the module nav files filtered
+// by can(); this component only draws it.
 const props = defineProps<{ groups: ShellNavGroup[]; productName: string }>();
 const emit = defineEmits<{ navigate: [] }>();
 const route = useRoute();
@@ -29,9 +30,10 @@ const current = computed(() =>
         :aria-current="item.to === current ? 'page' : undefined"
         @click="emit('navigate')"
       >
-        <component :is="item.icon" :size="16" :stroke-width="1.5" aria-hidden="true" />{{
-          item.label
-        }}
+        <span class="l-nav-text">{{ item.label }}</span>
+        <span v-if="formatCount(item.count)" class="l-nav-count">{{
+          formatCount(item.count)
+        }}</span>
       </RouterLink>
     </div>
   </nav>

@@ -21,6 +21,37 @@
 .kit-frame .l-auth {
   min-height: 0;
 }
+.kit-surface {
+  padding: var(--space-sm);
+  border: var(--hairline);
+  background: var(--surface);
+}
+.kit-deals {
+  display: grid;
+  gap: var(--board-gap);
+  max-width: var(--search-width);
+}
+.kit-deal {
+  display: grid;
+  gap: var(--space-xs);
+  width: 100%;
+  padding: var(--space-sm);
+  border: var(--hairline);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font: var(--type-data-md);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.kit-deal-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.kit-deal-line .l-weight {
+  flex: 1;
+}
 @media (max-width: 1279px) {
   .kit-cols {
     grid-template-columns: repeat(2, minmax(0, 1fr));

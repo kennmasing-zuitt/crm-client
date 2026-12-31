@@ -1,9 +1,8 @@
-import type { Component } from 'vue';
-
+/** One nav line: a text label, and a count at the right end when the module supplies one. */
 export interface ShellNavItem {
   to: string;
   label: string;
-  icon: Component;
+  count?: number | null;
 }
 export interface ShellNavGroup {
   key: string;
@@ -29,4 +28,12 @@ export function initialsOf(name: string): string {
     .slice(0, 2)
     .map((word) => word.charAt(0).toUpperCase())
     .join('');
+}
+
+const GROUPED = new Intl.NumberFormat('en-PH', { maximumFractionDigits: 0 });
+
+/** A nav count as shown: `1,284`; nothing for a missing or negative count. */
+export function formatCount(count: number | null | undefined): string | null {
+  if (count === null || count === undefined || !Number.isFinite(count) || count < 0) return null;
+  return GROUPED.format(Math.trunc(count));
 }

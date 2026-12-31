@@ -20,16 +20,17 @@ import { usersNav } from '@/mods/users/users.nav';
 // Registry (frozen after slice 0, Staff-owned): every module's nav entries, lined up. Each
 // module owns its own <m>.nav.ts; this file only fixes the order and the section labels.
 
-/** Sections top to bottom, with the label shown above each (work has none). */
-export const SECTIONS: readonly { key: NavSection; label: string | null }[] = Object.freeze([
-  { key: 'work', label: null },
-  { key: 'customers', label: 'Customers' },
-  { key: 'sales', label: 'Sales' },
-  { key: 'service', label: 'Service' },
-  { key: 'marketing', label: 'Marketing' },
-  { key: 'reports', label: 'Reports' },
-  { key: 'admin', label: 'Admin' },
-]);
+/**
+ * Nav blocks top to bottom (DECISIONS 17, a1 Ledger Strict): the daily work block has no label,
+ * then Marketing, Insights and Admin, each holding the module sections listed.
+ */
+export const SECTIONS: readonly { key: string; label: string | null; holds: NavSection[] }[] =
+  Object.freeze([
+    { key: 'work', label: null, holds: ['work', 'customers', 'sales', 'service'] },
+    { key: 'marketing', label: 'Marketing', holds: ['marketing'] },
+    { key: 'insights', label: 'Insights', holds: ['insights'] },
+    { key: 'admin', label: 'Admin', holds: ['admin'] },
+  ]);
 
 const ORDER = [
   '/today',
@@ -37,11 +38,11 @@ const ORDER = [
   '/contacts',
   '/companies',
   '/pipeline',
-  '/forecast',
   '/tickets',
   '/segments',
   '/campaigns',
   '/outbox',
+  '/forecast',
   '/trends',
   '/admin/accounts',
   '/admin/routing',
@@ -76,17 +77,17 @@ export const NAV: readonly NavEntry[] = Object.freeze(
 );
 
 export interface NavGroup {
-  key: NavSection;
+  key: string;
   label: string | null;
   entries: NavEntry[];
 }
 
-/** The entries a user may see, grouped by section; empty sections are left out. */
+/** The entries a user may see, grouped into the nav blocks; empty blocks are left out. */
 export function navFor(can: (key: PermissionKey) => boolean): NavGroup[] {
   const visible = NAV.filter((entry) => can(entry.perm));
-  return SECTIONS.map(({ key, label }) => ({
+  return SECTIONS.map(({ key, label, holds }) => ({
     key,
     label,
-    entries: visible.filter((entry) => entry.section === key),
+    entries: visible.filter((entry) => holds.includes(entry.section)),
   })).filter((group) => group.entries.length > 0);
 }

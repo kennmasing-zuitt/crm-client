@@ -5,6 +5,7 @@ import { OwnerPicker, RecordPanels, RecordPicker, RecordTimelineList } from '../
 import type { RecordHit } from '../components/crm/keys';
 import { LDataRow } from '../components/ui';
 import { KIT_NOW, KIT_TIMELINE } from './fixtures';
+import { KIT_UPCOMING } from './ledgerFixtures';
 
 const record = { type: 'CONTACT' as const, id: 'c1' };
 const linked = ref<RecordHit | null>(null);
@@ -22,7 +23,7 @@ const owner = ref('u2');
         <LDataRow label="City" value="Quezon City" />
       </dl>
       <div class="l-stack">
-        <RecordTimelineList :items="KIT_TIMELINE" :now="KIT_NOW" />
+        <RecordTimelineList :items="[...KIT_UPCOMING, ...KIT_TIMELINE]" :now="KIT_NOW" />
         <RecordTimelineList :items="[]" :now="KIT_NOW" />
       </div>
       <RecordPanels :record="record" />
