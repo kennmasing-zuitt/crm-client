@@ -46,6 +46,10 @@ Never attach that directory, traces or storage-state files to public reports.
   eight roles walks every nav entry and saves screenshots at 1440 and 390 pixels.
 - `02-forbidden-routes`: each role's forbidden nav routes (plus account creation where denied)
   land on `/no-access`; the signed-in session remains usable.
+- `03-enrolment`: Super Admin creates a Viewer through the New account form; that person signs in
+  with the one-time temporary password, sets a new one, sees the server's real `qrSvg` and setup
+  key, confirms a code derived from that key and lands on My day. The palette (`/`) then lists the
+  Viewer's nav under "Go to" and opens Pipeline. Screens: `enrol-1440/390.png`, `palette-1440.png`.
 - Browser clock is installed before navigation, fixed at 2026-12-31 09:30 Asia/Manila, then running.
   Server time and TOTP remain real. Retries are zero and GraphQL `errors[]` fails fixture teardown.
 - The sign-in budget waits before deriving a code. Secrets match the real seed:
