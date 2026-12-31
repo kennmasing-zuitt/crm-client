@@ -128,11 +128,21 @@ describe('My day', () => {
     w.unmount();
   });
 
+  it('one task reads in the singular', async () => {
+    for (const id of ['t-1', 't-2', 't-3', 't-4']) completeOne(id, 1);
+    const w = mountPage(TodayPage);
+    await flushPromises();
+    expect(w.find('.l-heading-facts').text()).toContain('1 task · 0 overdue');
+    w.unmount();
+  });
+
   it('empty lists say so in one plain row', async () => {
     for (const id of ['t-1', 't-2', 't-3', 't-4', 't-5']) completeOne(id, 1);
     const w = mountPage(TodayPage);
     await flushPromises();
     expect(rowsOf(w.find('[aria-labelledby=myday-tasks]').element)).toEqual(['No tasks']);
+    expect(w.find('.l-heading-facts').text()).toContain('0 tasks · 0 overdue');
+    expect(navCounts.has('/today')).toBe(false);
     w.unmount();
   });
 });

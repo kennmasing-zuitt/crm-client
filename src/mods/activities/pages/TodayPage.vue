@@ -27,18 +27,23 @@ const showTickets = computed(() => can('tickets:read'));
 const taskCount = computed(() =>
   day.data.value ? day.data.value.overdue.length + day.data.value.tasksDue.length : null,
 );
-watch(taskCount, (n) => setNavCount('/today', n), { immediate: true });
+// Nav count: open tasks due today or earlier; none shows no figure.
+watch(taskCount, (n) => setNavCount('/today', n || null), { immediate: true });
+const plural = (n: number, one: string, many: string) => ({
+  value: n,
+  label: n === 1 ? one : many,
+});
 
 const facts = computed<HeadingFact[]>(() => {
   const d = day.data.value;
   const [weekday = '', ...date] = formatDay(now.value).split(' ');
   const out: HeadingFact[] = [{ lead: weekday, value: date.join(' ') }];
   if (!d) return out;
-  out.push({ value: d.overdue.length + d.tasksDue.length, label: 'tasks' });
+  out.push(plural(d.overdue.length + d.tasksDue.length, 'task', 'tasks'));
   out.push({ value: d.overdue.length, label: 'overdue' });
   if (showDeals.value) {
-    out.push({ value: d.followUps.length, label: 'follow-ups' });
-    out.push({ value: d.staleDeals.length, label: 'stale deals' });
+    out.push(plural(d.followUps.length, 'follow-up', 'follow-ups'));
+    out.push(plural(d.staleDeals.length, 'stale deal', 'stale deals'));
   }
   if (showTickets.value) out.push({ value: d.breachingTickets.length, label: 'SLA risk' });
   return out;
