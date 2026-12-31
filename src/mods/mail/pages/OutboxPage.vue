@@ -26,8 +26,8 @@ const openId = ref<string | null>(null);
 const columns: Column[] = [
   { key: 'to', label: 'To' },
   { key: 'subject', label: 'Subject' },
-  { key: 'source', label: 'Source' },
-  { key: 'status', label: 'Status' },
+  { key: 'origin', label: 'Source', wide: true },
+  { key: 'status', label: 'Status', wide: true },
   { key: 'createdAt', label: 'Created', wide: true },
 ];
 const SOURCE = { CAMPAIGN: 'Campaign', CSAT: 'CSAT request' } as const;
@@ -78,7 +78,7 @@ function show(row: OutboxRow, event: MouseEvent) {
       <template #cell-to="{ row }">
         <button type="button" class="l-link-btn" @click="show(row, $event)">{{ row.to }}</button>
       </template>
-      <template #cell-source="{ row }">
+      <template #cell-origin="{ row }">
         <RouterLink :to="sourcePath(row)">{{ SOURCE[row.source.kind] }}</RouterLink>
       </template>
       <template #cell-status><LChip>Held</LChip></template>

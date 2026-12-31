@@ -41,14 +41,9 @@ async function add(dueOn: string) {
       <b>{{ title }}</b><span class="l-muted">Follow up?</span>
     </p>
     <div class="a-prompt-row">
-      <LButton
-        v-for="day in choices"
-        :key="day"
-        size="sm"
-        :disabled="save.loading.value"
-        @click="add(day)"
-        >{{ shortDay(day) }}</LButton
-      >
+      <LButton v-for="day in choices" :key="day" :disabled="save.loading.value" @click="add(day)">{{
+        shortDay(day)
+      }}</LButton>
       <form class="a-prompt-other" @submit.prevent="add(other)">
         <LInput
           v-model="other"
@@ -57,9 +52,9 @@ async function add(dueOn: string) {
           size="sm"
           :error="otherError"
         />
-        <LButton size="sm" type="submit" :disabled="!other || !!otherError">Add</LButton>
+        <LButton type="submit" :disabled="!other || !!otherError">Add</LButton>
       </form>
-      <LButton variant="ghost" size="sm" @click="emit('done', null)">No follow-up</LButton>
+      <LButton variant="ghost" @click="emit('done', null)">No follow-up</LButton>
     </div>
     <p v-if="message" class="l-err" role="alert">{{ message }}</p>
   </section>

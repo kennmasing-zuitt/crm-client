@@ -42,7 +42,7 @@ function task(n: number, subject: string, due: number, who: number, done = false
     body: '',
     occurredAt: manilaInstant(addDays(today, Math.min(due, 0) - 2), '09:00'),
     dueOn,
-    doneAt: done ? manilaInstant(addDays(today, -1), '16:20') : null,
+    doneAt: done ? manilaInstant(addDays(today, due + 1), '16:20') : null,
     assignee: ME,
     owner: ME,
     links: { contacts: [CONTACTS[who]!], company: COMPANIES[who]!, deal: null, ticket: null },

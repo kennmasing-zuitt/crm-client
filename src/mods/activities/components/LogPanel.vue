@@ -51,6 +51,7 @@ function clear() {
 }
 function pick(next: string) {
   kind.value = next as ComposerKind;
+  prompt.value = null;
   checked.value = {};
   save.reset();
 }
@@ -59,7 +60,6 @@ onLogRequest(
   () => props.record,
   async (next) => {
     pick(next);
-    prompt.value = null;
     await nextTick();
     root.value?.scrollIntoView({ block: 'nearest' });
     root.value?.querySelector<HTMLElement>('select, input, textarea')?.focus();

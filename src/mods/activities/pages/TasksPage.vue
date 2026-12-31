@@ -42,10 +42,9 @@ const tabs = [
   { key: 'done', label: 'Done' },
 ];
 const columns = computed<Column[]>(() => [
-  ...(open.value && can('activities:write') ? [{ key: 'check', label: 'Done' }] : []),
   { key: 'subject', label: 'Subject' },
   { key: 'record', label: 'Record' },
-  { key: 'assignee', label: 'Assignee', wide: true },
+  { key: 'assigneeName', label: 'Assignee', wide: true },
   open.value ? { key: 'due', label: 'Due' } : { key: 'doneAt', label: 'Done' },
 ]);
 const overdue = computed(() =>
@@ -116,20 +115,24 @@ const linkOf = (t: ActivityRow) => firstLink(t.links);
       label="Tasks"
       compact
     >
-      <template #cell-check="{ row }">
-        <LCheckbox
-          :model-value="false"
-          :disabled="busy.has(row.id)"
-          @update:model-value="complete(row)"
-          ><span class="l-sr">Done: {{ row.subject }}</span></LCheckbox
-        >
+      <template #cell-subject="{ row }">
+        <span class="l-row">
+          <LCheckbox
+            v-if="open && can('activities:write')"
+            :model-value="false"
+            :disabled="busy.has(row.id)"
+            @update:model-value="complete(row)"
+            ><span class="l-sr">Done: {{ row.subject }}</span></LCheckbox
+          >
+          {{ row.subject }}
+        </span>
       </template>
       <template #cell-record="{ row }">
         <RouterLink v-if="linkOf(row) && recordPath(linkOf(row)!)" :to="recordPath(linkOf(row)!)!">
           {{ linkOf(row)!.title }}
         </RouterLink>
       </template>
-      <template #cell-assignee="{ row }">{{ row.assignee?.name ?? '' }}</template>
+      <template #cell-assigneeName="{ row }">{{ row.assignee?.name ?? '' }}</template>
       <template #cell-due="{ row }">
         <span :class="{ 'a-row-end is-danger': dueWord(row.dueOn ?? '', now).tone === 'danger' }">
           {{ dueWord(row.dueOn ?? '', now).text }}

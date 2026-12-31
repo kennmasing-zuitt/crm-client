@@ -84,7 +84,8 @@ function answered(task: ActivityRow) {
             <span class="a-row-main">
               <RouterLink v-if="linkOf(task)" :to="linkOf(task)!">{{ task.subject }}</RouterLink>
               <template v-else>{{ task.subject }}</template>
-              <span class="a-row-meta">{{ linkTitle(task.links) }}</span>
+              <span class="l-sr">, </span
+              ><span class="a-row-meta">{{ linkTitle(task.links) }}</span>
             </span>
             <span
               class="a-row-end"

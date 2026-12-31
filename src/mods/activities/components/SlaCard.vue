@@ -20,7 +20,8 @@ const who = (row: SlaTicketRow) => row.company?.title ?? row.contact?.title ?? '
       <li v-for="row in rows" :key="row.id" class="a-row">
         <span class="a-row-main">
           <RouterLink :to="`/tickets/${row.id}`">{{ row.subject }}</RouterLink>
-          <span class="a-row-meta">{{ [row.ref, who(row)].filter(Boolean).join(' · ') }}</span>
+          <span class="l-sr">, </span
+          ><span class="a-row-meta">{{ [row.ref, who(row)].filter(Boolean).join(' · ') }}</span>
         </span>
         <LChip :tone="slaWord(row, now).tone === 'danger' ? 'danger' : 'waiting'">{{
           slaWord(row, now).text

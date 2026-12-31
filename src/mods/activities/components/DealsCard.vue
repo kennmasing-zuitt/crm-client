@@ -39,7 +39,8 @@ const meta = (row: { company?: { title: string } | null; stage: string }) =>
           <TimelineTag label="Deal" variant="scheduled" />
           <span class="a-row-main">
             <RouterLink :to="`/deals/${row.id}`">{{ row.title }}</RouterLink>
-            <span class="a-row-meta">{{ row.followUpNote || meta(row) }}</span>
+            <span class="l-sr">, </span
+            ><span class="a-row-meta">{{ row.followUpNote || meta(row) }}</span>
           </span>
           <span
             v-if="row.followUpOn"
@@ -54,7 +55,7 @@ const meta = (row: { company?: { title: string } | null; stage: string }) =>
           <LStatusDot tone="waiting" label="Stale" />
           <span class="a-row-main">
             <RouterLink :to="`/deals/${row.id}`">{{ row.title }}</RouterLink>
-            <span class="a-row-meta">{{ meta(row) }}</span>
+            <span class="l-sr">, </span><span class="a-row-meta">{{ meta(row) }}</span>
           </span>
           <span class="a-row-end">{{ peso(row.amount) }}</span>
           <span class="a-row-end is-waiting">{{ staleWord(row.lastActivityAt, now).text }}</span>
