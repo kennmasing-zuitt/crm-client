@@ -81,7 +81,7 @@ test('a new account sets its password, enrols its authenticator and lands home',
     /^Segments/,
     /^Campaigns/,
     /^Forecast/,
-    /^Trends/,
+    /^Reports/,
   ]);
   await page.screenshot({ path: testInfo.outputPath('palette-1440.png'), animations: 'disabled' });
   await page.keyboard.type('pipe');

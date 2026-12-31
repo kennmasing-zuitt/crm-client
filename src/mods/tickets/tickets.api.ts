@@ -19,6 +19,7 @@ import {
 } from './documents/mutations.api';
 import {
   CsatRequestDoc,
+  MyOpenTicketCountDoc,
   SupportAgentsDoc,
   TicketCountsDoc,
   TicketDoc,
@@ -45,6 +46,9 @@ export const fetchTicketCounts = () =>
 export const fetchTicket = (id: string) => gql(TicketDoc, { id }).then((d) => d.ticket);
 export const fetchTicketRouting = () => gql(TicketRoutingDoc).then((d) => d.ticketRouting.agents);
 export const fetchSupportAgents = () => gql(SupportAgentsDoc).then((d) => d.supportAgents);
+/** My assigned tickets that still need work: New, Open or Pending (the agents' nav count). */
+export const countMyOpenTickets = () =>
+  gql(MyOpenTicketCountDoc).then((d) => d.new.total + d.open.total + d.pending.total);
 
 export const openTicket = (input: OpenTicketInput) =>
   gql(OpenTicketDoc, { input }).then((d) => d.openTicket);

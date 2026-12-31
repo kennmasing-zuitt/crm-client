@@ -120,3 +120,17 @@ export const TicketCountsDoc = graphql(`
     }
   }
 `);
+// The Tickets nav count for agents (DECISIONS 20): tickets assigned to me that still need work.
+export const MyOpenTicketCountDoc = graphql(`
+  query MyOpenTicketCount {
+    new: tickets(filter: { mine: true, status: NEW }, first: 1) {
+      total
+    }
+    open: tickets(filter: { mine: true, status: OPEN }, first: 1) {
+      total
+    }
+    pending: tickets(filter: { mine: true, status: PENDING }, first: 1) {
+      total
+    }
+  }
+`);

@@ -10,10 +10,10 @@ export interface DemoAccount {
   nav: string[];
 }
 
-// Blocks (DECISIONS 17): work (no label), Marketing, Insights (Forecast, Trends), Admin.
+// Blocks (DECISIONS 17): work (no label), Marketing, Insights (Forecast, Reports), Admin.
 const ADMIN_BASE = ['My day', 'Tasks', 'Contacts', 'Companies', 'Pipeline', 'Tickets'];
 const MARKETING_NAV = ['Segments', 'Campaigns', 'Outbox'];
-const INSIGHTS = ['Forecast', 'Trends'];
+const INSIGHTS = ['Forecast', 'Reports'];
 const SALES = ['My day', 'Tasks', 'Contacts', 'Companies', 'Pipeline', 'Forecast'];
 const SUPER_NAV = [
   ...ADMIN_BASE,
@@ -58,7 +58,7 @@ export const SUPPORT_ADMIN = account(
 );
 export const SALES_MANAGER = account('manager', 'Antonio Bautista', 'Sales Manager', '/today', [
   ...SALES,
-  'Trends',
+  'Reports',
 ]);
 export const SALES_REP = account('rep', 'Carmela Villanueva', 'Sales Rep', '/today', SALES);
 export const SALES_REP_2 = account('rep2', 'Paolo Aquino', 'Sales Rep', '/today', SALES);
@@ -67,9 +67,9 @@ export const MARKETING = account('marketing', 'Rafael Mendoza', 'Marketing', '/s
   'Contacts',
   'Companies',
   ...MARKETING_NAV,
-  'Trends',
+  'Reports',
 ]);
-const AGENT_NAV = ['My day', 'Tasks', 'Contacts', 'Companies', 'Tickets', 'Trends'];
+const AGENT_NAV = ['My day', 'Tasks', 'Contacts', 'Companies', 'Tickets', 'Reports'];
 export const SUPPORT_AGENT = account(
   'agent',
   'Flordeliza Torres',
@@ -136,7 +136,7 @@ export const NAV_PATHS: Readonly<Record<string, string>> = {
   Segments: '/segments',
   Campaigns: '/campaigns',
   Outbox: '/outbox',
-  Trends: '/trends',
+  Reports: '/reports',
   Accounts: '/admin/accounts',
   Routing: '/admin/routing',
   Security: '/admin/security',

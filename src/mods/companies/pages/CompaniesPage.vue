@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Plus } from 'lucide-vue-next';
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { useCrm } from '@/components/crm';
@@ -8,7 +8,6 @@ import type { OwnerOption } from '@/components/crm/keys';
 import { LButton, LTabs, PageHeading, useToast } from '@/components/ui';
 import type { HeadingFact } from '@/components/ui';
 import { useQuery } from '@/lib/async/useQuery';
-import { setNavCount } from '@/lib/registry/navCounts';
 import { useSession } from '@/mods/auth/public';
 
 import { type Company, countCompanies, fetchCompanies } from '../companies.api';
@@ -47,7 +46,6 @@ const counts = useQuery(
   },
   () => meId.value,
 );
-watch(counts.data, (c) => c && setNavCount('/companies', c.all));
 
 function change(patch: Partial<CompanyListState>) {
   void router.replace({ query: queryFromState({ ...state.value, ...patch }) });

@@ -20,7 +20,7 @@ import DeltaChip from '../components/DeltaChip.vue';
 import { dayLabel, periodLabel, periodOptions, periodStart } from '../lib/periods';
 import { trendRows, type TrendRowView } from '../lib/trends';
 
-// The seven trends: this period against the equal period before it (Manila boundaries), each
+// Reports (DECISIONS 20, formerly Trends): the seven trends: this period against the equal period before it (Manila boundaries), each
 // change as a word plus a colour. Period and date live in the route query.
 const PERIODS = [
   { value: 'WEEK', label: 'Week' },
@@ -78,20 +78,20 @@ const row = (r: unknown) => r as TrendRowView;
 
 <template>
   <div class="l-page">
-    <PageHeading title="Trends" :facts="facts" />
-    <LFilterBar label="Trend filters">
+    <PageHeading title="Reports" :facts="facts" />
+    <LFilterBar label="Report filters">
       <LSegmented v-model="period" :options="PERIODS" label="Period length" />
       <LSelect v-model="chosen" :options="options" aria-label="Period" size="sm" />
     </LFilterBar>
     <p v-if="query.error.value" class="l-err" role="alert">{{ query.error.value.message }}</p>
-    <LSpinner v-else-if="!data" size="lg" label="Loading trends" />
+    <LSpinner v-else-if="!data" size="lg" label="Loading reports" />
     <LTable
       v-if="data"
       :columns="columns"
       :rows="rows"
       :row-key="(r) => r.key"
       empty="No trends"
-      label="Trends"
+      label="Reports"
       compact
       :aria-busy="query.loading.value || undefined"
     >

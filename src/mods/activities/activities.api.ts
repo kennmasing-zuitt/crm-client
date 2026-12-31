@@ -2,7 +2,13 @@
 import type { ActivityFieldsFragment, LogActivityInput, MyDayQuery } from '@/generated/gql/graphql';
 import { gql } from '@/lib/http/client';
 
-import { CompleteTaskDoc, LogActivityDoc, MyDayDoc, MyTasksDoc } from './documents/activity.api';
+import {
+  CompleteTaskDoc,
+  LogActivityDoc,
+  MyDayDoc,
+  MyDueTaskCountDoc,
+  MyTasksDoc,
+} from './documents/activity.api';
 
 export type ActivityRow = ActivityFieldsFragment;
 export type MyDay = MyDayQuery['myDay'];
@@ -22,6 +28,9 @@ export interface TaskPage {
 
 /** My day (Manila today): tasks due and overdue, follow-ups, stale deals, SLA-risk tickets. */
 export const fetchMyDay = (): Promise<MyDay> => gql(MyDayDoc).then((d) => d.myDay);
+/** Open tasks assigned to me that are overdue or due today (the My day nav count). */
+export const countDueTasks = (): Promise<number> =>
+  gql(MyDueTaskCountDoc).then((d) => d.myDay.overdue.length + d.myDay.tasksDue.length);
 
 /** My tasks by due date, 50 a page: open ones, or done ones. */
 export async function fetchMyTasks({ open, cursor }: TaskPageArgs): Promise<TaskPage> {

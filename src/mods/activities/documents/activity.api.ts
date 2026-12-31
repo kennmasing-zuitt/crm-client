@@ -127,3 +127,16 @@ export const CompleteTaskDoc = graphql(`
     }
   }
 `);
+// The My day nav count (DECISIONS 20): open tasks assigned to me, overdue or due today.
+export const MyDueTaskCountDoc = graphql(`
+  query MyDueTaskCount {
+    myDay {
+      overdue {
+        id
+      }
+      tasksDue {
+        id
+      }
+    }
+  }
+`);

@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { Plus } from 'lucide-vue-next';
-import { computed, ref, watch } from 'vue';
+import { computed, ref } from 'vue';
 
 import { LButton, LSpinner, PageHeading, type DrawerPosition } from '@/components/ui';
 import { manilaDateKey } from '@/lib/format/dates';
-import { setNavCount } from '@/lib/registry/navCounts';
 import { useCan } from '@/mods/roles/public';
 
 import DealDrawer from '../components/DealDrawer.vue';
@@ -20,7 +19,7 @@ import type { Deal } from '../deals.api';
 import { locate } from '../lib/board';
 import { pesoWhole } from '../lib/money';
 import { STAGE_LABEL } from '../lib/stages';
-import { filterColumns, hasBoardFilter, largestAmount, openTotals } from '../lib/view';
+import { filterColumns, largestAmount, openTotals } from '../lib/view';
 import '../styles/board.css';
 import '../styles/card.css';
 import '../styles/deal.css';
@@ -64,10 +63,6 @@ const owners = computed(() => {
     for (const d of col.deals) seen.set(d.owner.id, d.owner.name);
   return [...seen].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name));
 });
-watch(
-  [totals, () => hasBoardFilter(pv.view.value), loaded],
-  ([t, filtered, ready]) => ready && !filtered && setNavCount('/pipeline', t.count),
-);
 
 const selected = computed(() => (pv.openId.value ? locate(shown.value, pv.openId.value) : null));
 const position = computed<DrawerPosition | null>(() => {

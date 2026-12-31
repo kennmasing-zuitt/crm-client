@@ -118,9 +118,9 @@ test('trends: seven metrics, this period against the one before, change in words
   as,
 }, info) => {
   const page = await as(SUPER_ADMIN);
-  await page.getByRole('navigation').getByRole('link', { name: 'Trends' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Trends' })).toBeVisible();
-  const rows = page.getByRole('table', { name: 'Trends' }).locator('tbody tr');
+  await page.getByRole('navigation').getByRole('link', { name: 'Reports' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Reports' })).toBeVisible();
+  const rows = page.getByRole('table', { name: 'Reports' }).locator('tbody tr');
   await expect(rows).toHaveCount(7);
   await expect(rows.locator('td:first-child')).toHaveText([
     'Won revenue',

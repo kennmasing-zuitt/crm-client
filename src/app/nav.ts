@@ -43,7 +43,7 @@ const ORDER = [
   '/campaigns',
   '/outbox',
   '/forecast',
-  '/trends',
+  '/reports',
   '/admin/accounts',
   '/admin/routing',
   '/admin/security',

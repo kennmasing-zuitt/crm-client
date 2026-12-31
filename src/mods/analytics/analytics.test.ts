@@ -12,7 +12,8 @@ import { monthRows, monthScale, stageRows } from './lib/forecastRows';
 import { trendRows } from './lib/trends';
 import { contractRunner } from './testing/contractRun';
 import ForecastPage from './pages/ForecastPage.vue';
-import TrendsPage from './pages/TrendsPage.vue';
+import { analyticsRoutes } from './analytics.routes';
+import ReportsPage from './pages/ReportsPage.vue';
 
 const post = contractRunner(analyticsMocks);
 async function run<T>(doc: { toString(): string }, variables: Record<string, unknown>) {
@@ -201,12 +202,23 @@ describe('ForecastPage', () => {
   });
 });
 
-describe('TrendsPage', () => {
+describe('ReportsPage', () => {
+  it('is "Reports" (DECISIONS 20): heading and route; /trends links redirect with their query', async () => {
+    const router = createRouter({ history: createMemoryHistory(), routes: analyticsRoutes });
+    await router.push('/trends?period=MONTH&on=2026-12-15');
+    expect(router.currentRoute.value.fullPath).toBe('/reports?period=MONTH&on=2026-12-15');
+    expect(router.currentRoute.value.meta.title).toBe('Reports');
+    signIn('SALES_MANAGER');
+    const wrapper = mount(ReportsPage, { global: { plugins: [router] } });
+    await flushPromises();
+    expect(wrapper.find('h1').text()).toBe('Reports');
+  });
+
   it('lists the seven trends with this and the previous period and a worded change', async () => {
     signIn('SALES_MANAGER');
-    const router = routerAt('/trends?period=MONTH&on=2026-12-15');
+    const router = routerAt('/reports?period=MONTH&on=2026-12-15');
     await router.isReady();
-    const wrapper = mount(TrendsPage, { global: { plugins: [router] } });
+    const wrapper = mount(ReportsPage, { global: { plugins: [router] } });
     await flushPromises();
     expect(api.trends).toHaveBeenLastCalledWith({ period: 'MONTH', on: '2026-12-01' });
     const heads = wrapper.findAll('th').map((th) => th.text());

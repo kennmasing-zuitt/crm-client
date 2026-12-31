@@ -19,7 +19,7 @@ const EXPECTED: Record<RoleKey, string[]> = {
     'Campaigns',
     'Outbox',
     'Forecast',
-    'Trends',
+    'Reports',
     'Accounts',
     'Routing',
     'Security',
@@ -36,7 +36,7 @@ const EXPECTED: Record<RoleKey, string[]> = {
     'Campaigns',
     'Outbox',
     'Forecast',
-    'Trends',
+    'Reports',
     'Accounts',
     'Routing',
   ],
@@ -51,13 +51,13 @@ const EXPECTED: Record<RoleKey, string[]> = {
     'Campaigns',
     'Outbox',
     'Forecast',
-    'Trends',
+    'Reports',
     'Accounts',
   ],
-  SALES_MANAGER: ['My day', 'Tasks', 'Contacts', 'Companies', 'Pipeline', 'Forecast', 'Trends'],
+  SALES_MANAGER: ['My day', 'Tasks', 'Contacts', 'Companies', 'Pipeline', 'Forecast', 'Reports'],
   SALES_REP: ['My day', 'Tasks', 'Contacts', 'Companies', 'Pipeline', 'Forecast'],
-  MARKETING: ['Contacts', 'Companies', 'Segments', 'Campaigns', 'Outbox', 'Trends'],
-  SUPPORT_AGENT: ['My day', 'Tasks', 'Contacts', 'Companies', 'Tickets', 'Trends'],
+  MARKETING: ['Contacts', 'Companies', 'Segments', 'Campaigns', 'Outbox', 'Reports'],
+  SUPPORT_AGENT: ['My day', 'Tasks', 'Contacts', 'Companies', 'Tickets', 'Reports'],
   VIEWER: [
     'My day',
     'Tasks',
@@ -68,7 +68,7 @@ const EXPECTED: Record<RoleKey, string[]> = {
     'Segments',
     'Campaigns',
     'Forecast',
-    'Trends',
+    'Reports',
   ],
 };
 
@@ -85,7 +85,7 @@ describe('navFor (permission table x module nav files)', () => {
     expect(groups.map((g) => g.label)).toEqual([null, 'Marketing', 'Insights']);
     const all = navFor((key) => roleHolds('SUPER_ADMIN', key));
     expect(all.map((g) => g.label)).toEqual([null, 'Marketing', 'Insights', 'Admin']);
-    expect(all[2]?.entries.map((e) => e.label)).toEqual(['Forecast', 'Trends']);
+    expect(all[2]?.entries.map((e) => e.label)).toEqual(['Forecast', 'Reports']);
     const admin = navFor((key) => roleHolds('SUPER_ADMIN', key)).at(-1);
     expect(admin?.label).toBe('Admin');
     expect(admin?.entries.map((e) => e.to)).toEqual([
@@ -94,6 +94,19 @@ describe('navFor (permission table x module nav files)', () => {
       '/admin/security',
       '/admin/audit',
     ]);
+  });
+
+  it('counts only actionable work: My day and Tickets carry a count, no other entry does', () => {
+    expect(NAV.filter((e) => e.count).map((e) => e.to)).toEqual(['/today', '/tickets']);
+  });
+
+  it('the Tickets count is for queue agents only (reply but not assign, from the table)', async () => {
+    const tickets = NAV.find((e) => e.to === '/tickets')!;
+    for (const roleKey of ROLE_KEYS) {
+      const agent = roleHolds(roleKey, 'tickets:write') && !roleHolds(roleKey, 'tickets:assign');
+      if (agent) continue;
+      await expect(tickets.count!((key) => roleHolds(roleKey, key))).resolves.toBeNull();
+    }
   });
 
   it('nobody holding no key sees anything', () => {

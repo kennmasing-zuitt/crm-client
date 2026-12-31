@@ -16,6 +16,12 @@ export interface NavEntry {
   label: string;
   perm: PermissionKey;
   section: NavSection;
+  /**
+   * Actionable work waiting for this reader (DECISIONS 20: My day and Tickets only, never a
+   * total). The shell loads it after sign-in and as the reader moves around; null or 0 shows no
+   * figure. `can` is the reader's permission check, for counts only some roles get.
+   */
+  count?: (can: (key: PermissionKey) => boolean) => Promise<number | null>;
 }
 
 /** A record we can point at, as the contract's RecordRef. */

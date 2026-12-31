@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue';
 import type { SlaState, TicketStatus } from '@/generated/gql/graphql';
 import { useCan } from '@/mods/roles/public';
 
+import { isQueueAgent } from './agent';
 import { SLA_LABEL, SLA_STATES, STATUS_LABEL, STATUSES } from './display';
 
 // Queue state: saved view (All / Mine for Support Agents), status and SLA filters, and cursor
@@ -18,10 +19,9 @@ export const SLA_OPTIONS = [
 ];
 
 export function useQueue() {
-  // Assignees are Support Agents: they reply (tickets:write) but do not assign. The generated
-  // RoleDef has no isAgent yet (Request for Staff in reports/w4-c-service.md).
+  // "Mine" is for queue agents: they can reply but not assign (lib/agent.ts).
   const can = useCan();
-  const isAgent = computed(() => can('tickets:write') && !can('tickets:assign'));
+  const isAgent = computed(() => isQueueAgent(can));
   const tabs = computed(() =>
     isAgent.value
       ? [

@@ -8,7 +8,6 @@ import type { OwnerOption } from '@/components/crm/keys';
 import { LButton, LTabs, PageHeading, useToast } from '@/components/ui';
 import type { HeadingFact } from '@/components/ui';
 import { useQuery } from '@/lib/async/useQuery';
-import { setNavCount } from '@/lib/registry/navCounts';
 import { useSession } from '@/mods/auth/public';
 import { CursorPager, fetchCompany, rangeOf, useCursorList } from '@/mods/companies/public';
 
@@ -46,7 +45,6 @@ const counts = useQuery(
   },
   () => meId.value,
 );
-watch(counts.data, (c) => c && setNavCount('/contacts', c.all));
 
 function change(patch: Partial<ContactListState>) {
   void router.replace({ query: queryFromState({ ...state.value, ...patch }) });
