@@ -43,7 +43,7 @@ const tabs = [
 ];
 const columns = computed<Column[]>(() => [
   { key: 'subject', label: 'Subject' },
-  { key: 'record', label: 'Record' },
+  { key: 'record', label: 'Record', wide: true },
   { key: 'assigneeName', label: 'Assignee', wide: true },
   open.value ? { key: 'due', label: 'Due' } : { key: 'doneAt', label: 'Done' },
 ]);
@@ -116,7 +116,7 @@ const linkOf = (t: ActivityRow) => firstLink(t.links);
       compact
     >
       <template #cell-subject="{ row }">
-        <span class="l-row">
+        <span class="l-row l-row-nowrap">
           <LCheckbox
             v-if="open && can('activities:write')"
             :model-value="false"
@@ -124,7 +124,7 @@ const linkOf = (t: ActivityRow) => firstLink(t.links);
             @update:model-value="complete(row)"
             ><span class="l-sr">Done: {{ row.subject }}</span></LCheckbox
           >
-          {{ row.subject }}
+          <span class="l-truncate">{{ row.subject }}</span>
         </span>
       </template>
       <template #cell-record="{ row }">

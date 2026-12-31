@@ -39,7 +39,7 @@ function open(row: T, event: MouseEvent) {
             v-for="c in columns"
             :key="c.key"
             scope="col"
-            :class="{ 't-num': c.numeric, 'l-hide-s': c.wide }"
+            :class="{ 't-num': c.numeric, 'l-hide-s': c.wide, 'l-narrow': c.narrow }"
           >
             {{ c.label }}
           </th>
@@ -62,7 +62,12 @@ function open(row: T, event: MouseEvent) {
           <td
             v-for="(c, i) in columns"
             :key="c.key"
-            :class="{ 't-num': c.numeric, 'l-pri': i === 0, 'l-hide-s': c.wide }"
+            :class="{
+              't-num': c.numeric,
+              'l-pri': i === 0,
+              'l-hide-s': c.wide,
+              'l-narrow': c.narrow,
+            }"
             :title="String(cell(row, c.key) ?? '')"
           >
             <slot :name="`cell-${c.key}`" :row="row" :value="cell(row, c.key)">

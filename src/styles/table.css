@@ -29,6 +29,9 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.l-table td.l-narrow {
+  max-width: var(--cell-max-narrow);
+}
 .l-table.is-compact td {
   height: var(--row-compact);
 }
@@ -100,5 +103,10 @@
 @media (max-width: 959px) {
   .l-table .l-hide-s {
     display: none;
+  }
+  /* The first column takes the width the others leave and truncates, so the table fits. */
+  .l-table td.l-pri {
+    width: 100%;
+    max-width: 0;
   }
 }

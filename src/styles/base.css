@@ -143,3 +143,8 @@ svg {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* A .l-row on one line: the items truncate (with .l-truncate) instead of wrapping. */
+.l-row.l-row-nowrap {
+  flex-wrap: nowrap;
+  min-width: 0;
+}

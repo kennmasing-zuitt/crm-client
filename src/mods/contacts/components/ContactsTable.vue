@@ -23,7 +23,7 @@ const router = useRouter();
 const COLUMNS: Column[] = [
   { key: 'name', label: 'Name' },
   { key: 'company', label: 'Company', wide: true },
-  { key: 'email', label: 'Email', wide: true },
+  { key: 'email', label: 'Email', wide: true, narrow: true },
   { key: 'phone', label: 'Phone', wide: true },
   { key: 'owner', label: 'Owner', wide: true },
   { key: 'lifecycle', label: 'Lifecycle' },

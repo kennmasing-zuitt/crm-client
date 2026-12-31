@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { enableAutoUnmount, mount } from '@vue/test-utils';
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it } from 'vitest';
 import { defineComponent, nextTick, ref } from 'vue';
 
@@ -35,8 +35,10 @@ const press = (key: string, extra: KeyboardEventInit = {}) =>
     new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...extra }),
   );
 const settle = async () => {
-  await nextTick();
-  await nextTick();
+  for (let i = 0; i < 3; i++) {
+    await flushPromises();
+    await nextTick();
+  }
 };
 const inDialog = () => !!document.activeElement?.closest('.l-modal');
 
@@ -80,9 +82,11 @@ describe('focus trap stack (dialog over drawer)', () => {
     mount(Harness, { attachTo: document.body });
     await settle();
     const trigger = document.querySelector<HTMLButtonElement>('[aria-label="More"]')!;
+    trigger.focus();
     trigger.click();
     await settle();
     expect(document.querySelector('[role="menu"]')).not.toBeNull();
+    expect(document.activeElement?.getAttribute('role')).toBe('menuitem');
     press('Escape');
     await settle();
     expect(document.querySelector('[role="menu"]')).toBeNull();

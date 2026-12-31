@@ -102,6 +102,7 @@
   --icon: 16px;
   --dot: 8px;
   --cell-max: 320px;
+  --cell-max-narrow: 240px;
   --menu-width: 224px;
   --record-centre-min: 480px;
   --picker-height: 288px;

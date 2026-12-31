@@ -80,6 +80,7 @@
 .l-datarows {
   display: grid;
   grid-template-columns: var(--property-label) minmax(0, 1fr);
+  align-content: start; /* rows keep their height when the list is stretched to a column */
   column-gap: var(--space-lg);
 }
 .l-datarow {

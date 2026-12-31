@@ -67,9 +67,13 @@ const asRow = (row: unknown) => row as { id: string; name: string; jobTitle: str
       compact
     >
       <template #cell-name="{ row }">
-        <span class="l-row">
-          <RouterLink :to="`/contacts/${asRow(row).id}`">{{ asRow(row).name }}</RouterLink>
-          <span v-if="asRow(row).jobTitle" class="t-meta l-row-end">{{ asRow(row).jobTitle }}</span>
+        <span class="l-row l-row-nowrap">
+          <RouterLink class="l-truncate" :to="`/contacts/${asRow(row).id}`">{{
+            asRow(row).name
+          }}</RouterLink>
+          <span v-if="asRow(row).jobTitle" class="t-meta l-row-end l-truncate">{{
+            asRow(row).jobTitle
+          }}</span>
         </span>
       </template>
     </LTable>
