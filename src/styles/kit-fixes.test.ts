@@ -105,4 +105,17 @@ describe('kit fixes (DECISIONS 20)', () => {
     const row = css(render('<span class="l-row l-row-nowrap"></span>'));
     expect([row.flexWrap, px(row.minWidth)]).toEqual(['nowrap', 0]);
   });
+
+  it('a heading wraps its actions below a title of --heading-title-min; facts take the full width', () => {
+    const head = render(
+      '<header class="l-heading"><h1>T</h1><p class="l-heading-facts"></p><div class="l-heading-actions"></div></header>',
+    );
+    expect([css(head).display, css(head).flexWrap]).toEqual(['flex', 'wrap']);
+    expect(css(head.querySelector('h1')!).flexBasis).toBe(token('heading-title-min'));
+    const facts = css(head.querySelector('.l-heading-facts')!);
+    expect([facts.flexBasis, facts.order]).toEqual(['100%', '2']);
+    expect(css(head.querySelector('.l-heading-actions')!).order).toBe('1');
+    // The separator " ·" never breaks; the plain space after it is where a facts line wraps.
+    expect(css(render('<span class="l-fact-sep"> ·</span>')).whiteSpace).toBe('pre');
+  });
 });

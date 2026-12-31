@@ -179,4 +179,21 @@ describe('Tasks', () => {
     expect(w.find('[data-follow-up-prompt]').exists()).toBe(false);
     w.unmount();
   });
+
+  it('while the first page loads: no figures in the heading, the table says Loading', async () => {
+    const api = await import('../activities.api');
+    let answer!: () => void;
+    vi.mocked(api.fetchMyTasks).mockImplementationOnce(
+      ({ open, cursor }) =>
+        new Promise((resolve) => (answer = () => resolve(taskPage(open, cursor, 50) as never))),
+    );
+    const w = mountPage(TasksPage);
+    await flushPromises();
+    expect(w.find('.l-heading-facts').exists()).toBe(false);
+    expect(w.find('tbody').text()).toBe('Loading');
+    answer();
+    await flushPromises();
+    expect(w.find('.l-heading-facts').text()).toBe('7 open · 2 overdue');
+    w.unmount();
+  });
 });

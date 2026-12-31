@@ -27,6 +27,8 @@ async function settle(page: Page) {
   await expect(page.locator('.l-empty-row', { hasText: /^\s*Loading\s*$/ })).toHaveCount(0, {
     timeout: 20_000,
   });
+  // Facts lines and nav counts arrive on reads of their own: shoot once the network is quiet.
+  await page.waitForLoadState('networkidle');
 }
 
 async function shoot(page: Page, name: string) {

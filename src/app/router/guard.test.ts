@@ -119,4 +119,9 @@ describe('decide: sign-in stages and public pages', () => {
       query: { next: '/contacts' },
     });
   });
+
+  it('an unknown address is public and asks for the shell (drawn only with a session)', () => {
+    const notFound = router.resolve('/no-such-page');
+    expect(notFound.meta).toMatchObject({ public: true, layout: 'app', title: 'Page not found' });
+  });
 });

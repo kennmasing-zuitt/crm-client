@@ -1,0 +1,33 @@
+/* The page heading (PageHeading.vue). Title and actions share the first line (actions at the right end, on the title's baseline);
+   when the actions do not fit beside a title of --heading-title-min they wrap below it, at the
+   start. The facts line always takes the full width under both. */
+.l-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  column-gap: var(--space-lg);
+  row-gap: var(--space-sm);
+  padding-bottom: var(--heading-gap);
+  margin-bottom: var(--heading-gap);
+  border-bottom: var(--rule-heavy);
+}
+.l-heading h1 {
+  flex: 1 1 var(--heading-title-min);
+  color: var(--ink);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.l-heading-facts {
+  order: 2;
+  flex-basis: 100%;
+  font: var(--type-data-md);
+  color: var(--support);
+}
+.l-heading-actions {
+  order: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: center;
+}

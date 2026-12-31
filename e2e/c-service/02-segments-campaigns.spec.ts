@@ -50,6 +50,9 @@ test('marketing builds a segment, then sends a campaign to it', async ({ as }, i
   await expect(page).toHaveURL(/\/segments\/[a-f0-9]{24}$/);
   await expect(page.getByRole('heading', { level: 1, name: SEGMENT })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Save' })).toBeDisabled();
+  // One contacts figure on the page: the live Preview (the heading carries no stored count).
+  await expect(page.locator('.l-heading-facts')).toContainText('2 conditions');
+  await expect(page.locator('.l-heading-facts')).not.toContainText('contact');
   await shoot(page, info, 'segment-builder');
   const segmentUrl = new URL(page.url()).pathname;
 

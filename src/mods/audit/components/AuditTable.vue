@@ -12,7 +12,8 @@ import {
   targetText,
 } from '../labels';
 
-// `own` = the caller's account activity: no category or actor column.
+// `own` = the caller's account activity: no category or actor column. Under 960 px the audit
+// log keeps Event, Time and Outcome (the actor and the rest are wide-only), so Event stays legible.
 const props = defineProps<{ events: AuditEventRow[]; own?: boolean; empty: string }>();
 
 const rows = () =>
@@ -38,7 +39,7 @@ const columns = props.own
       { key: 'event', label: 'Event' },
       { key: 'time', label: 'Time' },
       { key: 'category', label: 'Category', wide: true },
-      { key: 'actor', label: 'Actor' },
+      { key: 'actor', label: 'Actor', wide: true },
       { key: 'record', label: 'Record', wide: true },
       { key: 'outcome', label: 'Outcome' },
       { key: 'ip', label: 'IP address', wide: true },

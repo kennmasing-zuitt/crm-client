@@ -61,7 +61,7 @@
 }
 
 /* Heading facts: figures in ink and tabular, words in support grey. A fact never breaks inside;
-   the line wraps at the separators. */
+   the line wraps after a separator dot, never before it. */
 .l-heading-facts b {
   font-weight: 600;
   color: var(--ink);
@@ -70,7 +70,7 @@
   white-space: nowrap;
 }
 .l-fact-sep {
-  white-space: pre-wrap;
+  white-space: pre;
 }
 
 /* Drawer stepping header: "3 of 12 in Proposal" with previous and next. */

@@ -32,6 +32,7 @@ const view = ref<'open' | 'done'>('open');
 const rows = ref<ActivityRow[]>([]);
 const next = ref<string | null>(null);
 const loading = ref(false);
+const loaded = ref(false); // this tab's first page is in: until then no figures, table "Loading"
 const error = ref('');
 const prompt = ref<ActivityRow | null>(null);
 const busy = ref(new Set<string>());
@@ -50,10 +51,14 @@ const columns = computed<Column[]>(() => [
 const overdue = computed(() =>
   open.value ? rows.value.filter((t) => dueWord(t.dueOn ?? '', now.value).tone === 'danger') : [],
 );
-const facts = computed(() => [
-  { value: rows.value.length, label: next.value ? 'shown' : open.value ? 'open' : 'done' },
-  ...(open.value ? [{ value: overdue.value.length, label: 'overdue' }] : []),
-]);
+const facts = computed(() =>
+  loaded.value
+    ? [
+        { value: rows.value.length, label: next.value ? 'shown' : open.value ? 'open' : 'done' },
+        ...(open.value ? [{ value: overdue.value.length, label: 'overdue' }] : []),
+      ]
+    : undefined,
+);
 
 async function load(cursor: string | null) {
   loading.value = true;
@@ -63,13 +68,19 @@ async function load(cursor: string | null) {
     rows.value = cursor ? [...rows.value, ...page.items] : page.items;
     next.value = page.nextCursor;
     now.value = new Date();
+    loaded.value = true;
   } catch (thrown) {
     error.value = toGraphqlError(thrown).message;
   } finally {
     loading.value = false;
   }
 }
-watch(view, () => ((prompt.value = null), void load(null)), { immediate: true });
+function reload() {
+  prompt.value = null;
+  loaded.value = false;
+  void load(null);
+}
+watch(view, reload, { immediate: true });
 
 async function complete(task: ActivityRow) {
   if (busy.value.has(task.id)) return;
@@ -111,7 +122,7 @@ const linkOf = (t: ActivityRow) => firstLink(t.links);
       :columns="columns"
       :rows="rows"
       :row-key="(t) => t.id"
-      :empty="loading ? '' : 'No tasks'"
+      :empty="loading ? 'Loading' : 'No tasks'"
       label="Tasks"
       compact
     >

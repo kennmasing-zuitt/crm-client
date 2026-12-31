@@ -59,17 +59,6 @@
 .deal-page .l-filterbar-count {
   white-space: nowrap;
 }
-@media (max-width: 720px) {
-  .deal-heading {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .deal-heading .l-heading-actions {
-    grid-column: 1;
-    grid-row: auto;
-    flex-wrap: wrap;
-    margin-top: var(--space-md);
-  }
-}
 .deal-drawer-open {
   margin-left: auto;
   color: var(--primary);

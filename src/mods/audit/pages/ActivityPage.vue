@@ -14,7 +14,9 @@ const activity = useQuery(fetchMyAccountActivity, query);
 const total = computed(() => activity.data.value?.total ?? 0);
 const pageCount = computed(() => Math.max(1, Math.ceil(total.value / PAGE_SIZE)));
 const facts = computed(() =>
-  activity.data.value ? `${total.value.toLocaleString('en-PH')} events` : undefined,
+  activity.data.value
+    ? `${total.value.toLocaleString('en-PH')} ${total.value === 1 ? 'event' : 'events'}`
+    : undefined,
 );
 </script>
 

@@ -28,10 +28,9 @@ const title = computed(() => {
 const facts = computed<HeadingFact[] | undefined>(() => {
   const s = form.segment.value;
   if (!s) return undefined;
-  const out: HeadingFact[] = [{ value: ruleSize(s.rule) }, { lead: 'Owner', value: s.owner.name }];
-  if (s.lastCount !== null && s.lastCount !== undefined)
-    out.unshift({ value: s.lastCount, label: s.lastCount === 1 ? 'contact' : 'contacts' });
-  return out;
+  // No stored count here: lastCount is as of the last evaluation and can differ from the live
+  // Preview count beside it (two "contacts" figures that disagree); the list keeps lastCount.
+  return [{ value: ruleSize(s.rule) }, { lead: 'Owner', value: s.owner.name }];
 });
 // A refused delete (SEGMENT_IN_USE, VERSION_CONFLICT) keeps the dialog open with the reason.
 const destroy = () => form.destroy();
