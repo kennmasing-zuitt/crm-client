@@ -3,7 +3,6 @@ import { computed, ref } from 'vue';
 
 import {
   LButton,
-  LDataRow,
   LInput,
   LSelect,
   LTextarea,
@@ -17,10 +16,10 @@ import { useCan } from '@/mods/roles/public';
 import { fetchSegments } from '@/mods/segments/public';
 
 import type { Campaign } from '../campaigns.api';
+import CampaignSent from '../components/CampaignSent.vue';
 import SendDialog from '../components/SendDialog.vue';
 import { LIMITS, STATUS_LABEL } from '../lib/display';
 import { useCampaignForm } from '../lib/useCampaignForm';
-import '../styles/campaigns.css';
 
 // Campaign editor (/campaigns/new, /campaigns/:id). A DRAFT is edited and saved, then sent with
 // a confirm; a QUEUED campaign is final and shows what went to the outbox.
@@ -125,23 +124,7 @@ function sent(next: Campaign) {
       </p>
       <p v-if="form.message.value" class="l-err" role="alert">{{ form.message.value }}</p>
     </form>
-    <section v-else-if="c" class="l-stack l-form" aria-label="Campaign">
-      <dl class="l-datarows">
-        <LDataRow label="Segment" :value="c.segmentName" />
-        <LDataRow label="Subject" :value="c.subject" />
-        <LDataRow label="Status" :value="STATUS_LABEL[c.status]" />
-        <LDataRow
-          v-if="c.recipientCount != null"
-          label="Recipients"
-          :value="c.recipientCount.toLocaleString('en-PH')"
-        />
-        <LDataRow label="Updated" :value="formatDateTime(c.updatedAt)" />
-      </dl>
-      <section class="l-stack l-stack-sm" aria-labelledby="cp-body">
-        <h2 id="cp-body" class="t-section">Message</h2>
-        <p class="cp-body">{{ c.bodyText }}</p>
-      </section>
-    </section>
+    <CampaignSent v-else-if="c" :campaign="c" />
     <SendDialog
       v-if="c && editable"
       :open="sending"
