@@ -3,8 +3,6 @@ import { mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { GraphqlError } from '@/lib/errors/graphqlError';
-import { setTransport } from '@/lib/http/client';
-import { createMockPost } from '@/lib/http/mockLink';
 import type { ModuleMocks } from '@/lib/registry/mocks';
 
 import {
@@ -16,6 +14,7 @@ import {
 } from './campaigns.api';
 import { campaignsMocks } from './campaigns.mocks';
 import SendDialog from './components/SendDialog.vue';
+import { stubContractFetch } from './tests/contractFetch';
 
 // The segments module's answers this page reads, kept here (modules meet only through public.ts).
 const rule = {
@@ -40,7 +39,10 @@ const settle = async () => {
 
 describe('campaigns over the contract mock link', () => {
   beforeEach(() =>
-    setTransport(createMockPost({ campaigns: campaignsMocks, segments: segmentsMocks })),
+    stubContractFetch({
+      Query: { ...campaignsMocks.Query, ...segmentsMocks.Query },
+      Mutation: campaignsMocks.Mutation,
+    }),
   );
 
   it('a draft is saved, sent once, then final', async () => {

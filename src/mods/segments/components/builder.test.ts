@@ -3,12 +3,10 @@ import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 import { defineComponent, h, ref } from 'vue';
 
-import { setTransport } from '@/lib/http/client';
-import { createMockPost } from '@/lib/http/mockLink';
-
 import { newCondition, newRule, toRule, type DraftCondition, type DraftRule } from '../lib/rule';
 import { previewSegment } from '../segments.api';
 import { segmentsMocks } from '../segments.mocks';
+import { stubContractFetch } from '../tests/contractFetch';
 import ConditionRow from './ConditionRow.vue';
 import SegmentBuilder from './SegmentBuilder.vue';
 
@@ -80,7 +78,7 @@ describe('segment builder', () => {
   });
 
   it('the rule it builds is accepted by the contract preview', async () => {
-    setTransport(createMockPost({ segments: segmentsMocks }));
+    stubContractFetch(segmentsMocks);
     const rule = newRule();
     rule.conditions[0] = { ...rule.conditions[0]!, value: 'CUSTOMER' };
     const preview = await previewSegment(toRule(rule)!);

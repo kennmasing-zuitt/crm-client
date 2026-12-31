@@ -2,16 +2,15 @@ import { createMemoryHistory, createRouter } from 'vue-router';
 
 import { CRM, type CrmProvides } from '@/components/crm';
 import type { RoleKey } from '@/lib/authz/table';
-import { setTransport } from '@/lib/http/client';
-import { createMockPost } from '@/lib/http/mockLink';
 import { setSession, type Me } from '@/mods/auth/public';
 
 import { ticketsMocks } from '../tickets.mocks';
+import { stubContractFetch } from './contractFetch';
 
 // Unit-test wiring: the contract mock link with this module's mocks, a signed-in role, and the
 // router + CRM provider the components expect.
 export function useMocks(): void {
-  setTransport(createMockPost({ tickets: ticketsMocks }));
+  stubContractFetch(ticketsMocks);
 }
 
 export function signInAs(roleKey: RoleKey, local: string): void {
