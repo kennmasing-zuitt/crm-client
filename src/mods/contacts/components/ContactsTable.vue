@@ -25,7 +25,7 @@ const COLUMNS: Column[] = [
   { key: 'company', label: 'Company', wide: true },
   { key: 'email', label: 'Email', wide: true },
   { key: 'phone', label: 'Phone', wide: true },
-  { key: 'owner', label: 'Owner' },
+  { key: 'owner', label: 'Owner', wide: true },
   { key: 'lifecycle', label: 'Lifecycle' },
   { key: 'lastActivity', label: 'Last activity', wide: true },
 ];

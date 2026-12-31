@@ -38,7 +38,10 @@ export function useComposer() {
     const field = panel.querySelector<HTMLElement>(
       '[role="tabpanel"] input, [role="tabpanel"] select, [role="tabpanel"] textarea',
     );
-    (field ?? tab ?? panel).focus();
+    if (field ?? tab) return (field ?? tab)!.focus();
+    // No tabs yet (the panel not built): land on the panel itself.
+    if (!panel.hasAttribute('tabindex')) panel.setAttribute('tabindex', '-1');
+    panel.focus();
   }
 
   async function compose(kind: ComposeKind) {

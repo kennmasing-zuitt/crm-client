@@ -62,9 +62,13 @@ const tel = (phone: string | null | undefined) => `tel:${phone ?? ''}`;
       </h2>
       <dl class="l-datarows">
         <LDataRow v-for="p in shown" :key="p.label" :label="p.label">
-          <a v-if="p.kind === 'email'" :href="`mailto:${p.value}`" :title="p.value">{{
-            p.value
-          }}</a>
+          <a
+            v-if="p.kind === 'email'"
+            class="l-nav-text"
+            :href="`mailto:${p.value}`"
+            :title="p.value"
+            >{{ p.value }}</a
+          >
           <a v-else-if="p.kind === 'phone'" :href="tel(contact.phone)">{{ p.value }}</a>
           <RouterLink
             v-else-if="p.kind === 'company' && contact.company"

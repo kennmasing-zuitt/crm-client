@@ -122,7 +122,7 @@ export const MOCK_CONTACTS = Array.from({ length: 120 }, (_, i) => {
   const female = i % 2 === 0;
   const pool = female ? GIVEN_F : GIVEN_M;
   const given = pool[Math.floor(i / 2) % pool.length]!;
-  const family = FAMILY[(i * 7) % FAMILY.length]!;
+  const family = FAMILY[(i + Math.floor(i / 20) * 2) % FAMILY.length]!; // 120 distinct names
   const companyAt = (i * 13) % COMPANIES.length;
   const company = COMPANIES[companyAt]!;
   const [city, province] = CITIES[i % CITIES.length]!;
@@ -134,8 +134,8 @@ export const MOCK_CONTACTS = Array.from({ length: 120 }, (_, i) => {
     phone: `+639${String(170000000 + i * 104729).slice(0, 9)}`,
     jobTitle: TITLES[i % TITLES.length]!,
     companyId: i % 11 === 10 ? null : `mock-co-${companyAt + 1}`,
-    owner: MOCK_OWNERS[i % MOCK_OWNERS.length]!,
-    lifecycle: LIFECYCLES[i % LIFECYCLES.length]!,
+    owner: MOCK_OWNERS[(i * 3 + Math.floor(i / 7)) % MOCK_OWNERS.length]!,
+    lifecycle: LIFECYCLES[(i * 5 + Math.floor(i / 9)) % LIFECYCLES.length]!,
     source: SOURCES[i % SOURCES.length]!,
     birthDate: `19${70 + (i % 30)}-${String((i % 12) + 1).padStart(2, '0')}-${String((i % 27) + 1).padStart(2, '0')}`,
     gender,

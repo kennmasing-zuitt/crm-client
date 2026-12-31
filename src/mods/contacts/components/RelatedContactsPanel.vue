@@ -11,10 +11,8 @@ import { fetchContact, fetchContacts } from '../contacts.api';
 // that contact's company). Ten rows; the count links to the full filtered list.
 const props = defineProps<{ record: RecordRefLike }>();
 const LIMIT = 10;
-const COLUMNS: Column[] = [
-  { key: 'name', label: 'Name' },
-  { key: 'jobTitle', label: 'Job title' },
-];
+// One column (name, job title right) so the 304 px pane never scrolls sideways.
+const COLUMNS: Column[] = [{ key: 'name', label: 'Name' }];
 
 const self = useQuery(fetchContact, () =>
   props.record.type === 'CONTACT' ? props.record.id : null,
@@ -42,7 +40,7 @@ const title = computed(() =>
   props.record.type === 'COMPANY' ? 'Contacts' : 'Contacts at company',
 );
 const error = computed(() => self.error.value?.message ?? list.error.value?.message ?? '');
-const asRow = (row: unknown) => row as { id: string };
+const asRow = (row: unknown) => row as { id: string; name: string; jobTitle: string };
 </script>
 
 <template>
@@ -67,6 +65,13 @@ const asRow = (row: unknown) => row as { id: string };
       :empty="list.loading.value ? 'Loading' : 'No contacts'"
       :label="title"
       compact
-    />
+    >
+      <template #cell-name="{ row }">
+        <span class="l-row">
+          <RouterLink :to="`/contacts/${asRow(row).id}`">{{ asRow(row).name }}</RouterLink>
+          <span v-if="asRow(row).jobTitle" class="t-meta l-row-end">{{ asRow(row).jobTitle }}</span>
+        </span>
+      </template>
+    </LTable>
   </template>
 </template>
