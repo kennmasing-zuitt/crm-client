@@ -17,7 +17,7 @@ import {
   type ComposerForm,
   type ComposerKind,
 } from '../lib/compose';
-import { announceLogged, onLogRequest } from '../lib/signals';
+import { announceLogged } from '../lib/signals';
 import { shortDay } from '../lib/words';
 import '../composer.css';
 import ComposerFields from './ComposerFields.vue';
@@ -63,26 +63,23 @@ async function openOn(next: ComposerKind) {
   root.value?.scrollIntoView({ block: 'nearest' });
   root.value?.querySelector<HTMLElement>('[role=tabpanel] :is(select, input, textarea)')?.focus();
 }
-onLogRequest(() => props.record, openOn);
-// The record header may also hand off through the route (c-people): ?compose=call|email|...
+// The record header hands off through the route (DECISIONS 20, src/components/crm/compose.ts):
+// ?compose=call|email|meeting|note|task opens that tab once, then the query is removed so the
+// same header button works again.
 const route = useRoute();
 const router = useRouter();
 const asked = () => String(route.query.compose ?? '').toUpperCase();
 const fromRoute = () => KINDS.find((k) => k === asked());
-onMounted(() => {
+function takeAsked() {
   const next = fromRoute();
-  if (next) void openOn(next);
-});
-watch(asked, () => {
-  const next = fromRoute();
-  if (next) void openOn(next);
-});
-function clearAsked() {
-  if (!route.query.compose) return;
+  if (!next) return;
+  void openOn(next);
   const query = { ...route.query };
   delete query.compose;
   void router.replace({ query });
 }
+onMounted(takeAsked);
+watch(asked, takeAsked);
 
 async function submit() {
   const at = kind.value;
@@ -92,7 +89,6 @@ async function submit() {
   if (!result.ok) return;
   const followUpOn = form.value.followUpOn;
   clear();
-  clearAsked();
   announceLogged({ record: props.record, activity: result.data });
   const logged = at === 'TASK' ? 'Task added' : `${KIND_LABEL[at]} logged`;
   push({

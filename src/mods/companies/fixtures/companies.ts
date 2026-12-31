@@ -1,13 +1,9 @@
 // Mock-mode data (VITE_API=mock, development only): 40 Philippine companies, deterministic.
 // contacts/fixtures/contacts.ts links its people to these ids and names (`mock-co-<n>`).
+import { mockPerson } from '@/lib/registry/mockPeople';
 import type { CompanySize, Industry } from '@/generated/schema';
 
-export const MOCK_OWNERS = [
-  { id: 'mock-manager@crm.local', name: 'Ramon Bautista' },
-  { id: 'mock-rep@crm.local', name: 'Carmela Villanueva' },
-  { id: 'mock-rep2@crm.local', name: 'Paolo Ramos' },
-  { id: 'mock-rep3@crm.local', name: 'Kristine Mendoza' },
-];
+export const MOCK_OWNERS = (['manager', 'rep', 'rep2', 'rep3'] as const).map(mockPerson);
 
 // name, domain, industry, size, city, province
 type Row = [string, string, Industry, CompanySize, string, string];

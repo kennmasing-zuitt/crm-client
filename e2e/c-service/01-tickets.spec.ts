@@ -43,7 +43,7 @@ test('agent answers and closes a ticket; the requester rates it once', async ({
   await expect(agent.locator('[data-kind="Reply"]').last()).toContainText('4.11.3');
   await expect(agent.locator('[data-sla]')).toHaveText(/Met|Breached/);
   await expect(agent.locator('.l-datarows').first()).toContainText('Open');
-  await expect(agent.getByText('Unavailable')).toBeVisible();
+  await expect(agent.getByRole('button', { name: 'AI unavailable' })).toBeDisabled();
   await shoot(agent, info, 'ticket-open');
 
   await clicks.click(agent.getByRole('button', { name: 'Close ticket' }));

@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, watch } from 'vue';
 
-import { RecordPanels, useCrm } from '@/components/crm';
+import { RecordPanels, useCompose, useCrm } from '@/components/crm';
 import { LButton, LSpinner, PageHeading, useToast } from '@/components/ui';
 import { useQuery } from '@/lib/async/useQuery';
 import { toGraphqlError } from '@/lib/errors/graphqlError';
 import { formatDate, manilaDateKey } from '@/lib/format/dates';
+import { onActivityLogged } from '@/mods/activities/public';
 import { CompanyChip } from '@/mods/companies/public';
 import { ContactChip } from '@/mods/contacts/public';
 import { useCan } from '@/mods/roles/public';
@@ -35,6 +36,8 @@ watch(query.data, (d) => (deal.value = d ?? null), { immediate: true });
 const editor = ref<Editor>(null);
 const editors = ref<InstanceType<typeof DealEditors> | null>(null);
 const record = computed(() => ({ type: 'DEAL' as const, id: props.id }));
+const timeline = ref<{ reload: () => Promise<void> } | null>(null);
+const { compose } = useCompose();
 const composer = computed(() =>
   panels.some((p) => p.area === 'main' && p.types.includes('DEAL') && can(p.requires)),
 );
@@ -71,11 +74,12 @@ const facts = computed(() => {
     { lead: 'Last activity', value: formatDate(d.lastActivityAt) },
   ];
 });
-function logCall() {
-  document
-    .querySelector<HTMLElement>('.deal-record-main [data-panel] :is(button, input, textarea)')
-    ?.focus();
-}
+// The record pages' one reload mechanism (DECISIONS 20): a saved entry refetches facts + timeline.
+onActivityLogged(({ record: at }) => {
+  if (at.type !== 'DEAL' || at.id !== props.id) return;
+  void query.refetch();
+  void timeline.value?.reload();
+});
 </script>
 
 <template>
@@ -91,7 +95,7 @@ function logCall() {
             @move="mover.request(deal, $event)"
             @edit="editor = 'edit'"
           />
-          <LButton v-if="composer" variant="primary" @click="logCall">Log call</LButton>
+          <LButton v-if="composer" variant="primary" @click="compose('call')">Log call</LButton>
         </template>
       </PageHeading>
       <div class="l-record">
@@ -106,7 +110,7 @@ function logCall() {
         />
         <div class="l-stack deal-record-main">
           <RecordPanels :record="record" area="main" />
-          <RecordTimeline :key="deal.version" :record="record" />
+          <RecordTimeline ref="timeline" :key="deal.version" :record="record" />
         </div>
         <div class="l-stack">
           <section class="l-panel-block" aria-label="Company">

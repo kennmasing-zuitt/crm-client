@@ -2,9 +2,9 @@
 import { Ellipsis } from 'lucide-vue-next';
 import { computed } from 'vue';
 
+import type { ComposeKind } from '@/components/crm';
 import { LButton, LMenu } from '@/components/ui';
 
-import type { ComposeKind } from '../lib/useComposer';
 import { useNarrow } from '../lib/useNarrow';
 
 // The record header's actions: Log call (the view's one primary), Email, Task, then ⋯ with

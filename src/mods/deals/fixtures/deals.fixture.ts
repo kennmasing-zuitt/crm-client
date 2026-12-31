@@ -1,3 +1,4 @@
+import { mockPerson } from '@/lib/registry/mockPeople';
 import { addDays, manilaDateKey } from '@/lib/format/dates';
 
 import type { Deal } from '../deals.api';
@@ -6,12 +7,7 @@ import { STAGE_WEIGHT, STAGES } from '../lib/stages';
 // Mock-mode deals (VITE_API=mock, development only): Philippine companies and people, amounts
 // ₱50,000-₱5,000,000 in centavos, dates relative to today so the board always looks current.
 // Owner ids match the mock session's ids (`mock-<email>`), so Mine works in mock mode.
-export const MOCK_OWNERS = [
-  { id: 'mock-manager@crm.local', name: 'Antonio Bautista' },
-  { id: 'mock-rep@crm.local', name: 'Carmela Villanueva' },
-  { id: 'mock-rep2@crm.local', name: 'Paolo Aquino' },
-  { id: 'mock-rep3@crm.local', name: 'Kristine Lim' },
-];
+export const MOCK_OWNERS = (['manager', 'rep', 'rep2', 'rep3'] as const).map(mockPerson);
 export const MOCK_TEAM = new Set(MOCK_OWNERS.map((o) => o.id));
 
 const COMPANIES = [

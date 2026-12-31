@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { RecordPanels, useCrm } from '@/components/crm';
+import { RecordPanels, useCompose, useCrm } from '@/components/crm';
 import { LSpinner, PageHeading, useToast, type HeadingFact } from '@/components/ui';
 import { useQuery } from '@/lib/async/useQuery';
 import { formatDateTime } from '@/lib/format/dates';
-import { RecordActions, useComposer } from '@/mods/companies/public';
+import { onActivityLogged } from '@/mods/activities/public';
+import { RecordActions } from '@/mods/companies/public';
 import { RecordTimeline } from '@/mods/timeline/public';
 
 import ContactArchiveDialog from '../components/ContactArchiveDialog.vue';
@@ -21,7 +22,7 @@ const props = defineProps<{ id: string }>();
 const router = useRouter();
 const { can } = useCrm();
 const toast = useToast();
-const { compose, composeFromQuery } = useComposer();
+const { compose } = useCompose();
 
 const query = useQuery(fetchContact, () => props.id);
 const contact = computed<Contact | undefined>(() =>
@@ -29,13 +30,6 @@ const contact = computed<Contact | undefined>(() =>
 );
 const record = computed(() => ({ type: 'CONTACT' as const, id: props.id }));
 const timeline = ref<{ reload: () => Promise<void> } | null>(null);
-
-let composed = '';
-watch(contact, (c) => {
-  if (!c || composed === c.id) return;
-  composed = c.id;
-  composeFromQuery();
-});
 
 const facts = computed<HeadingFact[]>(() => {
   const c = contact.value;
@@ -51,11 +45,13 @@ const facts = computed<HeadingFact[]>(() => {
   return out;
 });
 
-/** The Log panel (c-activities) signals a saved entry with a bubbling `record-changed` event. */
-function changed() {
+// One reload mechanism for every record page (DECISIONS 20): the activities module announces each
+// entry its composer (or follow-up prompt) saved; the page refetches its facts and its timeline.
+onActivityLogged(({ record: at }) => {
+  if (at.type !== record.value.type || at.id !== record.value.id) return;
   void query.refetch();
   void timeline.value?.reload();
-}
+});
 
 const editing = ref(false);
 const archiving = ref(false);
@@ -89,7 +85,7 @@ function archived() {
       </PageHeading>
       <div class="l-record">
         <ContactProperties :contact="contact" />
-        <div class="l-stack" @record-changed="changed">
+        <div class="l-stack">
           <RecordPanels :record="record" area="main" />
           <RecordTimeline ref="timeline" :record="record" />
         </div>

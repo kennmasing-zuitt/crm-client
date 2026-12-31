@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { RecordPanels, useCrm } from '@/components/crm';
+import { RecordPanels, useCompose, useCrm } from '@/components/crm';
 import { LSpinner, PageHeading, useToast, type HeadingFact } from '@/components/ui';
 import { useQuery } from '@/lib/async/useQuery';
 import { formatDateTime } from '@/lib/format/dates';
+import { onActivityLogged } from '@/mods/activities/public';
 import { RecordTimeline } from '@/mods/timeline/public';
 
 import { type Company, fetchCompany } from '../companies.api';
@@ -15,7 +16,6 @@ import CompanyProperties from '../components/CompanyProperties.vue';
 import RecordActions from '../components/RecordActions.vue';
 import { INDUSTRY_LABEL, SIZE_LABEL } from '../lib/display';
 import { placeOf } from '../lib/format';
-import { useComposer } from '../lib/useComposer';
 
 // Same pattern as the contact page: heading + facts + header actions; properties | composer +
 // timeline | associations (Contacts, Deals, Tickets — panels in registry order).
@@ -23,7 +23,7 @@ const props = defineProps<{ id: string }>();
 const router = useRouter();
 const { can } = useCrm();
 const toast = useToast();
-const { compose, composeFromQuery } = useComposer();
+const { compose } = useCompose();
 
 const query = useQuery(fetchCompany, () => props.id);
 const company = computed<Company | undefined>(() =>
@@ -31,13 +31,6 @@ const company = computed<Company | undefined>(() =>
 );
 const record = computed(() => ({ type: 'COMPANY' as const, id: props.id }));
 const timeline = ref<{ reload: () => Promise<void> } | null>(null);
-
-let composed = '';
-watch(company, (c) => {
-  if (!c || composed === c.id) return;
-  composed = c.id;
-  composeFromQuery();
-});
 
 const facts = computed<HeadingFact[]>(() => {
   const c = company.value;
@@ -53,11 +46,13 @@ const facts = computed<HeadingFact[]>(() => {
   return out;
 });
 
-/** The Log panel (c-activities) signals a saved entry with a bubbling `record-changed` event. */
-function changed() {
+// One reload mechanism for every record page (DECISIONS 20): the activities module announces each
+// entry its composer (or follow-up prompt) saved; the page refetches its facts and its timeline.
+onActivityLogged(({ record: at }) => {
+  if (at.type !== record.value.type || at.id !== record.value.id) return;
   void query.refetch();
   void timeline.value?.reload();
-}
+});
 
 const editing = ref(false);
 const archiving = ref(false);
@@ -91,7 +86,7 @@ function archived() {
       </PageHeading>
       <div class="l-record">
         <CompanyProperties :company="company" />
-        <div class="l-stack" @record-changed="changed">
+        <div class="l-stack">
           <RecordPanels :record="record" area="main" />
           <RecordTimeline ref="timeline" :record="record" />
         </div>

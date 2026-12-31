@@ -1,3 +1,4 @@
+import { mockPerson } from '@/lib/registry/mockPeople';
 import { GraphQLError } from 'graphql';
 
 import type { SegmentRuleInput } from '@/generated/gql/graphql';
@@ -5,7 +6,7 @@ import type { ModuleMocks } from '@/lib/registry/mocks';
 
 // Mock-mode answers (VITE_API=mock, development only), in memory for the tab. The preview count
 // is a stable figure derived from the rule, so editing a rule visibly changes it.
-const OWNER = { id: 'mock-marketing@crm.local', name: 'Rafael Mendoza' };
+const OWNER = mockPerson('marketing');
 const SAMPLE = [
   'Aquino, Bea',
   'Bautista, Noel',

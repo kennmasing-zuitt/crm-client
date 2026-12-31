@@ -20,7 +20,6 @@ import {
 import {
   CsatRequestDoc,
   SupportAgentsDoc,
-  TicketAiStatusDoc,
   TicketCountsDoc,
   TicketDoc,
   TicketRoutingDoc,
@@ -46,7 +45,6 @@ export const fetchTicketCounts = () =>
 export const fetchTicket = (id: string) => gql(TicketDoc, { id }).then((d) => d.ticket);
 export const fetchTicketRouting = () => gql(TicketRoutingDoc).then((d) => d.ticketRouting.agents);
 export const fetchSupportAgents = () => gql(SupportAgentsDoc).then((d) => d.supportAgents);
-export const fetchAiStatus = () => gql(TicketAiStatusDoc).then((d) => d.aiStatus);
 
 export const openTicket = (input: OpenTicketInput) =>
   gql(OpenTicketDoc, { input }).then((d) => d.openTicket);

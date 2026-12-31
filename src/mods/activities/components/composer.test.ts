@@ -8,7 +8,7 @@ import { CRM } from '@/components/crm/keys';
 import { GraphqlError } from '@/lib/errors/graphqlError';
 
 import type { LogActivityInput } from '../activities.api';
-import { onActivityLogged, requestLog } from '../lib/signals';
+import { onActivityLogged } from '../lib/signals';
 import { logOne, resetStore, type LogIn } from '../mocks/store';
 import LogPanel from './LogPanel.vue';
 
@@ -63,8 +63,9 @@ describe('Log composer', () => {
     onActivityLogged(logged);
     w.vm.$el.querySelector('[role=tab]:nth-child(2)').click();
     await nextTick();
-    requestLog(record);
+    await router.replace('/contacts/c-101?compose=call');
     await flushPromises();
+    expect(router.currentRoute.value.query.compose).toBeUndefined();
     expect(document.activeElement?.closest('.l-field')?.textContent).toContain('Outcome');
     expect(w.find('[role=tab][aria-selected=true]').text()).toBe('Call');
     await button(w, 'Save').trigger('click');
@@ -85,17 +86,17 @@ describe('Log composer', () => {
     w.unmount();
   });
 
-  it('?compose=email from the record header opens Email; the query clears after a save', async () => {
-    await router.replace('/contacts/c-101?compose=email');
+  it('?compose=email (a deep link) opens Email once; the query is taken off the URL', async () => {
+    await router.replace('/contacts/c-101?view=x&compose=email');
     const w = mounted();
     await flushPromises();
     expect(w.find('[role=tab][aria-selected=true]').text()).toBe('Email');
+    expect(router.currentRoute.value.query).toEqual({ view: 'x' });
     expect(document.activeElement?.closest('.l-field')?.textContent).toContain('Subject');
     await w.find('input:not([type=datetime-local])').setValue('Price list');
     await w.find('form').trigger('submit');
     await flushPromises();
     expect(calls[0]).toMatchObject({ kind: 'EMAIL', subject: 'Price list', direction: 'OUT' });
-    expect(router.currentRoute.value.query.compose).toBeUndefined();
     w.unmount();
   });
 

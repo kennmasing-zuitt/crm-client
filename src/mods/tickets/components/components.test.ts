@@ -2,6 +2,8 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import { AiDraftButton } from '@/mods/ai/public';
+
 import CsatPage from '../pages/CsatPage.vue';
 import { fetchTicket, type Ticket } from '../tickets.api';
 import { plugins, settle, signInAs, useMocks } from '../tests/support';
@@ -50,6 +52,21 @@ describe('ticket components', () => {
     expect(box.find('label').text()).toBe('Internal note');
     expect(box.find('button[type=submit]').text()).toBe('Add note');
     expect(box.text()).not.toContain('Send and close');
+  });
+
+  it('the ai module draft button (DECISIONS 20) fills the Reply box, from either tab', async () => {
+    const ticket = await load('mock-ticket-4');
+    const box = mount(ReplyBox, { props: { ticket }, ...plugins() });
+    await box.findAll('[role=tab]')[1]!.trigger('click');
+    const draft = box.findComponent(AiDraftButton);
+    expect(draft.exists()).toBe(true);
+    expect(draft.props('record')).toEqual({ type: 'TICKET', id: ticket.id });
+    draft.vm.$emit('draft', 'Magandang araw po. We rolled the terminals back.');
+    await settle();
+    expect(box.find('label').text()).toBe('Reply');
+    expect(box.find('textarea').element.value).toBe(
+      'Magandang araw po. We rolled the terminals back.',
+    );
   });
 
   it('actions follow the permission table: agents close, only admins assign', async () => {

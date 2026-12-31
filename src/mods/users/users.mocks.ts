@@ -1,30 +1,16 @@
 import { roleDef, ROLE_KEYS } from '@/lib/authz/table';
 import type { ModuleMocks } from '@/lib/registry/mocks';
+import { MOCK_LOCALS, mockPersonName, mockUserId } from '@/lib/registry/mockPeople';
 import { DEMO_ACCOUNTS } from '@/mods/roles/public';
 
 // Mock-mode answers (VITE_API=mock, development only): the twelve demo accounts with Filipino
-// names, so Accounts, an account page and the owner picker can be walked without a server.
-const NAMES: [string, string][] = [
-  ['Maria Lourdes', 'Santos'],
-  ['Jose Miguel', 'Reyes'],
-  ['Ana Patricia', 'Cruz'],
-  ['Ramon', 'Bautista'],
-  ['Carmela', 'Villanueva'],
-  ['Paolo', 'Ramos'],
-  ['Kristine', 'Mendoza'],
-  ['Joanna', 'Villareal'],
-  ['Flordeliza', 'Torres'],
-  ['Mark Anthony', 'Garcia'],
-  ['Rhea', 'Navarro'],
-  ['Eduardo', 'Panganiban'],
-];
-
-const ACCOUNTS = Object.entries(DEMO_ACCOUNTS).map(([local, roleKey], i) => {
-  const [given, family] = NAMES[i % NAMES.length]!;
+// names, so Accounts, an account page and the owner picker can be walked without a server. Ids and names: lib/registry/mockPeople.ts.
+const ACCOUNTS = MOCK_LOCALS.map((local, i) => {
+  const roleKey = DEMO_ACCOUNTS[local]!;
   return {
-    id: `mock-${local}`,
+    id: mockUserId(local),
     email: `${local}@crm.local`,
-    name: { given, middle: null, family, suffix: null, display: `${given} ${family}` },
+    name: mockPersonName(local),
     roleKey,
     roleLabel: roleDef(roleKey).label,
     team: roleDef(roleKey).hasTeam ? (i % 2 ? 'Cebu' : 'NCR') : null,

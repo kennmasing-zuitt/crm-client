@@ -6,7 +6,6 @@ export { default as CompanyCard } from './components/CompanyCard.vue';
 export { default as RecordActions } from './components/RecordActions.vue';
 export { default as CursorPager } from './components/CursorPager.vue';
 export { useCursorList } from './lib/useCursorList';
-export { useComposer, isComposeKind, type ComposeKind } from './lib/useComposer';
 export { formatPhone, placeOf } from './lib/format';
 export { rangeOf } from './lib/views';
 export { fetchCompany, type Company } from './companies.api';

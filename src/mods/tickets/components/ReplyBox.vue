@@ -4,13 +4,14 @@ import { computed, ref } from 'vue';
 import { LButton, LTabs, LTextarea } from '@/components/ui';
 import { useMutation } from '@/lib/async/useMutation';
 import { formMessage } from '@/lib/forms/fieldErrors';
+import { AiDraftButton } from '@/mods/ai/public';
 import { useCan } from '@/mods/roles/public';
 
 import { closeTicket, replyToTicket, type Ticket, type TicketDetail } from '../tickets.api';
-import TicketAiDraft from './TicketAiDraft.vue';
 
 // Reply box (a1 ticket.html): Reply (to the requester) or Internal note, body 1-5000. "Send and
 // close" replies, then closes with the version the reply returned. Server errors show inline.
+// AI: the ai module's AiDraftButton (DECISIONS 20) fills the Reply box with a draft to edit.
 const props = defineProps<{ ticket: Ticket }>();
 const emit = defineEmits<{ sent: [detail: TicketDetail]; closed: [ticket: Ticket] }>();
 const can = useCan();
@@ -63,7 +64,7 @@ const onDraft = (text: string) => {
       />
       <p v-if="message" class="l-err" role="alert">{{ message }}</p>
       <div class="tk-reply-foot">
-        <TicketAiDraft :ticket-id="ticket.id" @draft="onDraft" />
+        <AiDraftButton :record="{ type: 'TICKET', id: ticket.id }" @draft="onDraft" />
         <div class="l-row l-row-end">
           <LButton
             v-if="isPublic && can('tickets:write')"

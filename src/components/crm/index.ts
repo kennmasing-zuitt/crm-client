@@ -6,3 +6,4 @@ export { CRM, type CrmProvides, type OwnerOption, type RecordHit, type RecordSea
 export { useCrm } from './useCrm';
 export { groupByDay, tagFor, type TimelineDay, type TimelineItem } from './timeline';
 export { default as StepUpDialog } from './StepUpDialog.vue';
+export { COMPOSE_KINDS, isComposeKind, useCompose, type ComposeKind } from './compose';

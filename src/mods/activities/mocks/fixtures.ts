@@ -1,3 +1,4 @@
+import { mockPerson } from '@/lib/registry/mockPeople';
 import type { MockValue } from '@/lib/registry/mocks';
 import type { Activity, Deal, Ticket } from '@/generated/schema';
 import { addDays, manilaDateKey, manilaInstant } from '@/lib/format/dates';
@@ -7,7 +8,8 @@ import { addDays, manilaDateKey, manilaInstant } from '@/lib/format/dates';
 type Ref = { type: 'CONTACT' | 'COMPANY' | 'DEAL' | 'TICKET'; id: string; title: string };
 export type MockActivity = MockValue<Activity> & { id: string; version: number };
 
-const ME = { id: 'mock-me', name: 'Andrea Reyes' };
+// Tasks are assigned to the manager demo account (the account mock mode is walked with).
+const ME = mockPerson('manager');
 const contact = (id: string, title: string): Ref => ({ type: 'CONTACT', id, title });
 const company = (id: string, title: string): Ref => ({ type: 'COMPANY', id, title });
 

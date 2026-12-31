@@ -97,17 +97,6 @@ export const SupportAgentsDoc = graphql(`
     }
   }
 `);
-// The ticket reply box shows AI draft or "Unavailable" from this (thin wrapper until c-insights'
-// AiDraftButton is merged; see TicketAiDraft.vue).
-export const TicketAiStatusDoc = graphql(`
-  query TicketAiStatus {
-    aiStatus {
-      available
-      provider
-      model
-    }
-  }
-`);
 export const CsatRequestDoc = graphql(`
   query CsatRequest($token: String!) {
     csatRequest(token: $token) {

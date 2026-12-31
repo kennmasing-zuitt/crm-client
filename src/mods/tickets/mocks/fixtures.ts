@@ -1,12 +1,9 @@
+import { mockPerson } from '@/lib/registry/mockPeople';
 import type { SlaState, TicketPriority, TicketStatus } from '@/generated/gql/graphql';
 
 // Mock-mode data (VITE_API=mock, development only): Philippine service desk tickets around the
 // browser's today, so the queue, a ticket page and the CSAT page can be walked without a server.
-const AGENTS = [
-  { id: 'mock-agent@crm.local', name: 'Flordeliza Torres' },
-  { id: 'mock-agent2@crm.local', name: 'Ramil Garcia' },
-  { id: 'mock-agent3@crm.local', name: 'Joy Navarro' },
-];
+const AGENTS = (['agent', 'agent2', 'agent3'] as const).map(mockPerson);
 export const MOCK_AGENTS = AGENTS.map((a) => ({ ...a, team: null }));
 
 // subject | contact | company | priority | status | hours since opened | SLA state

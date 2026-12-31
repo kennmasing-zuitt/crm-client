@@ -111,7 +111,9 @@ test('Contacts: add (duplicate email refused), edit, Log call hand-off, archive'
 
   // Log call from the record header: 1 click to the composer on Call (+ Save = 2).
   await page.getByRole('button', { name: 'Log call' }).click();
-  await expect(page).toHaveURL(/compose=call/);
+  await expect(page.locator('[data-panel="log"] [role=tab][aria-selected=true]')).toHaveText(
+    'Call',
+  );
   await expect
     .poll(() => page.evaluate(() => !!document.activeElement?.closest('[data-panel="log"]')))
     .toBe(true);
@@ -132,7 +134,10 @@ test('Contacts: Log call from a list row reaches the composer in 1 click', async
   const row = page.getByRole('table', { name: 'Contacts' }).locator('tbody tr').first();
   await row.hover();
   await row.getByRole('button', { name: 'Log call' }).click();
-  await expect(page).toHaveURL(/\/contacts\/[a-f0-9]{24}\?compose=call$/);
+  await expect(page).toHaveURL(/\/contacts\/[a-f0-9]{24}$/);
+  await expect(page.locator('[data-panel="log"] [role=tab][aria-selected=true]')).toHaveText(
+    'Call',
+  );
   await expect
     .poll(() => page.evaluate(() => !!document.activeElement?.closest('[data-panel="log"]')))
     .toBe(true);
