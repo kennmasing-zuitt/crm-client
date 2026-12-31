@@ -23,6 +23,7 @@ import { STAGE_LABEL } from '../lib/stages';
 import { filterColumns, hasBoardFilter, largestAmount, openTotals } from '../lib/view';
 import '../styles/board.css';
 import '../styles/card.css';
+import '../styles/deal.css';
 
 // Pipeline (a1 pipeline.html): heading + facts (open deals), filter bar, then the six-column
 // board or the table. A card opens in the drawer with J/K; a drag or "Move to…" moves it.

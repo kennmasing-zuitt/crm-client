@@ -27,6 +27,9 @@
 
 /* Drawer and record page. */
 .deal-drawer-facts {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-xs);
   font: var(--type-data-md);
   color: var(--support);
 }
@@ -44,4 +47,33 @@
 }
 .deal-due {
   color: var(--danger);
+}
+.deal-props dd {
+  flex-wrap: wrap;
+  column-gap: var(--space-sm);
+}
+.deal-props-text {
+  flex-basis: 100%;
+  padding-top: var(--space-xs);
+}
+.deal-filter-select {
+  min-width: calc(2 * var(--space-4xl));
+}
+.deal-page .l-filterbar-count {
+  white-space: nowrap;
+}
+@media (max-width: 720px) {
+  .deal-heading {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .deal-heading .l-heading-actions {
+    grid-column: 1;
+    grid-row: auto;
+    flex-wrap: wrap;
+    margin-top: var(--space-md);
+  }
+}
+.deal-drawer-open {
+  margin-left: auto;
+  color: var(--primary);
 }

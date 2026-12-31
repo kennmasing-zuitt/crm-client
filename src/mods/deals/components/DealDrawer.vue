@@ -45,16 +45,14 @@ const shown = computed(() => !!props.deal && !editor.value && !props.mover.askin
         <span
           ><b class="l-fig">{{ pesoWhole(deal.weighted) }}</b> weighted</span
         >
+        <RouterLink class="deal-drawer-open" :to="`/deals/${deal.id}`">Open deal</RouterLink>
       </p>
-      <div class="l-row">
-        <DealActions
-          :deal="deal"
-          :can-write="canWrite"
-          @move="mover.request(deal, $event)"
-          @edit="editor = 'edit'"
-        />
-        <RouterLink class="l-btn l-btn-ghost" :to="`/deals/${deal.id}`">Open deal</RouterLink>
-      </div>
+      <DealActions
+        :deal="deal"
+        :can-write="canWrite"
+        @move="mover.request(deal, $event)"
+        @edit="editor = 'edit'"
+      />
       <DealDetails
         :deal="deal"
         :today="today"

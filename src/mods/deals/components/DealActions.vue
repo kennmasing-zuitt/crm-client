@@ -16,12 +16,14 @@ const open = computed(() => !isClosedStage(props.deal.stage));
 </script>
 
 <template>
-  <div v-if="canWrite" class="l-row deal-actions">
-    <MoveMenu :title="deal.title" :stage="deal.stage" @move="emit('move', $event)" />
-    <template v-if="open">
-      <LButton @click="emit('move', 'WON')">Mark won</LButton>
-      <LButton @click="emit('move', 'LOST')">Mark lost</LButton>
+  <div class="l-row deal-actions">
+    <template v-if="canWrite">
+      <MoveMenu :title="deal.title" :stage="deal.stage" @move="emit('move', $event)" />
+      <template v-if="open">
+        <LButton @click="emit('move', 'WON')">Mark won</LButton>
+        <LButton @click="emit('move', 'LOST')">Mark lost</LButton>
+      </template>
+      <LButton @click="emit('edit')">Edit</LButton>
     </template>
-    <LButton @click="emit('edit')">Edit</LButton>
   </div>
 </template>

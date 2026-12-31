@@ -9,7 +9,7 @@ import { ContactChip } from '@/mods/contacts/public';
 import type { Deal } from '../deals.api';
 import { peso } from '../lib/money';
 import { daysBetween, signalOf } from '../lib/signal';
-import { STAGE_LABEL, isClosedStage, lostReasonLabel, stageNumber } from '../lib/stages';
+import { STAGE_LABEL, isClosedStage, lostReasonLabel } from '../lib/stages';
 
 // A deal's properties as label/value rows (drawer and record page). Owner and follow-up carry
 // their own small actions when the reader may use them.
@@ -35,15 +35,15 @@ const tone = computed(() =>
   <dl class="l-datarows deal-props">
     <LDataRow label="Stage">
       <LChip :tone="tone">{{ STAGE_LABEL[deal.stage] }}</LChip>
-      <span class="t-meta"> stage {{ stageNumber(deal.stage) }} of 6 · {{ inStage }}</span>
+      <span class="t-meta">{{ inStage }}</span>
     </LDataRow>
     <LDataRow label="Amount"
       ><span class="l-fig">{{ peso(deal.amount) }}</span></LDataRow
     >
-    <LDataRow label="Weighted"
-      ><span class="l-fig">{{ peso(deal.weighted) }}</span>
-      <span class="t-meta"> · {{ deal.probability }}%</span></LDataRow
-    >
+    <LDataRow label="Weighted">
+      <span class="l-fig">{{ peso(deal.weighted) }}</span>
+      <span class="t-meta l-fig">{{ deal.probability }}%</span>
+    </LDataRow>
     <LDataRow label="Company">
       <CompanyChip v-if="deal.company" :id="deal.company.id" :title="deal.company.title" />
     </LDataRow>
@@ -64,7 +64,11 @@ const tone = computed(() =>
       <span class="deal-signal" :class="`is-${signal.tone}`">{{ signal.text }}</span>
     </LDataRow>
     <LDataRow v-if="!closed" label="Follow-up">
-      <span v-if="deal.followUpOn" :class="{ 'deal-due': deal.followUpDue }">
+      <span
+        v-if="deal.followUpOn"
+        class="deal-props-text"
+        :class="{ 'deal-due': deal.followUpDue }"
+      >
         {{ formatDateOnly(deal.followUpOn)
         }}<template v-if="deal.followUpNote"> · {{ deal.followUpNote }}</template>
       </span>

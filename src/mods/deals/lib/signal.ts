@@ -11,18 +11,8 @@ export interface Signal {
 }
 
 const DAY_MS = 86_400_000;
-const SHORT = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'UTC',
-  weekday: 'short',
-  day: 'numeric',
-  month: 'short',
-});
-const DAY_MONTH = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'UTC',
-  day: 'numeric',
-  month: 'short',
-});
-const YEAR = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', year: 'numeric' });
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 const utc = (key: string) => Date.parse(`${key}T00:00:00Z`);
 
@@ -31,20 +21,24 @@ export function daysBetween(from: string, to: string): number {
   return Math.round((utc(to) - utc(from)) / DAY_MS);
 }
 
-/** "Mon 11 Jan", with the year when it is not the year of `today`. */
+/** Dates within half a year of today read without the year. */
+const NEAR_DAYS = 182;
+const near = (key: string, today: string) => Math.abs(daysBetween(today, key)) <= NEAR_DAYS;
+
+/** "Mon 11 Jan", with the year when it is more than half a year from `today`. */
 export function shortDay(key: string, today: string): string {
   const at = new Date(utc(key));
-  const text = SHORT.format(at).replace(',', '');
-  return key.startsWith(today.slice(0, 4)) ? text : `${text} ${YEAR.format(at)}`;
+  const text = `${DAYS[at.getUTCDay()]} ${at.getUTCDate()} ${MONTHS[at.getUTCMonth()]}`;
+  return near(key, today) ? text : `${text} ${at.getUTCFullYear()}`;
 }
 
-/** "8 Oct" for an instant, read in Manila; the year when it is not this year. */
+/** "8 Oct" for an instant, read in Manila; the year when it is more than half a year away. */
 export function shortInstant(instant: string, today: string): string {
   const key = manilaDateKey(instant);
   if (!key) return '';
   const at = new Date(utc(key));
-  const text = DAY_MONTH.format(at);
-  return key.startsWith(today.slice(0, 4)) ? text : `${text} ${YEAR.format(at)}`;
+  const text = `${at.getUTCDate()} ${MONTHS[at.getUTCMonth()]}`;
+  return near(key, today) ? text : `${text} ${at.getUTCFullYear()}`;
 }
 
 type SignalDeal = Pick<Deal, 'stage' | 'closedAt' | 'stale' | 'lastActivityAt' | 'nextActivity'>;

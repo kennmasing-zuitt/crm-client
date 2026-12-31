@@ -83,7 +83,7 @@ function logCall() {
     <p v-if="query.error.value" class="l-err" role="alert">{{ query.error.value.message }}</p>
     <LSpinner v-else-if="!deal" />
     <template v-if="deal">
-      <PageHeading :title="deal.title" :facts="facts" record>
+      <PageHeading class="deal-heading" :title="deal.title" :facts="facts" record>
         <template #actions>
           <DealActions
             :deal="deal"

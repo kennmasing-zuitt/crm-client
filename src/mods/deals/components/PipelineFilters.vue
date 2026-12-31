@@ -70,7 +70,13 @@ const remove = (key: string) => emit('change', clearFilter(props.view, key as Fi
         Follow-up due
       </button>
     </LMenu>
-    <LSelect v-model="owner" aria-label="Owner" size="sm" :options="ownerOptions" />
+    <LSelect
+      v-model="owner"
+      class="deal-filter-select"
+      aria-label="Owner"
+      size="sm"
+      :options="ownerOptions"
+    />
     <LSelect
       v-if="view.view === 'table'"
       v-model="stage"
