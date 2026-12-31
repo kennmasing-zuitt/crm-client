@@ -1,140 +1,123 @@
+/* One content grid per screen: heading, filter bar, table and timeline share the gutter. */
 .l-page {
-  padding: 0 24px 48px;
+  padding: var(--space-xl) var(--gutter) var(--space-3xl);
   min-width: 0;
 }
-.l-page-head {
+.l-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  column-gap: var(--space-lg);
+  padding-bottom: var(--heading-gap);
+  margin-bottom: var(--heading-gap);
+  border-bottom: var(--rule-heavy);
+}
+.l-heading h1 {
+  color: var(--ink);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.l-heading-facts {
+  grid-column: 1;
+  margin-top: var(--space-sm);
+  font: var(--type-data-md);
+  color: var(--support);
+}
+.l-heading-actions {
+  grid-column: 2;
+  grid-row: 1;
   display: flex;
-  align-items: flex-end;
-  gap: 16px;
-  padding: 20px 0 16px;
-}
-.l-page-head h1 {
-  font: 600 28px/32px var(--font);
-  letter-spacing: -0.02em;
-}
-.l-page-head .l-count {
-  font: 500 14px/24px var(--font);
-  color: var(--ink-3);
-}
-.l-page-head .l-end {
-  margin-left: auto;
-  display: flex;
-  gap: 8px;
+  gap: var(--space-sm);
   align-items: center;
+}
+.l-section {
+  display: grid;
+  gap: var(--space-md);
+  padding-top: var(--section-gap);
+}
+.l-section:first-of-type {
+  padding-top: 0;
+}
+.l-section > h2 {
+  display: flex;
+  gap: var(--space-sm);
+  align-items: baseline;
+}
+.l-section > h2 .l-count {
+  font: var(--type-data-md);
+  color: var(--support);
 }
 .l-panel {
   background: var(--surface);
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-}
-.l-page > .l-panel,
-.l-page > .l-bleed {
-  margin-left: -24px;
-  margin-right: -24px;
-}
-.l-grid-2 {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px 16px;
+  border: var(--hairline);
 }
 .l-stack {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--space-lg);
   min-width: 0;
 }
 .l-stack-sm {
-  gap: 8px;
+  gap: var(--space-sm);
 }
 .l-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-sm);
   flex-wrap: wrap;
 }
 .l-row-end {
   margin-left: auto;
 }
-.l-section {
+.l-grid-2 {
   display: grid;
-  grid-template-columns: 128px minmax(0, 1fr);
-  gap: 8px 24px;
-  padding: 14px 0 16px;
-  border-top: 1px solid var(--line);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-lg);
 }
-.l-section > h3 {
-  font: 600 11px/16px var(--font);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--ink-2);
-  padding-top: 2px;
+.l-form {
+  max-width: var(--dialog-width);
 }
-.l-section > h3 .l-n {
-  display: block;
-  color: var(--ink-3);
-  font-weight: 500;
+.l-datarows {
+  display: grid;
+  grid-template-columns: var(--property-label) minmax(0, 1fr);
+  column-gap: var(--space-lg);
 }
-.l-signed {
+.l-datarow {
+  display: contents;
+}
+.l-datarow dt,
+.l-datarow dd {
+  min-height: var(--property-row);
   display: flex;
   align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  color: var(--green-800);
-  font-weight: 600;
+  border-bottom: var(--hairline);
 }
-.l-signed svg {
-  color: var(--green-700);
+.l-datarow dt {
+  font: var(--type-label-sm);
+  color: var(--support);
 }
-.l-signed span {
-  color: var(--ink-2);
-  font-weight: 400;
+.l-datarow dd {
+  font: var(--type-data-md);
+  color: var(--ink);
+  min-width: 0;
 }
-.l-addendum {
-  border-left: 2px solid var(--ink);
-  padding: 2px 0 2px 14px;
-  max-width: calc(76ch + 16px);
-}
-.l-addendum header {
+.l-empty {
+  font: var(--type-data-md);
+  color: var(--support);
+  min-height: var(--row);
   display: flex;
-  gap: 6px 12px;
-  flex-wrap: wrap;
   align-items: center;
-  margin-bottom: 4px;
+  padding: 0 var(--space-md);
 }
-.l-addendum header b {
-  font-weight: 600;
-}
-.l-addendum p {
-  line-height: 20px;
-}
-@media (max-width: 760px) {
+@media (max-width: 959px) {
   .l-page {
-    padding: 0 12px 32px;
+    padding: var(--space-lg) var(--gutter-narrow) var(--space-2xl);
   }
-  .l-page > .l-panel,
-  .l-page > .l-bleed {
-    margin-left: -12px;
-    margin-right: -12px;
-  }
-  .l-page-head {
-    padding: 16px 0 12px;
-    flex-wrap: wrap;
-    gap: 8px 10px;
-    align-items: center;
-  }
-  .l-page-head h1 {
-    font-size: 22px;
-    line-height: 28px;
+  .l-heading h1.t-page {
+    font: var(--type-headline-record);
+    letter-spacing: var(--track-headline-record);
   }
   .l-grid-2 {
     grid-template-columns: 1fr;
-  }
-  .l-section {
-    grid-template-columns: 1fr;
-    gap: 8px;
-  }
-  .l-section > h3 .l-n {
-    display: inline;
-    margin-right: 6px;
   }
 }

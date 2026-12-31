@@ -13,7 +13,16 @@ const config: CodegenConfig = {
         documentMode: 'string',
         enumsAsTypes: true,
         useTypeImports: true,
-        scalars: { DateTime: 'string', Date: 'string' },
+        scalars: { DateTime: 'string', Date: 'string', Centavos: 'number' },
+      },
+    },
+    // Every schema type (Query, Mutation, RecordType, ...): mock resolvers and registries use them.
+    'src/generated/schema.ts': {
+      plugins: ['typescript'],
+      config: {
+        enumsAsTypes: true,
+        useTypeImports: true,
+        scalars: { DateTime: 'string', Date: 'string', Centavos: 'number' },
       },
     },
   },

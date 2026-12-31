@@ -1,7 +1,7 @@
 import { useRoute, useRouter } from 'vue-router';
 
 import type { GraphqlError } from '@/lib/errors/graphqlError';
-import { homeFor } from '@/mods/roles/home';
+import { homeFor } from '@/mods/roles/public';
 
 import { loadSession, setSession, signOutSession, type AuthState } from '../session';
 import { safeNext, stepPath } from '../steps';

@@ -1,106 +1,128 @@
-.l-seg {
-  display: inline-flex;
-  align-self: flex-start;
-  border: 1px solid var(--line-strong);
-  border-radius: 2px;
-  background: var(--surface);
-  height: 32px;
-}
-.l-seg > button {
-  border: 0;
-  background: none;
-  padding: 0 12px;
-  font-weight: 500;
-  color: var(--ink-2);
-  cursor: pointer;
-  border-right: 1px solid var(--line);
-  white-space: nowrap;
-}
-.l-seg > button:last-child {
-  border-right: 0;
-}
-.l-seg > button:hover {
-  background: var(--sunken);
-  color: var(--ink);
-}
-.l-seg > button[aria-pressed='true'] {
-  background: var(--blue-700);
-  color: var(--surface);
-}
-.l-seg > button:disabled,
-.l-seg > button:disabled:hover {
-  cursor: not-allowed;
-  color: var(--ink-3);
-  background: var(--sunken);
-  text-decoration: line-through;
-}
-.l-seg > button:focus-visible {
-  outline-offset: 2px;
-  position: relative;
-  z-index: 1;
-}
-.l-badge {
+/* Checkbox, segmented view switch, chips (status always with a word), dots, filter chips. */
+.l-check {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  height: 20px;
-  padding: 0 6px;
-  border: 1px solid var(--line);
-  border-radius: 2px;
+  gap: var(--space-sm);
+  min-height: var(--chip);
+  font: var(--type-label-ui);
+  cursor: pointer;
+}
+.l-check input {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--icon);
+  height: var(--icon);
+  margin: 0;
+  border: var(--control-edge);
+  border-radius: var(--radius-sm);
   background: var(--surface);
-  color: var(--ink-2);
-  font: 500 12px/18px var(--font);
+  cursor: pointer;
+}
+.l-check input:checked {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+.l-check input:checked::after {
+  content: '';
+  width: 9px;
+  height: 5px;
+  border-left: 2px solid var(--on-primary);
+  border-bottom: 2px solid var(--on-primary);
+  transform: translateY(-1px) rotate(-45deg);
+}
+.l-check input:disabled {
+  background: var(--page);
+  cursor: not-allowed;
+}
+.l-check.is-disabled {
+  color: var(--support);
+  cursor: not-allowed;
+}
+.l-seg {
+  display: inline-flex;
+  gap: var(--space-xs);
+  align-self: flex-start;
+}
+.l-seg > button {
+  height: var(--control-sm);
+  padding: 0 var(--space-md);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font: var(--type-label-ui);
+  color: var(--support);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.l-seg > button:hover {
+  color: var(--ink);
+  background: var(--page);
+}
+.l-seg > button[aria-pressed='true'] {
+  background: var(--accent-tint);
+  color: var(--primary);
+}
+.l-seg > button:disabled {
+  color: var(--support);
+  cursor: not-allowed;
+}
+.l-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  height: var(--chip);
+  padding: 0 var(--space-sm);
+  border-radius: var(--radius-full);
+  font: var(--type-label-sm);
   white-space: nowrap;
   vertical-align: middle;
+  background: var(--closed-tint);
+  color: var(--ink);
 }
-.l-badge::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  background: var(--ink-3);
+.l-chip-success {
+  background: var(--success-tint);
+  color: var(--success);
+}
+.l-chip-waiting {
+  background: var(--waiting-tint);
+  color: var(--waiting-text);
+}
+.l-chip-danger {
+  background: var(--danger-tint);
+  color: var(--danger);
+}
+.l-chip-closed {
+  background: var(--closed-tint);
+  color: var(--closed);
+}
+.l-dot {
+  display: inline-block;
   flex: none;
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: var(--radius-full);
+  background: var(--closed);
 }
-.l-badge.no-marker::before {
-  display: none;
+.l-dot-success {
+  background: var(--success);
 }
-.l-badge-blue {
-  background: var(--blue-100);
-  border-color: var(--blue-200);
-  color: var(--blue-800);
+.l-dot-waiting {
+  background: var(--waiting);
 }
-.l-badge-blue::before {
-  background: var(--blue-700);
+.l-dot-danger {
+  background: var(--danger);
 }
-.l-badge-green {
-  background: var(--green-100);
-  border-color: var(--green-200);
-  color: var(--green-800);
-}
-.l-badge-green::before {
-  background: var(--green-700);
-}
-.l-badge-red {
-  background: var(--danger-100);
-  border-color: var(--danger-200);
-  color: var(--danger-800);
-}
-.l-badge-red::before {
-  background: var(--danger-700);
-}
-.l-badge-amber {
-  background: var(--warning-100);
-  border-color: var(--warning-200);
-  color: var(--warning-800);
-}
-.l-badge-amber::before {
-  background: var(--warning-800);
-}
-.l-badge-outline {
-  background: transparent;
-  border: 1px dashed var(--line-strong);
-  color: var(--ink-2);
-}
-.l-badge-outline::before {
-  background: transparent;
-  border: 1px solid var(--ink-3);
+.l-tag {
+  display: inline-flex;
+  align-items: center;
+  height: var(--chip);
+  padding: 0 var(--space-xs);
+  border-radius: var(--radius-sm);
+  background: var(--closed-tint);
+  font: var(--type-micro);
+  letter-spacing: var(--track-micro);
+  text-transform: uppercase;
+  color: var(--support);
 }

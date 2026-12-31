@@ -1,17 +1,16 @@
 import { computed, toValue, type MaybeRefOrGetter } from 'vue';
 
-import { useSession } from '@/mods/auth/session';
-import { useCan } from '@/mods/roles/can';
-import { assistNeedsSuperKey, manageKeyFor } from '@/mods/roles/labels';
+import { useSession } from '@/mods/auth/public';
+import { canActOn, useCan } from '@/mods/roles/public';
 
 import type { Account } from '../users.api';
 
 const NONE = { edit: false, status: false, tempPassword: false, unlock: false, reset: false };
 
 /**
- * What the signed-in admin may do to one account, from permission keys only. Mirrors the server:
- * a Super Admin account needs users:manage-super-admins (to change it, unlock it or reset its
- * authenticator), and nobody disables, resets or re-passwords their own account.
+ * What the signed-in admin may do to one account. Mirrors the server: the permission key, then the
+ * rank rule (act only on lower rank; users:manage-admins also on equal rank), and nobody
+ * disables, resets or re-passwords their own account.
  */
 export function useAccountAccess(account: MaybeRefOrGetter<Account | undefined>) {
   const can = useCan();
@@ -20,8 +19,9 @@ export function useAccountAccess(account: MaybeRefOrGetter<Account | undefined>)
     const target = toValue(account);
     if (!target) return NONE;
     const self = me.value?.id === target.id;
-    const manage = can(manageKeyFor(target.roleKey));
-    const assist = !assistNeedsSuperKey(target.roleKey) || can('users:manage-super-admins');
+    const ranked = me.value ? canActOn(me.value.roleKey, target.roleKey) : false;
+    const manage = can('users:manage') && ranked;
+    const assist = ranked;
     return {
       edit: manage,
       status: manage && !self,

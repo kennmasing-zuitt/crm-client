@@ -1,0 +1,108 @@
+/* Record page: properties 288 | centre (min 480) | associations 304, hairlines, no gaps.
+   Timeline: one 36 px line per entry, grouped by day under a 28 px day header. */
+.l-record {
+  display: grid;
+  grid-template-columns: var(--properties-width) minmax(var(--record-centre-min), 1fr) var(
+      --associations-width
+    );
+  border-top: var(--hairline);
+  background: var(--surface);
+}
+.l-record > * {
+  min-width: 0;
+  padding: var(--space-lg);
+}
+.l-record > * + * {
+  border-left: var(--hairline);
+}
+.l-panels {
+  display: grid;
+  gap: var(--space-xl);
+  align-content: start;
+}
+.l-panel-block > h2 {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-sm);
+}
+.l-timeline-day {
+  display: flex;
+  align-items: center;
+  height: var(--property-row);
+  padding: 0 var(--space-md);
+  background: var(--page);
+  border-bottom: var(--hairline);
+  font: var(--type-label-sm);
+  color: var(--support);
+}
+.l-timeline-entry {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  width: 100%;
+  min-height: var(--row);
+  padding: 0 var(--space-md);
+  border: 0;
+  border-bottom: var(--hairline);
+  background: var(--surface);
+  font: var(--type-data-md);
+  color: var(--ink);
+  text-align: left;
+  animation: l-fade var(--motion-row);
+}
+.l-timeline-entry > svg {
+  color: var(--support);
+}
+.l-timeline-summary {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.l-timeline-entry.is-open .l-timeline-summary {
+  white-space: normal;
+  padding: var(--space-sm) 0;
+}
+.l-timeline-meta {
+  flex: none;
+  font: var(--type-meta-sm);
+  color: var(--support);
+}
+.l-picker {
+  position: relative;
+}
+.l-picker-list {
+  position: absolute;
+  z-index: 30;
+  left: 0;
+  right: 0;
+  top: calc(100% + var(--space-xs));
+  max-height: var(--picker-height);
+  overflow-y: auto;
+  padding: var(--space-xs);
+  border: var(--hairline);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-overlay);
+}
+@media (max-width: 1279px) {
+  .l-record {
+    grid-template-columns: var(--properties-width) minmax(0, 1fr);
+  }
+  .l-record > :nth-child(3) {
+    grid-column: 1;
+    border-left: 0;
+    border-top: var(--hairline);
+  }
+}
+@media (max-width: 959px) {
+  .l-record {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .l-record > * + * {
+    border-left: 0;
+    border-top: var(--hairline);
+  }
+}

@@ -9,7 +9,7 @@ describe('statusBadge', () => {
   it('Disabled wins over Locked; a lock that has passed is Active', () => {
     expect(statusBadge({ status: 'DISABLED', lockedUntil: later }).label).toBe('Disabled');
     expect(statusBadge({ status: 'ACTIVE', lockedUntil: later })).toEqual({
-      tone: 'red',
+      tone: 'danger',
       label: 'Locked',
     });
     expect(statusBadge({ status: 'ACTIVE', lockedUntil: earlier }).label).toBe('Active');

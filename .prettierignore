@@ -8,3 +8,7 @@ next-env.d.ts
 docs/
 *.md
 src/generated
+contract/
+src/assets/
+test-results
+playwright-report

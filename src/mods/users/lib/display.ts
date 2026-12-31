@@ -4,14 +4,14 @@ export const isLocked = (account: Pick<Account, 'lockedUntil'>, now = Date.now()
   account.lockedUntil != null && Date.parse(account.lockedUntil) > now;
 
 export interface StatusBadge {
-  tone: 'green' | 'red' | 'outline';
+  tone: 'success' | 'danger' | 'closed';
   label: string;
 }
 
 export function statusBadge(account: Pick<Account, 'status' | 'lockedUntil'>): StatusBadge {
-  if (account.status === 'DISABLED') return { tone: 'outline', label: 'Disabled' };
-  if (isLocked(account)) return { tone: 'red', label: 'Locked' };
-  return { tone: 'green', label: 'Active' };
+  if (account.status === 'DISABLED') return { tone: 'closed', label: 'Disabled' };
+  if (isLocked(account)) return { tone: 'danger', label: 'Locked' };
+  return { tone: 'success', label: 'Active' };
 }
 
 /** Same numbers as the server's account limits. */

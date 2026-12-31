@@ -7,8 +7,8 @@ import { LButton, LSelect } from '@/components/ui';
 import type { RoleKey } from '@/generated/gql/graphql';
 import { useMutation } from '@/lib/async/useMutation';
 import { formMessage } from '@/lib/forms/fieldErrors';
-import { useCan } from '@/mods/roles/can';
-import { manageKeyFor, ROLE_KEYS, roleOptions } from '@/mods/roles/labels';
+import { useSession } from '@/mods/auth/public';
+import { assignableRoles, roleOptions } from '@/mods/roles/public';
 
 import AccountFormFields from '../components/AccountFormFields.vue';
 import TemporaryPasswordModal from '../components/TemporaryPasswordModal.vue';
@@ -16,12 +16,13 @@ import { emptyForm, FIELD_KEYS, toCreateInput } from '../lib/form';
 import { createAccount } from '../users.api';
 
 const router = useRouter();
-const can = useCan();
 
-// A Super Admin account needs users:manage-super-admins; the list offers only what the caller
-// may create.
-const roles = computed(() => roleOptions(ROLE_KEYS.filter((key) => can(manageKeyFor(key)))));
-const roleKey = ref<RoleKey>('SALES_REP');
+// The list offers only the roles the caller may give (rank rule). It starts on the last one,
+// the least privileged, so a new account never gets more access by default.
+const { me } = useSession();
+const assignable = computed(() => (me.value ? assignableRoles(me.value.roleKey) : []));
+const roles = computed(() => roleOptions(assignable.value));
+const roleKey = ref<RoleKey | undefined>(assignable.value[assignable.value.length - 1]);
 const form = ref(emptyForm());
 const create = useMutation(createAccount);
 const created = ref<{ id: string; email: string; value: string; expiresAt: string } | null>(null);
@@ -34,6 +35,7 @@ const message = computed(() =>
 );
 
 async function submit() {
+  if (!roleKey.value) return;
   const result = await create.run(toCreateInput(form.value, roleKey.value));
   if (!result.ok) return;
   const { account, temporaryPassword } = result.data;
@@ -63,7 +65,7 @@ async function finish() {
       <section class="l-section">
         <h3><span class="l-n">01</span>Role</h3>
         <div class="account-role">
-          <LSelect v-model="roleKey" label="Role" required :options="roles" />
+          <LSelect v-model="roleKey" label="Role" :options="roles" />
         </div>
       </section>
       <section class="l-section">

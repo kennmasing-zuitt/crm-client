@@ -8,25 +8,10 @@ const { startOver } = useStepAdvance();
 </script>
 
 <template>
-  <p class="l-acct">
+  <p class="l-auth-account">
     <span>{{ signInEmail }}</span>
-    <button type="button" class="step-exit" @click="startOver">
+    <button type="button" class="l-link-btn" @click="startOver">
       {{ signInEmail ? 'Change' : 'Use another account' }}
     </button>
   </p>
 </template>
-
-<style scoped>
-.step-exit {
-  border: 0;
-  padding: 0;
-  background: none;
-  color: var(--blue-700);
-  font: inherit;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.step-exit:hover {
-  text-decoration: underline;
-}
-</style>

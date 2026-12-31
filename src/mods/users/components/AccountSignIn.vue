@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { LBadge, LDataRow } from '@/components/ui';
+import { LChip, LDataRow } from '@/components/ui';
 import { formatDateTime } from '@/lib/format/dates';
 
 import { isLocked, statusBadge } from '../lib/display';
@@ -13,7 +13,7 @@ defineProps<{ account: Account }>();
     <h3><span class="l-n">02</span>Sign-in</h3>
     <dl class="l-datarows account-rows">
       <LDataRow label="Status">
-        <LBadge :tone="statusBadge(account).tone">{{ statusBadge(account).label }}</LBadge>
+        <LChip :tone="statusBadge(account).tone">{{ statusBadge(account).label }}</LChip>
       </LDataRow>
       <LDataRow
         v-if="isLocked(account)"
@@ -21,12 +21,12 @@ defineProps<{ account: Account }>();
         :value="formatDateTime(account.lockedUntil)"
       />
       <LDataRow label="Password">
-        <LBadge v-if="account.mustChangePassword" tone="amber">Temporary</LBadge>
+        <LChip v-if="account.mustChangePassword" tone="waiting">Temporary</LChip>
         <template v-else>Set</template>
       </LDataRow>
       <LDataRow label="Authenticator">
         <template v-if="account.totpEnrolled">Enrolled</template>
-        <LBadge v-else tone="amber">Not set up</LBadge>
+        <LChip v-else tone="waiting">Not set up</LChip>
       </LDataRow>
       <LDataRow label="Last sign-in">
         <template v-if="account.lastSignInAt">

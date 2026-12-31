@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { LBadge, LDataRow } from '@/components/ui';
+import { LChip, LDataRow } from '@/components/ui';
 import { formatDateTime } from '@/lib/format/dates';
 import { displayName } from '@/lib/format/names';
 
@@ -15,7 +15,7 @@ defineProps<{ account: Account }>();
       <LDataRow label="Name" :value="displayName(account.name)" />
       <LDataRow label="Email" :value="account.email" />
       <LDataRow label="Role">
-        <LBadge tone="blue" :marker="false">{{ account.roleLabel }}</LBadge>
+        <LChip>{{ account.roleLabel }}</LChip>
       </LDataRow>
       <LDataRow label="Created" :value="formatDateTime(account.createdAt)" />
     </dl>

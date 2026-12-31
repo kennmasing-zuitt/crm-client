@@ -5,8 +5,7 @@ import { computed, ref, watch } from 'vue';
 import { LButton, LEmpty, LInput, LPager, LSegmented, LSelect, LSpinner } from '@/components/ui';
 import type { AccountStatus, RoleKey } from '@/generated/gql/graphql';
 import { useQuery } from '@/lib/async/useQuery';
-import { useCan } from '@/mods/roles/can';
-import { ROLE_KEYS, roleOptions } from '@/mods/roles/labels';
+import { ROLE_KEYS, roleOptions, useCan } from '@/mods/roles/public';
 
 import AccountsTable from '../components/AccountsTable.vue';
 import { LIMITS } from '../lib/display';

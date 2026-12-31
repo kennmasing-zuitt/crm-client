@@ -20,6 +20,7 @@ export const AuditEventFields = graphql(`
     category
     action
     outcome
+    reason
     actorId
     actorName
     actorRoleLabel
@@ -33,18 +34,6 @@ export const AuditEventFields = graphql(`
 const AuditEventsDoc = graphql(`
   query AuditEvents($filter: AuditFilter, $page: Int, $pageSize: Int) {
     auditEvents(filter: $filter, page: $page, pageSize: $pageSize) {
-      items {
-        ...AuditEventFields
-      }
-      total
-      page
-      pageSize
-    }
-  }
-`);
-const SecurityAuditEventsDoc = graphql(`
-  query SecurityAuditEvents($filter: AuditFilter, $page: Int, $pageSize: Int) {
-    securityAuditEvents(filter: $filter, page: $page, pageSize: $pageSize) {
       items {
         ...AuditEventFields
       }
@@ -82,8 +71,6 @@ const AuditActorsDoc = graphql(`
 
 export const fetchAuditEvents = (query: AuditQuery) =>
   gql(AuditEventsDoc, query).then((d) => d.auditEvents);
-export const fetchSecurityAuditEvents = (query: AuditQuery) =>
-  gql(SecurityAuditEventsDoc, query).then((d) => d.securityAuditEvents);
 export const fetchMyAccountActivity = (query: PageQuery) =>
   gql(MyAccountActivityDoc, query).then((d) => d.myAccountActivity);
 export const fetchAuditActors = () => gql(AuditActorsDoc).then((d) => d.accounts.items);

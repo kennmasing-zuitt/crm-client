@@ -1,31 +1,129 @@
+/* Weighted Ledger tokens (crm-work/design/DESIGN.md front matter). Components read only these
+   variables: a theme changes values here, never component structure. */
 :root {
-  --canvas: #f5f7fa;
+  /* Colours */
+  --primary: #1f5fbf;
+  --primary-hover: #1a51a3;
+  --primary-pressed: #174a94;
+  --on-primary: #fff;
+  --ink: #0f1419;
+  --support: #5b6670;
+  --page: #f6f7f8;
   --surface: #fff;
-  --sunken: #edf1f5;
-  --line: #d9e0e7;
-  --line-strong: #7c8a9a;
-  --ink: #0d1b2a;
-  --ink-2: #3a4a5b;
-  --ink-3: #586779;
-  --blue-900: #062e66;
-  --blue-800: #083d85;
-  --blue-700: #0a4da6;
-  --blue-200: #bfd3ee;
-  --blue-100: #e7eff9;
-  --blue-50: #f2f6fc;
-  --green-800: #065c3b;
-  --green-700: #08734a;
-  --green-200: #a9d9bf;
-  --green-100: #e3f3ea;
-  --danger-800: #8f1a12;
-  --danger-700: #b42318;
-  --danger-200: #f0b8b2;
-  --danger-100: #fdecea;
-  --warning-800: #7a4d00;
-  --warning-200: #e9c877;
-  --warning-100: #fff3d6;
-  --scrim: rgb(13 27 42 / 32%);
-  --font: 'Hanken Grotesk Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  --head-h: 48px;
-  --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%233a4a5b' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --rule: #e4e7ea;
+  --rule-strong: #c9ced3;
+  --border-control: #7e8892;
+  --selected: #f2f5fb;
+  --accent-tint: #edf2fa;
+  --success: #1e7a46;
+  --success-tint: #edf4f0;
+  --waiting: #b26b00;
+  --waiting-text: #965a00;
+  --waiting-tint: #f9f3eb;
+  --danger: #b42318;
+  --danger-hover: #9a1e14;
+  --danger-tint: #f9eded;
+  --closed: #5b6670;
+  --closed-tint: #f2f3f4;
+  --scrim: rgb(15 20 25 / 32%);
+
+  /* Type: families, then each DESIGN.md role as a `font` shorthand plus its tracking */
+  --font-head: 'Inter Tight', 'Inter', system-ui, sans-serif;
+  --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --type-headline-page: 900 40px/1.05 var(--font-head);
+  --track-headline-page: -0.02em;
+  --type-headline-record: 800 28px/1.1 var(--font-head);
+  --track-headline-record: -0.015em;
+  --type-headline-section: 700 16px/24px var(--font-head);
+  --track-headline-section: -0.005em;
+  --type-title-md: 600 20px/28px var(--font-ui);
+  --track-title-md: -0.01em;
+  --type-body-md: 400 14px/20px var(--font-ui);
+  --type-body-strong: 600 14px/20px var(--font-ui);
+  --type-label-ui: 500 14px/20px var(--font-ui);
+  --type-data-md: 400 13px/20px var(--font-ui);
+  --type-data-strong: 600 13px/20px var(--font-ui);
+  --type-label-sm: 600 12px/16px var(--font-ui);
+  --type-meta-sm: 400 12px/16px var(--font-ui);
+  --type-micro: 600 11px/16px var(--font-ui);
+  --track-micro: 0.04em;
+  --type-code-totp: 600 24px/32px var(--font-ui);
+  --track-code-totp: 0.12em;
+
+  /* Radius */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-full: 9999px;
+
+  /* Spacing: 4 px base, these steps only */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --space-2xl: 32px;
+  --space-3xl: 48px;
+  --space-4xl: 64px;
+
+  /* Layout */
+  --gutter: 24px;
+  --gutter-narrow: 16px;
+  --section-gap: 32px;
+  --heading-gap: 16px;
+  --row: 36px;
+  --row-compact: 32px;
+  --control: 40px;
+  --control-sm: 32px;
+  --chip: 20px;
+  --nav-width: 248px;
+  --nav-collapsed: 56px;
+  --top-bar: 48px;
+  --filter-bar: 48px;
+  --properties-width: 288px;
+  --associations-width: 304px;
+  --board-column-min: 216px;
+  --board-gap: 8px;
+  --dialog-width: 480px;
+  --drawer-width: 480px;
+  --palette-width: 640px;
+  --toast-width: 360px;
+  --signin-width: 400px;
+  --qr-size: 200px;
+  --search-width: 320px;
+  --property-row: 28px;
+  --filter-chip: 28px;
+  --code-width: 200px;
+  --code-height: 48px;
+  --property-label: 112px;
+  --icon: 16px;
+  --dot: 8px;
+  --cell-max: 320px;
+  --menu-width: 224px;
+  --record-centre-min: 480px;
+  --picker-height: 288px;
+
+  /* Rules, focus, elevation (true overlays only) */
+  --hairline: 1px solid var(--rule);
+  --rule-heavy: 1px solid var(--rule-strong);
+  --control-edge: 1px solid var(--border-control);
+  --marker: 2px;
+  --focus-ring: 2px solid var(--primary);
+  --focus-offset: 2px;
+  --shadow-overlay: 0 4px 16px rgb(15 20 25 / 12%);
+
+  /* Motion */
+  --motion-state: 120ms ease-out;
+  --motion-enter: 160ms cubic-bezier(0.2, 0, 0, 1);
+  --motion-exit: 120ms ease-out;
+  --motion-row: 160ms ease-out;
+
+  --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235b6670' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-state: 0s linear;
+    --motion-enter: 0s linear;
+    --motion-exit: 0s linear;
+    --motion-row: 0s linear;
+  }
 }

@@ -7,21 +7,35 @@ import LField from './LField.vue';
 const props = withDefaults(
   defineProps<{
     label?: string;
+    /** Accessible name when there is no visible label (toolbar search). */
+    ariaLabel?: string;
     type?: string;
     error?: string | null;
     id?: string;
     autocomplete?: string;
     readonly?: boolean;
     disabled?: boolean;
-    mono?: boolean;
     required?: boolean;
+    optional?: boolean;
     maxlength?: number;
     suffix?: string;
     icon?: Component;
     inputmode?: 'text' | 'numeric' | 'decimal' | 'tel' | 'email' | 'search';
-    size?: 'md' | 'lg';
+    size?: 'sm' | 'md';
   }>(),
-  { type: 'text', size: 'md', label: undefined, id: undefined, icon: undefined },
+  {
+    label: undefined,
+    ariaLabel: undefined,
+    type: 'text',
+    error: null,
+    id: undefined,
+    autocomplete: undefined,
+    maxlength: undefined,
+    suffix: undefined,
+    icon: undefined,
+    inputmode: undefined,
+    size: 'md',
+  },
 );
 const model = defineModel<string>({ default: '' });
 const auto = useId();
@@ -33,7 +47,7 @@ defineExpose({ focus: () => el.value?.focus() });
 </script>
 
 <template>
-  <LField :label="label" :error="error" :for="fieldId" :required="required">
+  <LField :label="label" :error="error" :for="fieldId" :optional="optional">
     <div class="l-input-wrap" :class="{ 'has-icon': icon, 'has-end': isPassword || suffix }">
       <component :is="icon" v-if="icon" :size="16" :stroke-width="1.5" />
       <input
@@ -41,7 +55,7 @@ defineExpose({ focus: () => el.value?.focus() });
         ref="el"
         v-model="model"
         class="l-input"
-        :class="{ 'is-error': error, 'is-mono': mono, 'l-input-lg': size === 'lg' }"
+        :class="{ 'is-error': error, 'is-sm': size === 'sm' }"
         :type="isPassword && shown ? 'text' : type"
         :autocomplete="autocomplete"
         :readonly="readonly"
@@ -49,6 +63,7 @@ defineExpose({ focus: () => el.value?.focus() });
         :required="required"
         :maxlength="maxlength"
         :inputmode="inputmode"
+        :aria-label="ariaLabel"
         :aria-invalid="error ? true : undefined"
         :aria-describedby="error ? `${fieldId}-err` : undefined"
       />

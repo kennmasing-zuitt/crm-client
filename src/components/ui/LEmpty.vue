@@ -1,5 +1,5 @@
 <script setup lang="ts">
-defineProps<{ text?: string }>();
+withDefaults(defineProps<{ text?: string }>(), { text: undefined });
 </script>
 
 <template>

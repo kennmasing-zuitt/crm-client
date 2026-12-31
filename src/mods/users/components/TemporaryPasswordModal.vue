@@ -2,7 +2,7 @@
 import { Check, Copy } from 'lucide-vue-next';
 import { ref, watch } from 'vue';
 
-import { LBadge, LButton, LDataRow, LModal } from '@/components/ui';
+import { LChip, LButton, LDataRow, LDialog } from '@/components/ui';
 import { formatDateTime } from '@/lib/format/dates';
 
 import { copyText } from '../lib/copy';
@@ -31,7 +31,7 @@ async function copy() {
 </script>
 
 <template>
-  <LModal :open="issued !== null" title="Temporary password" @close="emit('close')">
+  <LDialog :open="issued !== null" title="Temporary password" @close="emit('close')">
     <div v-if="issued" class="l-stack">
       <div class="temp-password">
         <output class="temp-password-value" aria-label="Temporary password">{{
@@ -47,13 +47,13 @@ async function copy() {
       <dl class="l-datarows">
         <LDataRow label="Account" :value="issued.email" />
         <LDataRow label="Expires" :value="formatDateTime(issued.expiresAt)" />
-        <LDataRow label="Shown"><LBadge tone="amber">Once only</LBadge></LDataRow>
+        <LDataRow label="Shown"><LChip tone="waiting">Once only</LChip></LDataRow>
       </dl>
     </div>
     <template #footer>
       <LButton variant="primary" @click="emit('close')">Done</LButton>
     </template>
-  </LModal>
+  </LDialog>
 </template>
 
 <style scoped>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
-import AuthStepLayout from '@/app/layouts/AuthStepLayout.vue';
+import AuthLayout from '@/components/layout/AuthLayout.vue';
 import { LButton, LCodeInput, LSpinner } from '@/components/ui';
 import { useToast } from '@/components/ui/toast';
 import { useQuery } from '@/lib/async/useQuery';
@@ -30,7 +30,7 @@ async function copyKey() {
 </script>
 
 <template>
-  <AuthStepLayout title="Enrol authenticator">
+  <AuthLayout title="Enrol authenticator">
     <form class="l-stack" novalidate @submit.prevent="submit">
       <p v-if="loadError" class="l-err" role="alert">{{ loadError.message }}</p>
       <LSpinner v-else-if="!enrolment" />
@@ -53,17 +53,10 @@ async function copyKey() {
         :disabled="loading || !enrolment"
         @complete="submit"
       />
-      <LButton
-        type="submit"
-        variant="primary"
-        size="lg"
-        block
-        :loading="loading"
-        :disabled="!complete"
-      >
+      <LButton type="submit" variant="primary" block :loading="loading" :disabled="!complete">
         Confirm enrolment
       </LButton>
       <StepExit />
     </form>
-  </AuthStepLayout>
+  </AuthLayout>
 </template>

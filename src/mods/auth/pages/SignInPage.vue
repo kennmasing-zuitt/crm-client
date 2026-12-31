@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 
-import AuthStepLayout from '@/app/layouts/AuthStepLayout.vue';
+import AuthLayout from '@/components/layout/AuthLayout.vue';
 import { LButton, LInput } from '@/components/ui';
 import { useMutation } from '@/lib/async/useMutation';
 import { formMessage } from '@/lib/forms/fieldErrors';
@@ -29,7 +29,7 @@ async function submit() {
 </script>
 
 <template>
-  <AuthStepLayout title="Sign in">
+  <AuthLayout title="Sign in">
     <form class="l-stack" novalidate @submit.prevent="submit">
       <LInput
         v-model="email"
@@ -37,7 +37,6 @@ async function submit() {
         type="email"
         inputmode="email"
         autocomplete="username"
-        size="lg"
         :maxlength="254"
         :error="fieldErrors.email"
       />
@@ -46,7 +45,6 @@ async function submit() {
         label="Password"
         type="password"
         autocomplete="current-password"
-        size="lg"
         :maxlength="128"
         :error="fieldErrors.password"
       />
@@ -54,7 +52,6 @@ async function submit() {
       <LButton
         type="submit"
         variant="primary"
-        size="lg"
         block
         :loading="loading"
         :disabled="!email.trim() || !password"
@@ -62,5 +59,5 @@ async function submit() {
         Continue
       </LButton>
     </form>
-  </AuthStepLayout>
+  </AuthLayout>
 </template>

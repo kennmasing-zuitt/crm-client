@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { CircleAlert } from 'lucide-vue-next';
-
-defineProps<{ label?: string; error?: string | null; for?: string; required?: boolean }>();
+// A label above the control, then the error under it. Labels only: no hint text.
+withDefaults(
+  defineProps<{ label?: string; error?: string | null; for?: string; optional?: boolean }>(),
+  { label: undefined, error: null, for: undefined },
+);
 </script>
 
 <template>
@@ -12,11 +14,11 @@ defineProps<{ label?: string; error?: string | null; for?: string; required?: bo
       class="l-field-label"
       :for="$props.for"
     >
-      {{ label }}<span v-if="required" class="l-req" aria-hidden="true">*</span>
+      {{ label }}<span v-if="optional" class="l-optional">Optional</span>
     </component>
     <slot />
     <p v-if="error" :id="$props.for ? `${$props.for}-err` : undefined" class="l-err" role="alert">
-      <CircleAlert :size="14" :stroke-width="1.5" />{{ error }}
+      {{ error }}
     </p>
   </div>
 </template>

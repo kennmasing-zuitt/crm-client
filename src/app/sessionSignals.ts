@@ -1,8 +1,7 @@
 import type { Router } from 'vue-router';
 
 import { onSessionSignal } from '@/lib/errors/sessionSignals';
-import { clearSession } from '@/mods/auth/session';
-import { safeNext } from '@/mods/auth/steps';
+import { clearSession, safeNext } from '@/mods/auth/public';
 
 /**
  * gql() reports a lost session once; this decides where the user goes: forget the session and

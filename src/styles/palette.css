@@ -1,0 +1,63 @@
+/* Command palette (640 px at 15 vh): one borderless input, grouped 36 px rows. */
+.l-palette {
+  width: var(--palette-width);
+  max-width: 100%;
+  border-radius: var(--radius-md);
+  padding: var(--space-sm);
+}
+.l-palette-input {
+  width: 100%;
+  height: var(--space-3xl);
+  padding: 0 var(--space-md);
+  border: 0;
+  border-bottom: var(--hairline);
+  background: none;
+  font: var(--type-body-md);
+  color: var(--ink);
+}
+.l-palette-input:focus-visible {
+  outline: 0;
+  border-bottom-color: var(--primary);
+}
+.l-palette-list {
+  max-height: 50vh;
+  overflow-y: auto;
+  padding-top: var(--space-xs);
+}
+.l-palette-group {
+  padding: var(--space-sm) var(--space-md) var(--space-xs);
+  font: var(--type-label-sm);
+  color: var(--support);
+}
+.l-palette-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  height: var(--row);
+  padding: 0 var(--space-md);
+  border-radius: var(--radius-sm);
+  font: var(--type-data-md);
+  color: var(--ink);
+  cursor: pointer;
+}
+.l-palette-row[aria-selected='true'] {
+  background: var(--selected);
+}
+.l-palette-row > span:first-of-type {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.l-palette-row .t-meta {
+  flex: none;
+}
+.l-palette-note {
+  min-height: var(--row);
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-md);
+  font: var(--type-data-md);
+  color: var(--support);
+}

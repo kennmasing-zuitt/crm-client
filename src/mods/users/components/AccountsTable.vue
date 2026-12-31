@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { LBadge } from '@/components/ui';
+import { LChip } from '@/components/ui';
 import { formatDateTime } from '@/lib/format/dates';
 import { givenNames } from '@/lib/format/names';
 
@@ -43,7 +43,7 @@ defineProps<{ accounts: readonly Account[] }>();
             <span v-else class="l-faint">Never</span>
           </td>
           <td class="c-status">
-            <LBadge :tone="statusBadge(account).tone">{{ statusBadge(account).label }}</LBadge>
+            <LChip :tone="statusBadge(account).tone">{{ statusBadge(account).label }}</LChip>
           </td>
         </tr>
       </tbody>
