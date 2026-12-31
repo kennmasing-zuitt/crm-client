@@ -4,6 +4,7 @@ import { expect, type Browser, type BrowserContext, type Page } from '@playwrigh
 
 import type { DemoAccount } from './accounts';
 import { spendAuth } from './authBudget';
+import { manilaDay } from './clock';
 import { e2eEnv } from './env';
 import { watchGraphql } from './graphql';
 import { throttleGraphql } from './requestBudget';
@@ -11,13 +12,13 @@ import { statePath } from './state';
 import { demoCode } from './totp';
 
 /**
- * The browser's clock for every page (LESSONS rule 18): Thursday 31 December 2026, 09:30 in
- * Manila, then running. Screens that show dates render the same on every run; the server keeps
- * real time, so sessions and authenticator codes are unaffected.
+ * The browser's clock for every page (LESSONS rule 18; e2e/support/clock.ts): the run's Manila
+ * date at 10:00 Manila, then running. The server keeps its own time, so sessions and
+ * authenticator codes are unaffected, and the seed and the pages agree on the date.
  */
-export const E2E_NOW = new Date('2026-12-31T01:30:00.000Z');
+export const E2E_NOW = e2eEnv.now;
 /** E2E_NOW's Manila calendar date (what the pages call today). */
-export const E2E_TODAY = '2026-12-31';
+export const E2E_TODAY = manilaDay(E2E_NOW);
 
 const onSignIn = (url: URL) => url.pathname.startsWith('/sign-in');
 
