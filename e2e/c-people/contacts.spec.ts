@@ -30,13 +30,16 @@ test('Contacts: team scope, saved views, search, row height and phone layout', a
   await expect(page.locator('.l-filterbar-count')).toHaveText('33 contacts');
   await page.getByRole('tab', { name: /^All contacts/ }).click();
 
+  const firstName = (await rows.first().locator('td').first().textContent())!.trim();
   await page.getByRole('button', { name: 'Next page' }).click();
   await expect(page.getByRole('navigation', { name: 'Pagination' })).toContainText('21–40 of 88');
+  await expect(rows.first().locator('td').first()).not.toHaveText(firstName);
   await page.getByRole('button', { name: 'Previous page' }).click();
   await expect(page.getByRole('navigation', { name: 'Pagination' })).toContainText('1–20 of 88');
+  await expect(rows.first().locator('td').first()).toHaveText(firstName);
 
   // Find a contact in under 2 s: type a family-name prefix, the row is there.
-  const target = (await rows.first().locator('td').first().textContent())!.trim();
+  const target = firstName;
   const prefix = target.split(' ').at(-1)!.slice(0, 4);
   const started = Date.now();
   await page.getByLabel('Search contacts').fill(prefix);
