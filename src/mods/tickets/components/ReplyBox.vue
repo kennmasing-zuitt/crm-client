@@ -45,7 +45,7 @@ const onDraft = (text: string) => {
 </script>
 
 <template>
-  <section class="tk-reply" aria-label="Reply">
+  <section class="tk-reply" aria-label="Reply box">
     <LTabs v-model="tab" :tabs="TABS" label="Reply or note" />
     <form class="tk-reply-body" novalidate @submit.prevent="send()">
       <dl v-if="isPublic" class="l-datarows">
