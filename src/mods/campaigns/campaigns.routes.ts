@@ -7,6 +7,11 @@ export const campaignsRoutes: RouteRecordRaw[] = [
     meta: { layout: 'app', perm: 'campaigns:read', title: 'Campaigns' },
   },
   {
+    path: '/campaigns/new',
+    component: () => import('./pages/CampaignPage.vue'),
+    meta: { layout: 'app', perm: 'campaigns:write', title: 'New campaign' },
+  },
+  {
     path: '/campaigns/:id',
     component: () => import('./pages/CampaignPage.vue'),
     props: true,
