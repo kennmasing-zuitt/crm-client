@@ -64,12 +64,12 @@ const tel = (phone: string | null | undefined) => `tel:${phone ?? ''}`;
         <LDataRow v-for="p in shown" :key="p.label" :label="p.label">
           <a
             v-if="p.kind === 'email'"
-            class="l-nav-text"
+            class="l-truncate"
             :href="`mailto:${p.value}`"
             :title="p.value"
             >{{ p.value }}</a
           >
-          <span v-else-if="p.kind === 'masked'" class="l-nav-text" :title="p.value">{{
+          <span v-else-if="p.kind === 'masked'" class="l-truncate" :title="p.value">{{
             p.value
           }}</span>
           <a v-else-if="p.kind === 'phone'" :href="tel(contact.phone)">{{ p.value }}</a>

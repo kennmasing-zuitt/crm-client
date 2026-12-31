@@ -31,7 +31,7 @@ const companyTo = computed(() =>
           <RouterLink
             v-if="ticket.contact"
             :to="contactTo"
-            class="tk-ellipsis"
+            class="l-truncate"
             :title="ticket.contact.title"
             >{{ ticket.contact.title }}</RouterLink
           >
@@ -41,7 +41,7 @@ const companyTo = computed(() =>
           <RouterLink
             v-if="ticket.company"
             :to="companyTo"
-            class="tk-ellipsis"
+            class="l-truncate"
             :title="ticket.company.title"
             >{{ ticket.company.title }}</RouterLink
           >

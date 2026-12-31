@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 
 import { LDrawer, type DrawerPosition } from '@/components/ui';
 import { RecordTimeline } from '@/mods/timeline/public';
@@ -13,9 +13,9 @@ import DealDetails from './DealDetails.vue';
 import DealEditors from './DealEditors.vue';
 
 // The selected board deal in the 480 px drawer (WINNER graft 2): "n of N in <stage>" with J/K,
-// amount and weighted, actions, properties and the timeline, without leaving the board. While
-// one of its dialogs is open the drawer steps aside (one overlay owns the keyboard at a time).
-const props = defineProps<{
+// amount and weighted, actions, properties and the timeline, without leaving the board. Its
+// dialogs open over it: the kit focus trap gives the dialog Esc and Tab, the drawer stays open.
+defineProps<{
   deal: Deal | null;
   position: DrawerPosition | null;
   today: string;
@@ -26,12 +26,11 @@ const props = defineProps<{
 const emit = defineEmits<{ close: []; prev: []; next: []; changed: [deal: Deal] }>();
 const editor = ref<Editor>(null);
 const editors = ref<InstanceType<typeof DealEditors> | null>(null);
-const shown = computed(() => !!props.deal && !editor.value && !props.mover.asking.value);
 </script>
 
 <template>
   <LDrawer
-    :open="shown"
+    :open="deal !== null"
     :title="deal?.title ?? ''"
     :position="position"
     @close="emit('close')"

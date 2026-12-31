@@ -129,10 +129,3 @@
   font: var(--type-meta-sm);
   color: var(--support);
 }
-/* A property value that would wrap truncates instead (full value in its title). */
-.tk-ellipsis {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}

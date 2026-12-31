@@ -3,7 +3,3 @@
   width: 100%;
   max-width: 0;
 }
-/* Kit defect (Request for Staff): .l-select.is-sm resets the chevron's padding-right. */
-.tk-queue .l-select.is-sm {
-  padding-right: var(--space-2xl);
-}

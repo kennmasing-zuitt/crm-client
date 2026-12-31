@@ -35,7 +35,7 @@ const company = computed(() =>
       />
       <LDataRow v-if="company.size" label="Employees" :value="SIZE_LABEL[company.size]" />
       <LDataRow v-if="company.domain" label="Domain">
-        <span class="l-nav-text" :title="company.domain">{{ company.domain }}</span>
+        <span class="l-truncate" :title="company.domain">{{ company.domain }}</span>
       </LDataRow>
     </dl>
   </template>

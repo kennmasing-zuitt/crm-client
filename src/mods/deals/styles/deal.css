@@ -21,9 +21,6 @@
 .deal-signal.is-success {
   color: var(--success);
 }
-.deal-filter-add {
-  color: var(--primary);
-}
 
 /* Drawer and record page. */
 .deal-drawer-facts {

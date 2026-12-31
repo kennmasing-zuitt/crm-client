@@ -19,12 +19,18 @@ function lockScroll(on: boolean) {
   }
 }
 
+// Open traps, oldest first. Only the newest one handles keys: a dialog opened over a drawer owns
+// Esc and Tab while the drawer stays open beneath, and closing the dialog hands both back.
+const stack: symbol[] = [];
+const isTop = (id: symbol) => stack[stack.length - 1] === id;
+
 /** Keeps Tab inside `panel` while `open`, closes on Escape, restores focus afterwards. */
 export function useFocusTrap(
   panel: Ref<HTMLElement | null>,
   open: () => boolean,
   close: () => void,
 ) {
+  const id = Symbol('focus-trap');
   let before: HTMLElement | null = null;
   let held = false;
 
@@ -32,8 +38,11 @@ export function useFocusTrap(
     return Array.from(panel.value?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? []);
   }
   function onKey(event: KeyboardEvent) {
-    if (!open()) return;
+    if (!open() || !isTop(id)) return;
     if (event.key === 'Escape') {
+      // An open menu inside the overlay closes first (LMenu handles its own Esc).
+      const menu = event.target instanceof Element ? event.target.closest('.l-menu-root') : null;
+      if (menu?.querySelector('[role="menu"]')) return;
       event.stopPropagation();
       close();
       return;
@@ -56,6 +65,8 @@ export function useFocusTrap(
   function release() {
     if (held) lockScroll(false);
     held = false;
+    const at = stack.indexOf(id);
+    if (at !== -1) stack.splice(at, 1);
     document.removeEventListener('keydown', onKey, true);
     before?.focus();
     before = null;
@@ -66,6 +77,7 @@ export function useFocusTrap(
       if (!isOpen) return release();
       before = document.activeElement as HTMLElement | null;
       held = true;
+      stack.push(id);
       lockScroll(true);
       document.addEventListener('keydown', onKey, true);
       await nextTick();

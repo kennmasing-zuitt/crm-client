@@ -1,0 +1,69 @@
+// @vitest-environment happy-dom
+import { readFileSync } from 'node:fs';
+
+import { beforeAll, describe, expect, it } from 'vitest';
+
+// DECISIONS 20 kit fixes, read through the real cascade of the kit sheets (index.css order).
+const SHEETS = readFileSync('src/styles/index.css', 'utf8')
+  .split('\n')
+  .map((line) => /@import '\.\/(.+\.css)'/.exec(line)?.[1])
+  .filter((name): name is string => !!name && name !== 'fonts.css');
+
+beforeAll(() => {
+  const style = document.createElement('style');
+  style.textContent = SHEETS.map((name) => readFileSync(`src/styles/${name}`, 'utf8')).join('\n');
+  document.head.append(style);
+});
+
+function render(html: string): HTMLElement {
+  document.body.innerHTML = html;
+  return document.body.firstElementChild as HTMLElement;
+}
+const css = (el: Element) => getComputedStyle(el);
+const px = (value: string) => parseFloat(value);
+const token = (name: string) => css(document.documentElement).getPropertyValue(`--${name}`).trim();
+
+describe('kit fixes (DECISIONS 20)', () => {
+  it('a small select keeps the chevron room on the right, like the full-size one', () => {
+    const small = render('<select class="l-select is-sm"></select>');
+    expect(css(small).paddingRight).toBe(token('space-2xl'));
+    expect(css(small).paddingLeft).toBe(token('space-sm'));
+    const full = render('<select class="l-select"></select>');
+    expect(css(full).paddingRight).toBe(token('space-2xl'));
+  });
+
+  it('.l-truncate is one line with an ellipsis that can shrink inside flex and grid', () => {
+    const el = css(render('<span class="l-truncate">liza.agustin@example.com.ph</span>'));
+    expect([el.overflow, el.textOverflow, el.whiteSpace]).toEqual(['hidden', 'ellipsis', 'nowrap']);
+    expect([el.display, el.maxWidth, px(el.minWidth)]).toEqual(['inline-block', '100%', 0]);
+  });
+
+  it('side panels take one shrinkable column and never grow past it', () => {
+    const panels = render(
+      '<div class="l-panels"><section class="l-panel-block"><table></table></section></div>',
+    );
+    expect(css(panels).gridTemplateColumns).toBe('minmax(0, 1fr)');
+    const block = css(panels.firstElementChild!);
+    expect([px(block.minWidth), block.maxWidth]).toEqual([0, '100%']);
+    const loose = css(render('<section class="l-panel-block"></section>'));
+    expect(px(loose.minWidth)).toBe(0);
+  });
+
+  it('.l-weight positions its forecast tick: absolute, marker wide, support grey', () => {
+    const bar = render(
+      '<div class="l-weight"><div class="l-weight-track"></div><span class="l-weight-tick" style="left: 40%"></span></div>',
+    );
+    expect(css(bar).position).toBe('relative');
+    const tick = css(bar.querySelector('.l-weight-tick')!);
+    expect([tick.position, tick.width, tick.left]).toEqual(['absolute', token('marker'), '40%']);
+    expect(tick.backgroundColor).toBe(token('support'));
+  });
+
+  it('buttons: secondary is the plain surface look, tertiary (ghost) is cobalt text, no edge', () => {
+    const secondary = css(render('<button class="l-btn l-btn-secondary">Edit</button>'));
+    expect([secondary.backgroundColor, secondary.color]).toEqual([token('surface'), token('ink')]);
+    const ghost = css(render('<button class="l-btn l-btn-ghost">Filter</button>'));
+    expect(ghost.color).toBe(token('primary'));
+    expect(ghost.borderColor).toBe('transparent');
+  });
+});

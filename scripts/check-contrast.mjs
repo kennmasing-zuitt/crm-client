@@ -3,7 +3,13 @@
 // src/styles/tokens.css and checks every pair the components use. Text needs 4.5:1; control
 // edges, the focus ring and status marks (non-text, 1.4.11) need 3:1. Hairline rules are
 // decorative and exempt. A theme that changes token values must still pass.
-// `--self-test` swaps in planted failing values and fails unless each planted pair is caught.
+// It also scans every stylesheet under src (the kit sheets and the module-local ones, DECISIONS
+// 20): a rule that sets `color: var(--fg)` is checked as text against the background token the
+// same rule sets, or against the light page backgrounds when it sets none. A rule whose text sits
+// on a background set elsewhere names it in a comment: `/* contrast-on: ink */`. Rules for
+// disabled controls are exempt (WCAG 1.4.3 inactive components).
+// `--self-test` swaps in planted failing values and a planted sheet, and fails unless each is caught.
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
 const TEXT = 4.5;
@@ -73,6 +79,60 @@ export function check(tokens) {
   return problems;
 }
 
+const FG = /(?:^|[;{\s])color:\s*var\(--([a-z0-9-]+)\)/;
+const BG = /background(?:-color)?:\s*var\(--([a-z0-9-]+)\)/;
+const ON = /contrast-on:\s*([a-z0-9-]+)/;
+const DISABLED = /:disabled|aria-disabled/;
+
+/** Text-colour failures in one stylesheet: "path: selector: fg on bg r:1 < 4.5". */
+export function checkSheet(path, css, tokens) {
+  const problems = [];
+  for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const selector = m[1]
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .trim()
+      .replace(/\s+/g, ' ');
+    const body = m[2];
+    const fg = FG.exec(body.replace(/\/\*[\s\S]*?\*\//g, ''))?.[1];
+    if (!fg || DISABLED.test(selector)) continue;
+    const bg = BG.exec(body)?.[1] ?? ON.exec(body)?.[1] ?? ON.exec(m[1])?.[1];
+    if (!tokens[fg]) {
+      problems.push(`${path}: ${selector}: --${fg} is not a colour token`);
+      continue;
+    }
+    for (const back of bg ? [bg] : LIGHT) {
+      if (!tokens[back]) {
+        problems.push(`${path}: ${selector}: background --${back} is not a colour token`);
+        continue;
+      }
+      const r = ratio(tokens[fg], tokens[back]);
+      if (r < TEXT) {
+        problems.push(`${path}: ${selector}: ${fg} on ${back} ${r.toFixed(2)}:1 < ${TEXT}`);
+      }
+    }
+  }
+  return problems;
+}
+
+function sheets() {
+  const listed = execFileSync(
+    'git',
+    ['ls-files', '--cached', '--others', '--exclude-standard', 'src'],
+    { encoding: 'utf8' },
+  );
+  return listed
+    .split('\n')
+    .filter((path) => path.endsWith('.css') && path !== 'src/styles/tokens.css');
+}
+
+const PLANTED_SHEET = `
+.planted-amber-words { color: var(--waiting); }
+.planted-white-on-amber { color: var(--on-primary); background: var(--waiting); }
+.planted-off-dark { color: var(--surface); /* contrast-on: rule */ }
+.planted-ok { color: var(--ink); }
+.planted-off:disabled { color: var(--rule-strong); }
+`;
+
 const tokens = tokensOf(readFileSync('src/styles/tokens.css', 'utf8'));
 
 if (process.argv.includes('--self-test')) {
@@ -82,20 +142,32 @@ if (process.argv.includes('--self-test')) {
     check({ ...tokens, [key]: planted[key] }).some((line) => line.includes(planted[key])),
   );
   const missed = Object.keys(planted).filter((key) => !caught.includes(key));
-  if (missed.length || check(tokens).length) {
+  const sheet = checkSheet('planted.css', PLANTED_SHEET, tokens);
+  const want = ['.planted-amber-words', '.planted-white-on-amber', '.planted-off-dark'];
+  const sheetMissed = want.filter((sel) => !sheet.some((line) => line.includes(`${sel}:`)));
+  const extra = sheet.filter((line) => !want.some((sel) => line.includes(`${sel}:`)));
+  if (missed.length || sheetMissed.length || extra.length || check(tokens).length) {
     console.error(
-      `check-contrast self-test: missed ${missed.join(', ') || 'none'}; real tokens fail: ${check(tokens).length}`,
+      `check-contrast self-test: missed ${[...missed, ...sheetMissed].join(', ') || 'none'}; ` +
+        `false alarms ${extra.length}; real tokens fail: ${check(tokens).length}`,
     );
     process.exit(1);
   }
-  console.log(`check-contrast self-test: ${caught.length} planted failures caught.`);
+  console.log(
+    `check-contrast self-test: ${caught.length} planted token failures and ${want.length} planted sheet rules caught.`,
+  );
 } else {
-  const problems = check(tokens);
+  const files = sheets();
+  const problems = [
+    ...check(tokens),
+    ...files.flatMap((path) => checkSheet(path, readFileSync(path, 'utf8'), tokens)),
+  ];
   if (problems.length) {
     console.error(`check-contrast: ${problems.length} failing pair(s)\n  ${problems.join('\n  ')}`);
     process.exit(1);
   }
   console.log(
-    `check-contrast: ${PAIRS.length} pairs pass (${Object.keys(tokens).length} colour tokens).`,
+    `check-contrast: ${PAIRS.length} pairs pass (${Object.keys(tokens).length} colour tokens); ` +
+      `${files.length} stylesheets scanned, text colours pass.`,
   );
 }

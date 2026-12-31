@@ -34,7 +34,7 @@
   border: 0;
   border-radius: var(--radius-sm);
   background: none;
-  color: var(--on-primary);
+  color: var(--on-primary); /* contrast-on: ink (the toast) */
   cursor: pointer;
 }
 .l-toast > button:focus-visible {

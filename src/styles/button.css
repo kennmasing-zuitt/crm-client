@@ -1,5 +1,5 @@
-/* Buttons: primary (one per view), secondary, tertiary (text in cobalt), danger (dialogs).
-   32 px in toolbars (md), 40 px in forms (lg). */
+/* Buttons: primary (one per view), secondary (the plain .l-btn look), tertiary = ghost (text in
+   cobalt, no edge), danger (dialogs). 32 px in toolbars (md), 40 px in forms (lg). */
 .l-btn {
   position: relative;
   display: inline-flex;
@@ -18,6 +18,10 @@
   transition:
     background-color var(--motion-state),
     border-color var(--motion-state);
+}
+.l-btn-secondary {
+  background: var(--surface);
+  color: var(--ink);
 }
 .l-btn:hover {
   background: var(--page);

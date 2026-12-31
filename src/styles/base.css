@@ -133,3 +133,13 @@ svg {
 .l-scroll-x {
   overflow-x: auto;
 }
+/* One line with an ellipsis (long emails, domains, names); put the full value in a title. */
+.l-truncate {
+  display: inline-block;
+  max-width: 100%;
+  min-width: 0;
+  vertical-align: bottom;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

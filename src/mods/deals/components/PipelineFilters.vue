@@ -51,7 +51,7 @@ const remove = (key: string) => emit('change', clearFilter(props.view, key as Fi
 
 <template>
   <LFilterBar label="Deal filters" :chips="chips" :count="count" @remove="remove">
-    <LMenu label="Filter" align="start" trigger-class="l-btn l-btn-ghost l-btn-sm deal-filter-add">
+    <LMenu label="Filter" align="start" trigger-class="l-btn l-btn-ghost l-btn-sm">
       <template #trigger><Plus :size="14" :stroke-width="1.5" /><span>Filter</span></template>
       <button
         type="button"

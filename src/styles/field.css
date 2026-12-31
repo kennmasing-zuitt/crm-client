@@ -57,6 +57,10 @@
   background-position: right var(--space-sm) center;
   cursor: pointer;
 }
+/* The small size keeps the chevron's room (its padding shorthand above would reset it). */
+.l-select.is-sm {
+  padding-right: var(--space-2xl);
+}
 .l-input:disabled,
 .l-select:disabled,
 .l-textarea:disabled,

@@ -4,6 +4,7 @@
 /* Weight bar: an outlined rule-strong track whose length is the value's share of the largest,
    with the inked part at the stage weight (the canvas bar). */
 .l-weight {
+  position: relative;
   height: var(--weight-bar-height);
   min-width: 0;
 }
@@ -20,8 +21,19 @@
   left: -1px;
   background: var(--ink);
 }
+/* Forecast bar (WINNER graft 1): the previous period's value as a tick across the bar, on the
+   same scale as the track; the element sets its own left: n%. */
+.l-weight-tick {
+  position: absolute;
+  top: calc(-1 * var(--space-xs) / 2);
+  bottom: calc(-1 * var(--space-xs) / 2);
+  width: var(--marker);
+  margin-left: calc(-1 * var(--marker) / 2);
+  background: var(--support);
+}
 @media (forced-colors: active) {
-  .l-weight-fill {
+  .l-weight-fill,
+  .l-weight-tick {
     background: CanvasText;
   }
 }

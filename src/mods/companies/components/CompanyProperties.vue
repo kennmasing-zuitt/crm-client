@@ -45,7 +45,7 @@ const shown = computed(() => {
       <dl class="l-datarows">
         <LDataRow v-for="p in shown" :key="p.label" :label="p.label">
           <a v-if="p.label === 'Phone'" :href="`tel:${company.phone}`">{{ p.value }}</a>
-          <span v-else-if="p.label === 'Domain'" class="l-nav-text" :title="p.value">{{
+          <span v-else-if="p.label === 'Domain'" class="l-truncate" :title="p.value">{{
             p.value
           }}</span>
           <template v-else>{{ p.value }}</template>
