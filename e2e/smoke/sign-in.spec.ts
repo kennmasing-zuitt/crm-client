@@ -1,0 +1,19 @@
+import { expect, test } from '@playwright/test';
+
+// Vite alone, no API behind /graphql and nothing mocked: the session read fails, the guard treats
+// the visitor as signed out, and the sign-in page must still render in full.
+test('the sign-in page renders without a server', async ({ page }, testInfo) => {
+  await page.goto('/');
+  await expect(page).toHaveURL(/\/sign-in$/);
+  await expect(page).toHaveTitle('Sign in · CRM');
+  await expect(page.getByRole('heading', { name: 'Sign in', level: 1 })).toBeVisible();
+  await expect(page.locator('.l-auth-word')).toHaveText('CRM');
+  await expect(page.getByLabel('Email')).toBeVisible();
+  await expect(page.getByLabel('Password', { exact: true })).toBeVisible();
+  const submit = page.getByRole('button', { name: 'Continue' });
+  await expect(submit).toBeDisabled();
+  await page.getByLabel('Email').fill('sales-rep@crm.local');
+  await page.getByLabel('Password', { exact: true }).fill('not-a-real-password');
+  await expect(submit).toBeEnabled();
+  await page.screenshot({ path: testInfo.outputPath('sign-in.png'), fullPage: true });
+});
