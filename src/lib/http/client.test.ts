@@ -78,11 +78,22 @@ describe('gql', () => {
     expect(seen).toEqual(['UNAUTHENTICATED']);
   });
 
-  it('does not signal for other codes', async () => {
+  it('signals SESSION_EXPIRED as a lost session too', async () => {
+    const seen: string[] = [];
+    const off = onSessionSignal((signal) => seen.push(signal));
+    respond(failure('SESSION_EXPIRED'));
+    expect((await caught(gql(HealthDoc))).code).toBe('SESSION_EXPIRED');
+    off();
+    expect(seen).toEqual(['SESSION_EXPIRED']);
+  });
+
+  it('does not signal for other codes (rate limit, server error, forbidden)', async () => {
     const handler = vi.fn();
     const off = onSessionSignal(handler);
-    respond(failure('FORBIDDEN'));
-    await caught(gql(HealthDoc));
+    for (const code of ['FORBIDDEN', 'RATE_LIMITED', 'INTERNAL_ERROR']) {
+      respond(failure(code));
+      await caught(gql(HealthDoc));
+    }
     off();
     expect(handler).not.toHaveBeenCalled();
   });
