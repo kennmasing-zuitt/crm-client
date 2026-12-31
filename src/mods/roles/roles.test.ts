@@ -1,22 +1,62 @@
+import { readFileSync } from 'node:fs';
+
 import { describe, expect, it } from 'vitest';
 
-import { holds } from './can';
-import { homeFor } from './home';
-import { HOME_PAGES } from './homePages';
-import {
-  assistNeedsSuperKey,
-  manageKeyFor,
-  ROLE_KEYS,
-  roleKind,
-  roleLabel,
-  roleOptions,
-} from './labels';
+import { keysOf, roleHolds, ROLE_KEYS, scopeOf } from '@/lib/authz/table';
 
-describe('roles', () => {
-  it('names the eight roles in two kinds', () => {
-    expect(ROLE_KEYS).toEqual([
+import { homeFor } from './home';
+import { assignableRoles, canActOn, roleHasTeam, roleKind, roleLabel, roleOptions } from './labels';
+
+interface ContractRole {
+  key: string;
+  label: string;
+  home: string;
+}
+const contract = JSON.parse(readFileSync('contract/permissions.json', 'utf8')) as {
+  roles: ContractRole[];
+};
+
+describe('roles (from contract/permissions.json)', () => {
+  it('names the eight roles in two kinds, labels from the table', () => {
+    expect(ROLE_KEYS).toEqual(contract.roles.map((r) => r.key));
+    expect(ROLE_KEYS.map(roleLabel)).toEqual(contract.roles.map((r) => r.label));
+    expect(ROLE_KEYS.filter((k) => roleKind(k) === 'ADMIN')).toEqual([
       'SUPER_ADMIN',
       'REGULAR_ADMIN',
+      'SUPPORT_ADMIN',
+    ]);
+    expect(ROLE_KEYS.filter(roleHasTeam)).toEqual(['SALES_MANAGER', 'SALES_REP']);
+    expect(roleOptions(['VIEWER'])).toEqual([{ value: 'VIEWER', label: 'Viewer' }]);
+  });
+
+  it('the typed home of every role equals its home in the contract', () => {
+    for (const role of contract.roles) {
+      expect([role.key, homeFor({ roleKey: role.key as never })]).toEqual([role.key, role.home]);
+    }
+  });
+
+  it('scopes follow plan C section 4 (spot rows)', () => {
+    expect(scopeOf('SALES_REP', 'deals:read')).toBe('O');
+    expect(scopeOf('SALES_MANAGER', 'contacts:write')).toBe('T');
+    expect(scopeOf('SUPPORT_AGENT', 'tickets:write')).toBe('A');
+    expect(scopeOf('SALES_REP', 'tickets:read')).toBeNull();
+    expect(roleHolds('VIEWER', 'ai:use')).toBe(false);
+    expect(roleHolds('SUPPORT_ADMIN', 'users:unlock')).toBe(true);
+    expect(roleHolds('SUPPORT_ADMIN', 'contacts:write')).toBe(false);
+    expect(keysOf('SUPER_ADMIN')).toContain('security:manage');
+    expect(keysOf('REGULAR_ADMIN')).not.toContain('security:manage');
+    expect(roleHolds(null, 'contacts:read')).toBe(false);
+  });
+
+  it('rank rule: strictly lower rank, Super Admin also on equal rank (graft 3)', () => {
+    expect(canActOn('SUPER_ADMIN', 'SUPER_ADMIN')).toBe(true);
+    expect(canActOn('REGULAR_ADMIN', 'REGULAR_ADMIN')).toBe(false);
+    expect(canActOn('REGULAR_ADMIN', 'SUPER_ADMIN')).toBe(false);
+    expect(canActOn('REGULAR_ADMIN', 'SUPPORT_ADMIN')).toBe(true);
+    expect(canActOn('SUPPORT_ADMIN', 'REGULAR_ADMIN')).toBe(false);
+    expect(canActOn('SUPPORT_ADMIN', 'SALES_REP')).toBe(true);
+    expect(canActOn('SALES_MANAGER', 'SALES_REP')).toBe(false);
+    expect(assignableRoles('REGULAR_ADMIN')).toEqual([
       'SUPPORT_ADMIN',
       'SALES_MANAGER',
       'SALES_REP',
@@ -24,46 +64,7 @@ describe('roles', () => {
       'SUPPORT_AGENT',
       'VIEWER',
     ]);
-    expect(roleLabel('SUPPORT_ADMIN')).toBe('Support Admin');
-    expect(roleKind('SALES_REP')).toBe('USER');
-    expect(ROLE_KEYS.filter((key) => roleKind(key) === 'ADMIN')).toHaveLength(3);
-    expect(roleOptions(['SALES_REP', 'VIEWER'])).toEqual([
-      { value: 'SALES_REP', label: 'Sales Rep' },
-      { value: 'VIEWER', label: 'Viewer' },
-    ]);
-  });
-
-  it('sends each role to its first page', () => {
-    expect(ROLE_KEYS.map((roleKey) => homeFor({ roleKey }))).toEqual([
-      '/admin/accounts',
-      '/admin/accounts',
-      '/admin/accounts',
-      '/pipeline',
-      '/pipeline',
-      '/campaigns',
-      '/tickets',
-      '/overview',
-    ]);
-  });
-
-  it("every user-kind home is a home page, and every home page is some role's home", () => {
-    const pages = HOME_PAGES.map((page) => page.to);
-    const userHomes = ROLE_KEYS.filter((key) => roleKind(key) === 'USER').map((roleKey) =>
-      homeFor({ roleKey }),
-    );
-    expect(userHomes.every((home) => pages.includes(home))).toBe(true);
-    expect(pages.every((page) => userHomes.includes(page))).toBe(true);
-  });
-
-  it('protects only Super Admin accounts', () => {
-    expect(manageKeyFor('SUPER_ADMIN')).toBe('users:manage-super-admins');
-    expect(ROLE_KEYS.filter((key) => manageKeyFor(key) === 'users:manage')).toHaveLength(7);
-    expect(ROLE_KEYS.filter(assistNeedsSuperKey)).toEqual(['SUPER_ADMIN']);
-  });
-
-  it('checks a permission key against the list', () => {
-    expect(holds(['users:read'], 'users:read')).toBe(true);
-    expect(holds(['users:read'], 'users:manage')).toBe(false);
-    expect(holds(undefined, 'users:read')).toBe(false);
+    expect(assignableRoles('SUPER_ADMIN')).toEqual(ROLE_KEYS);
+    expect(assignableRoles('VIEWER')).toEqual([]);
   });
 });

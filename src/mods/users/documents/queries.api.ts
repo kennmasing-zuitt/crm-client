@@ -7,6 +7,7 @@ export const AccountFields = graphql(`
     email
     roleKey
     roleLabel
+    team
     status
     totpEnrolled
     mustChangePassword
@@ -38,6 +39,15 @@ export const AccountDoc = graphql(`
   query Account($id: ID!) {
     account(id: $id) {
       ...AccountFields
+    }
+  }
+`);
+export const AssignableOwnersDoc = graphql(`
+  query AssignableOwners {
+    assignableOwners {
+      id
+      name
+      team
     }
   }
 `);

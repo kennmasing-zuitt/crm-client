@@ -1,17 +1,16 @@
 import type { RouteLocationNormalized, RouteLocationRaw, Router } from 'vue-router';
 
-import type { PermissionKey } from '@/lib/authz/permissions';
-import { loadSession, type AuthState } from '@/mods/auth/session';
-import { safeNext, stepPath } from '@/mods/auth/steps';
-import { holds } from '@/mods/roles/can';
-import { homeFor } from '@/mods/roles/home';
+import type { PermissionKey } from '@/lib/authz/table';
+import { roleHolds } from '@/lib/authz/table';
+import { loadSession, safeNext, stepPath, type AuthState } from '@/mods/auth/public';
+import { homeFor } from '@/mods/roles/public';
 
 /** What the decision needs from the target route; a plain object in tests. */
 export interface Target {
   path: string;
   fullPath: string;
   query: Record<string, unknown>;
-  meta: { public?: boolean; stage?: string; home?: boolean; ownHome?: boolean };
+  meta: { public?: boolean; stage?: string; home?: boolean; layout?: 'auth' | 'app' };
   /** `meta.perm` of every matched record (parent layouts included). */
   perms: PermissionKey[];
 }
@@ -21,8 +20,8 @@ export interface Target {
  * - a sign-in step is open only at exactly its stage; a signed-in user leaves it for home;
  * - `meta.public` passes;
  * - anything else needs stage FULL, else the step the session is on (keeping a return path);
- * - "/" goes to the role's first page; a missing permission, or another role's home page, goes
- *   to /no-access.
+ * - "/" goes to the role's home; a key the role does not hold (permission table) goes to
+ *   /no-access.
  * Returns true to continue, or where to go instead.
  */
 export function decide(to: Target, session: AuthState): true | RouteLocationRaw {
@@ -41,12 +40,13 @@ export function decide(to: Target, session: AuthState): true | RouteLocationRaw 
     return { path: stepPath(session.stage), query: next ? { next } : undefined };
   }
   if (to.meta.home) return homeFor(me);
-  if (to.meta.ownHome && to.path !== homeFor(me)) return '/no-access';
-  if (!to.perms.every((key) => holds(me.permissions, key))) return '/no-access';
+  if (!to.perms.every((key) => roleHolds(me.roleKey, key))) return '/no-access';
   return true;
 }
 
-export function toTarget(to: RouteLocationNormalized): Target {
+export function toTarget(
+  to: Pick<RouteLocationNormalized, 'path' | 'fullPath' | 'query' | 'meta' | 'matched'>,
+): Target {
   const perms = to.matched.flatMap((record) => (record.meta.perm ? [record.meta.perm] : []));
   return { path: to.path, fullPath: to.fullPath, query: to.query, meta: to.meta, perms };
 }

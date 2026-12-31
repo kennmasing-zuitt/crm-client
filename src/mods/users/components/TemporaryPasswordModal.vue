@@ -2,7 +2,7 @@
 import { Check, Copy } from 'lucide-vue-next';
 import { ref, watch } from 'vue';
 
-import { LBadge, LButton, LDataRow, LModal } from '@/components/ui';
+import { LButton, LChip, LDataRow, LDialog } from '@/components/ui';
 import { formatDateTime } from '@/lib/format/dates';
 
 import { copyText } from '../lib/copy';
@@ -31,12 +31,10 @@ async function copy() {
 </script>
 
 <template>
-  <LModal :open="issued !== null" title="Temporary password" @close="emit('close')">
+  <LDialog :open="issued !== null" title="Temporary password" @close="emit('close')">
     <div v-if="issued" class="l-stack">
-      <div class="temp-password">
-        <output class="temp-password-value" aria-label="Temporary password">{{
-          issued.value
-        }}</output>
+      <div class="l-secret">
+        <output aria-label="Temporary password">{{ issued.value }}</output>
         <LButton :icon="copied ? Check : Copy" @click="copy">
           {{ copied ? 'Copied' : 'Copy' }}
         </LButton>
@@ -47,36 +45,11 @@ async function copy() {
       <dl class="l-datarows">
         <LDataRow label="Account" :value="issued.email" />
         <LDataRow label="Expires" :value="formatDateTime(issued.expiresAt)" />
-        <LDataRow label="Shown"><LBadge tone="amber">Once only</LBadge></LDataRow>
+        <LDataRow label="Shown"><LChip tone="waiting">Once only</LChip></LDataRow>
       </dl>
     </div>
     <template #footer>
       <LButton variant="primary" @click="emit('close')">Done</LButton>
     </template>
-  </LModal>
+  </LDialog>
 </template>
-
-<style scoped>
-.temp-password {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px;
-  align-items: center;
-}
-.temp-password-value {
-  display: block;
-  padding: 10px 12px;
-  border: 1px solid var(--line-strong);
-  border-radius: 2px;
-  background: var(--sunken);
-  font:
-    600 16px/24px ui-monospace,
-    'SF Mono',
-    Menlo,
-    Consolas,
-    monospace;
-  letter-spacing: 0.01em;
-  overflow-wrap: anywhere;
-  user-select: all;
-}
-</style>

@@ -5,13 +5,23 @@ import '../styles/index.css';
 import './kit.css';
 import KitPreview from './KitPreview.vue';
 
+// kit.html: every kit component on one page, with fixture data and no server.
 const Blank = { render: () => null };
 const router = createRouter({
   history: createMemoryHistory(),
-  routes: ['/', '/pipeline', '/accounts', '/audit', '/account'].map((path) => ({
-    path,
-    component: Blank,
-  })),
+  routes: [
+    '/',
+    '/today',
+    '/contacts',
+    '/contacts/:id',
+    '/companies',
+    '/tickets',
+    '/segments',
+    '/forecast',
+    '/pipeline',
+    '/deals/:id',
+    '/admin/accounts',
+  ].map((path) => ({ path, component: Blank })),
 });
-void router.push('/accounts');
-createApp(KitPreview).use(router).mount('#kit');
+const app = createApp(KitPreview).use(router);
+void router.push('/contacts').then(() => app.mount('#kit'));

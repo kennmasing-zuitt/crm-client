@@ -1,83 +1,149 @@
+/* True overlays only take the one overlay shadow. Dialogs add the scrim. */
 .l-scrim {
   position: fixed;
   inset: 0;
   z-index: 60;
+  display: flex;
   background: var(--scrim);
-  display: flex;
+  animation: l-fade var(--motion-enter);
 }
-.l-drawer {
-  margin-left: auto;
-  width: 360px;
-  max-width: 100%;
-  height: 100%;
-  background: var(--surface);
-  border-left: 1px solid var(--ink);
-  display: flex;
-  flex-direction: column;
-}
-.l-drawer-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 12px 12px 20px;
-  border-bottom: 1px solid var(--line);
-}
-.l-drawer-head h2 {
-  font: 600 16px/20px var(--font);
-  letter-spacing: -0.005em;
-}
-.l-drawer-body {
-  padding: 16px 20px;
-  display: grid;
-  gap: 14px;
-  overflow: auto;
-  align-content: start;
-  flex: 1;
-}
-.l-drawer-foot {
-  display: flex;
-  gap: 8px;
-  justify-content: flex-end;
-  padding: 12px 20px;
-  border-top: 1px solid var(--line);
+.l-scrim-clear {
+  background: transparent;
 }
 .l-scrim-modal {
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: var(--space-lg);
+}
+.l-scrim-palette {
+  align-items: flex-start;
+  justify-content: center;
+  padding: 15vh var(--space-lg) var(--space-lg);
+}
+.l-modal,
+.l-drawer,
+.l-menu,
+.l-palette {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-overlay);
 }
 .l-modal {
-  width: 480px;
-  max-width: 100%;
-  max-height: 100%;
-  background: var(--surface);
-  border: 1px solid var(--ink);
-  border-radius: 2px;
   display: flex;
   flex-direction: column;
+  width: var(--dialog-width);
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: var(--radius-md);
+  padding: var(--space-xl);
+  gap: var(--space-lg);
 }
-.l-modal-head {
+.l-modal-head,
+.l-drawer-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 16px 12px 0 20px;
+  gap: var(--space-md);
 }
-.l-modal-head h2 {
-  font: 600 16px/20px var(--font);
-  letter-spacing: -0.005em;
+.l-modal-head h2,
+.l-drawer-head h2 {
+  font: var(--type-title-md);
+  letter-spacing: var(--track-title-md);
 }
-.l-modal-body {
-  padding: 12px 20px 20px;
+.l-modal-body,
+.l-drawer-body {
   display: grid;
-  gap: 14px;
-  overflow: auto;
+  gap: var(--space-lg);
   align-content: start;
+  overflow: auto;
 }
-.l-modal-foot {
+.l-modal-foot,
+.l-drawer-foot {
   display: flex;
-  gap: 8px;
+  gap: var(--space-sm);
   justify-content: flex-end;
-  padding: 0 20px 20px;
+}
+.l-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  width: var(--drawer-width);
+  max-width: 100%;
+  height: 100%;
+  margin-left: auto;
+  padding: var(--space-xl);
+  border-left: var(--hairline);
+  animation: l-slide var(--motion-enter);
+}
+.l-drawer-body {
+  flex: 1;
+}
+.l-menu {
+  position: absolute;
+  z-index: 40;
+  min-width: var(--menu-width);
+  padding: var(--space-xs);
+  border: var(--hairline);
+  border-radius: var(--radius-md);
+  font: var(--type-body-md);
+}
+.l-menu-root {
+  position: relative;
+}
+.l-menu-end {
+  right: 0;
+  top: calc(100% + var(--space-xs));
+}
+.l-menu-start {
+  left: 0;
+  top: calc(100% + var(--space-xs));
+}
+.l-menu-head {
+  padding: var(--space-sm);
+  border-bottom: var(--hairline);
+  margin-bottom: var(--space-xs);
+}
+.l-menu [role='menuitem'] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  width: 100%;
+  height: var(--control-sm);
+  padding: 0 var(--space-sm);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink);
+  font: var(--type-body-md);
+  text-align: left;
+  cursor: pointer;
+}
+.l-menu [role='menuitem']:hover,
+.l-menu [role='menuitem']:focus-visible {
+  background: var(--page);
+  text-decoration: none;
+}
+@keyframes l-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes l-slide {
+  from {
+    transform: translateX(var(--space-lg));
+  }
+}
+@media (max-width: 959px) {
+  .l-modal,
+  .l-drawer {
+    padding: var(--space-lg);
+  }
+  .l-drawer {
+    width: 100%;
+    border-left: 0;
+  }
+  .l-modal-foot .l-btn,
+  .l-drawer-foot .l-btn {
+    flex: 1;
+  }
 }

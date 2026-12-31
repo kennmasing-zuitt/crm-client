@@ -1,13 +1,12 @@
-import type { AuditCategory, AuditOutcome } from '@/generated/gql/graphql';
+import type { AuditCategory, AuditOutcome, DenyReason } from '@/generated/gql/graphql';
 
-type Tone = 'neutral' | 'blue' | 'green' | 'red' | 'amber' | 'outline';
+type Tone = 'success' | 'waiting' | 'danger' | 'closed';
 
 export const CATEGORY_LABEL: Record<AuditCategory, string> = {
   AUTH: 'Sign-in',
   ACCOUNT: 'Account',
+  SECURITY: 'Security',
 };
-/** The categories a caller without audit:read may filter by (the server enforces the same). */
-export const SECURITY_CATEGORIES: AuditCategory[] = ['AUTH', 'ACCOUNT'];
 export const ALL_CATEGORIES = Object.keys(CATEGORY_LABEL) as AuditCategory[];
 
 export const OUTCOME_LABEL: Record<AuditOutcome, string> = {
@@ -16,9 +15,14 @@ export const OUTCOME_LABEL: Record<AuditOutcome, string> = {
   FAILURE: 'Failed',
 };
 export const OUTCOME_TONE: Record<AuditOutcome, Tone> = {
-  SUCCESS: 'green',
-  DENIED: 'red',
-  FAILURE: 'amber',
+  SUCCESS: 'success',
+  DENIED: 'danger',
+  FAILURE: 'waiting',
+};
+export const REASON_LABEL: Record<DenyReason, string> = {
+  PERMISSION: 'No permission',
+  SCOPE: 'Outside scope',
+  RANK: 'Rank',
 };
 
 const ACTION_LABEL: Record<string, string> = {
@@ -27,6 +31,7 @@ const ACTION_LABEL: Record<string, string> = {
   'auth.sign-out-everywhere': 'Sign-out everywhere',
   'auth.password-change': 'Password change',
   'auth.totp-enrol': 'Authenticator set up',
+  'auth.security-settings': 'Security settings changed',
   'users.view': 'Account opened',
   'users.create': 'Account created',
   'users.update': 'Account edited',
@@ -36,7 +41,7 @@ const ACTION_LABEL: Record<string, string> = {
   'users.reset-totp': 'Authenticator reset',
 };
 
-/** The sentence for an action; an action this client does not know shows as recorded. */
+/** The label of an action; an action this client does not know shows as recorded. */
 export const actionLabel = (action: string): string => ACTION_LABEL[action] ?? action;
 
 const TARGET_LABEL: Record<string, string> = {

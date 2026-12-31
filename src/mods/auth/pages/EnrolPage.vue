@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
-import AuthStepLayout from '@/app/layouts/AuthStepLayout.vue';
+import AuthLayout from '@/components/layout/AuthLayout.vue';
 import { LButton, LCodeInput, LSpinner } from '@/components/ui';
 import { useToast } from '@/components/ui/toast';
 import { useQuery } from '@/lib/async/useQuery';
@@ -15,13 +15,17 @@ const { data: enrolment, error: loadError } = useQuery(beginTotpEnrolment);
 const { code, complete, codeError, loading, submit } = useCodeStep(confirmTotpEnrolment);
 const toast = useToast();
 
-// Base32 in groups of four, the way authenticator apps show it.
-const keyGroups = computed(() => enrolment.value?.secret.match(/.{1,4}/g) ?? []);
+// The server's SVG shown as an image: an <img> never runs anything inside the document.
+const qrSrc = computed(() =>
+  enrolment.value
+    ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(enrolment.value.qrSvg)}`
+    : '',
+);
 
 async function copyKey() {
   if (!enrolment.value) return;
   try {
-    await navigator.clipboard.writeText(enrolment.value.secret);
+    await navigator.clipboard.writeText(enrolment.value.manualKey.replace(/\s/g, ''));
     toast.push({ tone: 'success', text: 'Setup key copied.' });
   } catch {
     toast.push({ tone: 'error', text: 'Could not copy. Type the setup key by hand.' });
@@ -30,25 +34,21 @@ async function copyKey() {
 </script>
 
 <template>
-  <AuthStepLayout title="Enrol authenticator">
+  <AuthLayout title="Set up authenticator">
     <form class="l-stack" novalidate @submit.prevent="submit">
-      <p v-if="loadError" class="l-err" role="alert">{{ loadError.message }}</p>
+      <p v-if="loadError" class="l-auth-error" role="alert">{{ loadError.message }}</p>
       <LSpinner v-else-if="!enrolment" />
-      <div v-else class="l-qr">
-        <img :src="enrolment.qrDataUrl" width="132" height="132" alt="Authenticator QR code" />
-        <div class="l-stack l-stack-sm">
-          <div>
-            <p class="l-label">Setup key</p>
-            <p class="l-key">{{ keyGroups.join(' ') }}</p>
-          </div>
-          <div>
-            <LButton size="sm" @click="copyKey">Copy key</LButton>
-          </div>
+      <template v-else>
+        <div class="l-qr">
+          <img :src="qrSrc" alt="Authenticator QR code" />
         </div>
-      </div>
+        <div class="l-key">
+          <code aria-label="Setup key">{{ enrolment.manualKey }}</code>
+          <LButton size="sm" @click="copyKey">Copy</LButton>
+        </div>
+      </template>
       <LCodeInput
         v-model="code"
-        label="6-digit code"
         :error="codeError"
         :disabled="loading || !enrolment"
         @complete="submit"
@@ -61,9 +61,9 @@ async function copyKey() {
         :loading="loading"
         :disabled="!complete"
       >
-        Confirm enrolment
+        Confirm
       </LButton>
       <StepExit />
     </form>
-  </AuthStepLayout>
+  </AuthLayout>
 </template>

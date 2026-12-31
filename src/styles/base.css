@@ -33,10 +33,9 @@ html {
   -webkit-tap-highlight-color: transparent;
 }
 body {
-  font: 400 13px/18px var(--font);
+  font: var(--type-body-md);
   color: var(--ink);
-  background: var(--canvas);
-  font-variant-numeric: tabular-nums;
+  background: var(--page);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -46,10 +45,10 @@ select,
 textarea {
   font: inherit;
   color: inherit;
-  font-variant-numeric: inherit;
+  font-feature-settings: inherit;
 }
 a {
-  color: var(--blue-700);
+  color: var(--primary);
   text-decoration: none;
 }
 a:hover {
@@ -63,8 +62,8 @@ svg {
   flex: none;
 }
 :focus-visible {
-  outline: 2px solid var(--blue-700);
-  outline-offset: 1px;
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
 }
 .l-sr {
   position: absolute;
@@ -74,47 +73,62 @@ svg {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.l-display {
-  font: 600 28px/32px var(--font);
-  letter-spacing: -0.02em;
+
+/* Type roles (DESIGN.md Typography) */
+.t-page {
+  font: var(--type-headline-page);
+  letter-spacing: var(--track-headline-page);
 }
-.l-title {
-  font: 600 20px/24px var(--font);
-  letter-spacing: -0.01em;
+.t-record {
+  font: var(--type-headline-record);
+  letter-spacing: var(--track-headline-record);
 }
-.l-head {
-  font: 600 16px/20px var(--font);
-  letter-spacing: -0.005em;
+.t-section {
+  font: var(--type-headline-section);
+  letter-spacing: var(--track-headline-section);
 }
-.l-value {
-  font: 600 14px/20px var(--font);
+.t-title {
+  font: var(--type-title-md);
+  letter-spacing: var(--track-title-md);
 }
-.l-label {
-  font: 500 12px/16px var(--font);
-  color: var(--ink-2);
+.t-data {
+  font: var(--type-data-md);
 }
-.l-micro {
-  font: 600 11px/16px var(--font);
-  letter-spacing: 0.06em;
+.t-data-strong {
+  font: var(--type-data-strong);
+}
+.t-label {
+  font: var(--type-label-sm);
+  color: var(--support);
+}
+.t-meta {
+  font: var(--type-meta-sm);
+  color: var(--support);
+}
+.t-micro {
+  font: var(--type-micro);
+  letter-spacing: var(--track-micro);
   text-transform: uppercase;
-  color: var(--ink-3);
+  color: var(--support);
 }
-.l-muted {
-  color: var(--ink-2);
+.t-support {
+  color: var(--support);
 }
-.l-faint {
-  color: var(--ink-3);
-}
-.l-id {
-  font-weight: 500;
-  letter-spacing: 0.02em;
-}
-.l-num {
+.t-num {
   text-align: right;
+  font-feature-settings: 'tnum' 1;
 }
-.l-prose {
-  max-width: 76ch;
-  line-height: 20px;
+/* Tabular figures on numbers and money only, never on whole rows, IDs or hyphenated text
+   (DECISIONS 17, a2 graft). */
+.l-fig {
+  font-feature-settings: 'tnum' 1;
+}
+.l-err {
+  display: flex;
+  gap: var(--space-xs);
+  align-items: center;
+  font: var(--type-meta-sm);
+  color: var(--danger);
 }
 .l-scroll-x {
   overflow-x: auto;

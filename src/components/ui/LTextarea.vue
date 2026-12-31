@@ -10,11 +10,11 @@ const props = withDefaults(
     error?: string | null;
     readonly?: boolean;
     disabled?: boolean;
-    required?: boolean;
+    optional?: boolean;
     maxlength?: number;
     id?: string;
   }>(),
-  { rows: 3, label: undefined, id: undefined, maxlength: undefined },
+  { label: undefined, rows: 3, error: null, maxlength: undefined, id: undefined },
 );
 const model = defineModel<string>({ default: '' });
 const auto = useId();
@@ -22,7 +22,7 @@ const fieldId = computed(() => props.id ?? auto);
 </script>
 
 <template>
-  <LField :label="label" :error="error" :for="fieldId" :required="required">
+  <LField :label="label" :error="error" :for="fieldId" :optional="optional">
     <textarea
       :id="fieldId"
       v-model="model"
@@ -31,7 +31,6 @@ const fieldId = computed(() => props.id ?? auto);
       :rows="rows"
       :readonly="readonly"
       :disabled="disabled"
-      :required="required"
       :maxlength="maxlength"
       :aria-invalid="error ? true : undefined"
       :aria-describedby="error ? `${fieldId}-err` : undefined"

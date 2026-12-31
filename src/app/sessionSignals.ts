@@ -1,8 +1,8 @@
 import type { Router } from 'vue-router';
 
 import { onSessionSignal } from '@/lib/errors/sessionSignals';
-import { clearSession } from '@/mods/auth/session';
-import { safeNext } from '@/mods/auth/steps';
+import { clearNavCounts } from '@/lib/registry/navCounts';
+import { clearSession, safeNext } from '@/mods/auth/public';
 
 /**
  * gql() reports a lost session once; this decides where the user goes: forget the session and
@@ -14,6 +14,7 @@ export function installSessionSignals(router: Router): void {
     // The sign-in steps recover on their own (useStepAdvance).
     if (route.meta.stage !== undefined) return;
     clearSession();
+    clearNavCounts();
     const next = safeNext(route.fullPath);
     void router.replace({ path: '/sign-in', query: next ? { next } : undefined });
   });

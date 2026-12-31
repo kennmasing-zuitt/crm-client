@@ -1,89 +1,95 @@
 <script setup lang="ts">
-import { KeyRound, Plus, Search, Trash2, UserPlus } from 'lucide-vue-next';
+import { Plus } from 'lucide-vue-next';
 import { ref } from 'vue';
 
-import * as ui from '../components/ui';
+import {
+  LButton,
+  LCheckbox,
+  LChip,
+  LInput,
+  LSegmented,
+  LSelect,
+  LStatusDot,
+  LTabs,
+  LTextarea,
+} from '../components/ui';
 
-const email = ref('sales-rep@crm.local');
-const password = ref('');
-const phone = ref('0917 555 0142');
-const amount = ref('125000');
-const role = ref('SALES_REP');
-const reason = ref('Left the company on 30 Dec 2026.');
-const code = ref('4190');
-const badCode = ref('418203');
-const active = ref(true);
-const view = ref('week');
-const ROLES = [
-  { value: 'SALES_REP', label: 'Sales Rep' },
-  { value: 'SALES_MANAGER', label: 'Sales Manager' },
-  { value: 'VIEWER', label: 'Viewer' },
+const name = ref('Maricel Dizon');
+const email = ref('maricel@lakbay');
+const stage = ref('PROPOSAL');
+const notes = ref('');
+const done = ref(true);
+const view = ref('table');
+const tab = ref('call');
+const stages = [
+  { value: 'LEAD', label: 'Lead' },
+  { value: 'QUALIFIED', label: 'Qualified' },
+  { value: 'PROPOSAL', label: 'Proposal' },
 ];
 </script>
 
 <template>
-  <section class="kit-sec">
-    <h2>Controls</h2>
-    <h3 class="l-micro">Buttons</h3>
-    <div class="l-stack l-stack-sm">
-      <div class="l-row">
-        <ui.LButton variant="primary" :icon="Plus">New account</ui.LButton>
-        <ui.LButton>Save changes</ui.LButton>
-        <ui.LButton variant="danger" :icon="Trash2">Disable account</ui.LButton>
-        <ui.LButton variant="ghost">Change</ui.LButton>
-        <ui.LButton :icon="KeyRound" aria-label="Issue temporary password" />
-      </div>
-      <div class="l-row">
-        <ui.LButton variant="primary" size="sm" :icon="UserPlus">Add</ui.LButton>
-        <ui.LButton size="sm">Today</ui.LButton>
-        <ui.LButton variant="primary" loading>Create account</ui.LButton>
-        <ui.LButton loading>Save changes</ui.LButton>
-        <ui.LButton variant="primary" disabled>Confirm enrolment</ui.LButton>
-        <ui.LButton variant="ghost" disabled>Change</ui.LButton>
-      </div>
-    </div>
-    <h3 class="l-micro">Fields</h3>
+  <section class="kit-sec" aria-label="Controls">
+    <h2 class="t-section">Controls</h2>
     <div class="kit-cols">
       <div class="l-stack">
-        <ui.LInput v-model="email" label="Email" type="email" autocomplete="username" required />
-        <ui.LInput v-model="password" label="Password" type="password" autocomplete="off" />
-        <ui.LInput model-value="" label="Name or email" :icon="Search" />
-      </div>
-      <div class="l-stack">
-        <ui.LInput
-          v-model="phone"
-          label="Mobile number"
-          inputmode="tel"
-          error="Enter an 11-digit mobile number starting with 09"
-        />
-        <div class="l-grid-2">
-          <ui.LInput v-model="amount" label="Amount" suffix="PHP" inputmode="decimal" />
-          <ui.LInput model-value="AC-000412" label="Reference" mono readonly />
+        <h3 class="t-label">Buttons</h3>
+        <div class="l-row">
+          <LButton variant="primary" :icon="Plus">Add deal</LButton>
+          <LButton>Export</LButton>
+          <LButton variant="ghost">Filter</LButton>
+          <LButton variant="danger">Archive</LButton>
         </div>
-        <ui.LSelect v-model="role" label="Role" :options="ROLES" />
+        <div class="l-row">
+          <LButton variant="primary" size="lg">Save</LButton>
+          <LButton size="sm">Log call</LButton>
+          <LButton variant="primary" loading>Save</LButton>
+          <LButton disabled>Merge</LButton>
+        </div>
+        <h3 class="t-label">Chips and dots</h3>
+        <div class="l-row">
+          <LChip tone="success">Won</LChip>
+          <LChip tone="waiting">Due in 1h</LChip>
+          <LChip tone="danger">Breached</LChip>
+          <LChip tone="closed">Lost</LChip>
+          <LChip>Proposal</LChip>
+        </div>
+        <div class="l-row">
+          <LStatusDot tone="waiting" label="Stale 9 days" /><span>Stale 9d</span>
+          <LStatusDot tone="danger" label="Overdue" /><span>Overdue 2d</span>
+          <LStatusDot tone="success" label="SLA met" /><span>Met</span>
+        </div>
       </div>
       <div class="l-stack">
-        <ui.LTextarea v-model="reason" label="Reason" :rows="3" :maxlength="200" />
-        <ui.LSelect model-value="" label="Owner" :options="[]" error="Select an owner" />
-        <ui.LCheckbox v-model="active" label="Active" />
-        <ui.LCheckbox :model-value="false" label="Locked" disabled />
+        <h3 class="t-label">Fields</h3>
+        <LInput v-model="name" label="Name" />
+        <LInput v-model="email" label="Email" type="email" error="Enter an email address." />
+        <LSelect v-model="stage" label="Stage" :options="stages" />
+        <LTextarea v-model="notes" label="Notes" optional />
+        <LCheckbox v-model="done" label="Done" />
       </div>
-    </div>
-    <h3 class="l-micro">Authenticator code</h3>
-    <div class="kit-cols">
-      <ui.LCodeInput v-model="code" label="6-digit code" />
-      <ui.LCodeInput v-model="badCode" label="6-digit code" error="Code is incorrect or expired" />
       <div class="l-stack">
-        <ui.LSegmented
+        <h3 class="t-label">View switch</h3>
+        <LSegmented
           v-model="view"
           label="View"
           :options="[
-            { value: 'day', label: 'Day' },
-            { value: 'week', label: 'Week' },
-            { value: 'month', label: 'Month', disabled: true },
+            { value: 'table', label: 'Table' },
+            { value: 'board', label: 'Board' },
           ]"
         />
-        <div class="l-row"><ui.LSpinner /><ui.LSpinner size="lg" label="Loading accounts" /></div>
+        <h3 class="t-label">Tabs</h3>
+        <LTabs
+          v-model="tab"
+          label="Log"
+          :tabs="[
+            { key: 'call', label: 'Call' },
+            { key: 'email', label: 'Email' },
+            { key: 'meeting', label: 'Meeting' },
+            { key: 'note', label: 'Note' },
+            { key: 'task', label: 'Task', count: 2 },
+          ]"
+        />
       </div>
     </div>
   </section>

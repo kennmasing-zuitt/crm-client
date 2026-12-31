@@ -1,58 +1,42 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 
-import * as ui from '../components/ui';
+import { LButton, LDialog, LDrawer, LInput, LMenu, useToast } from '../components/ui';
 
-const props = defineProps<{ open?: string | null }>();
-const drawer = ref(props.open === 'drawer');
-const modal = ref(props.open === 'modal');
-const given = ref('Jose Antonio');
-const family = ref('Reyes');
-const email = ref('jreyes@crm.local');
+const dialog = ref(false);
+const drawer = ref(false);
 const reason = ref('');
-const toast = ui.useToast();
-if (props.open === 'toast') toast.push({ tone: 'success', text: 'Account saved.' });
+const toast = useToast();
 </script>
 
 <template>
-  <section class="kit-sec">
-    <h2>Overlays</h2>
+  <section class="kit-sec" aria-label="Overlays">
+    <h2 class="t-section">Dialog, drawer, menu, toast</h2>
     <div class="l-row">
-      <ui.LButton @click="drawer = true">Open drawer</ui.LButton>
-      <ui.LButton @click="modal = true">Open modal</ui.LButton>
-      <ui.LButton @click="toast.push({ tone: 'success', text: 'Account saved.' })">
-        Success toast
-      </ui.LButton>
-      <ui.LButton @click="toast.push({ tone: 'error', text: 'That email is already in use.' })">
-        Error toast
-      </ui.LButton>
-      <ui.LButton @click="toast.push({ tone: 'info', text: 'Signed out.' })">Info toast</ui.LButton>
+      <LButton @click="dialog = true">Open dialog</LButton>
+      <LButton @click="drawer = true">Open drawer</LButton>
+      <LMenu label="More actions" align="start" trigger-class="l-btn">
+        <template #trigger>More</template>
+        <button type="button" role="menuitem">Reassign</button>
+        <button type="button" role="menuitem">Archive</button>
+      </LMenu>
+      <LButton @click="toast.push({ tone: 'success', text: 'Deal moved to Proposal.' })">
+        Show toast
+      </LButton>
     </div>
-    <ui.LDrawer :open="drawer" title="Edit account" @close="drawer = false">
-      <div class="l-grid-2">
-        <ui.LInput v-model="given" label="Given name" required />
-        <ui.LInput v-model="family" label="Family name" required />
-      </div>
-      <ui.LInput v-model="email" label="Email" type="email" required />
-      <dl class="l-datarows">
-        <ui.LDataRow label="Role" value="Sales Rep" />
-        <ui.LDataRow label="Created" value="02 Nov 2026, 10:15" />
-      </dl>
+    <LDialog :open="dialog" title="Archive Lakbay Freight Inc.?" @close="dialog = false">
+      <LInput v-model="reason" label="Reason" />
       <template #footer>
-        <ui.LButton @click="drawer = false">Cancel</ui.LButton>
-        <ui.LButton variant="primary">Save changes</ui.LButton>
+        <LButton @click="dialog = false">Cancel</LButton>
+        <LButton variant="danger" @click="dialog = false">Archive</LButton>
       </template>
-    </ui.LDrawer>
-    <ui.LModal :open="modal" title="Disable account" @close="modal = false">
-      <dl class="l-datarows">
-        <ui.LDataRow label="Account" value="REYES, Jose Antonio" />
-        <ui.LDataRow label="Role" value="Sales Rep" />
-      </dl>
-      <ui.LTextarea v-model="reason" label="Reason" :rows="2" required />
+    </LDialog>
+    <LDrawer :open="drawer" title="Filters" @close="drawer = false">
+      <LInput v-model="reason" label="City" />
       <template #footer>
-        <ui.LButton @click="modal = false">Keep account</ui.LButton>
-        <ui.LButton variant="danger">Disable account</ui.LButton>
+        <LButton @click="drawer = false">Cancel</LButton>
+        <LButton variant="primary" @click="drawer = false">Apply</LButton>
       </template>
-    </ui.LModal>
+    </LDrawer>
   </section>
 </template>

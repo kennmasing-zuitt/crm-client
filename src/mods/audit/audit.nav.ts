@@ -1,8 +1,5 @@
-import { History, ScrollText } from 'lucide-vue-next';
-
-import type { NavEntry } from '@/lib/routing/nav';
+import type { NavEntry } from '@/lib/registry/types';
 
 export const auditNav: NavEntry[] = [
-  { to: '/admin/audit', label: 'Audit', icon: ScrollText, perm: 'audit:read-security' },
-  { to: '/account/activity', label: 'Activity', icon: History },
+  { to: '/admin/audit', label: 'Audit', perm: 'audit:read', section: 'admin' },
 ];

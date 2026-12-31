@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import AuthStepLayout from '@/app/layouts/AuthStepLayout.vue';
+import AuthLayout from '@/components/layout/AuthLayout.vue';
 import { LButton, LCodeInput } from '@/components/ui';
 
 import { verifyTotp } from '../auth.api';
@@ -10,7 +10,7 @@ const { code, complete, codeError, loading, submit } = useCodeStep(verifyTotp);
 </script>
 
 <template>
-  <AuthStepLayout title="Verify">
+  <AuthLayout title="Verify">
     <form class="l-stack" novalidate @submit.prevent="submit">
       <LCodeInput
         v-model="code"
@@ -20,17 +20,10 @@ const { code, complete, codeError, loading, submit } = useCodeStep(verifyTotp);
         :disabled="loading"
         @complete="submit"
       />
-      <LButton
-        type="submit"
-        variant="primary"
-        size="lg"
-        block
-        :loading="loading"
-        :disabled="!complete"
-      >
+      <LButton type="submit" variant="primary" block :loading="loading" :disabled="!complete">
         Verify
       </LButton>
       <StepExit />
     </form>
-  </AuthStepLayout>
+  </AuthLayout>
 </template>

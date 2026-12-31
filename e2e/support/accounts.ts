@@ -1,77 +1,105 @@
-// The demo accounts created by the server seed: one per role at <role-slug>@crm.local
-// (crm-server src/seed/demo.ts and src/mods/users/seed.ts). Nav follows the permission table in
-// crm-server src/mods/roles/roleMap.ts.
+// The twelve demo accounts the server seeds (plan C section 7; crm-server
+// src/shared/seed/demo.ts), each pre-enrolled. `nav` is the main navigation in order, read by hand
+// from plan C section 4 (the same oracle as src/app/nav.test.ts, kept separate on purpose).
 export interface DemoAccount {
   email: string;
   name: string;
   roleLabel: string;
   /** Where the role lands after sign-in. */
   home: string;
-  /** The main navigation, in order. */
   nav: string[];
 }
 
-const WITH_AUDIT = ['Accounts', 'Audit', 'Activity', 'Account'];
-const own = (home: string) => [home, 'Activity', 'Account'];
+// Blocks (DECISIONS 17): work (no label), Marketing, Insights (Forecast, Trends), Admin.
+const ADMIN_BASE = ['My day', 'Tasks', 'Contacts', 'Companies', 'Pipeline', 'Tickets'];
+const MARKETING_NAV = ['Segments', 'Campaigns', 'Outbox'];
+const INSIGHTS = ['Forecast', 'Trends'];
+const SALES = ['My day', 'Tasks', 'Contacts', 'Companies', 'Pipeline', 'Forecast'];
+const SUPER_NAV = [
+  ...ADMIN_BASE,
+  ...MARKETING_NAV,
+  ...INSIGHTS,
+  'Accounts',
+  'Routing',
+  'Security',
+  'Audit',
+];
+const REGULAR_NAV = [...ADMIN_BASE, ...MARKETING_NAV, ...INSIGHTS, 'Accounts', 'Routing'];
+const SUPPORT_ADMIN_NAV = [...ADMIN_BASE, ...MARKETING_NAV, ...INSIGHTS, 'Accounts'];
 
-export const SUPER_ADMIN: DemoAccount = {
-  email: 'super-admin@crm.local',
-  name: 'Maria Lourdes Santos',
-  roleLabel: 'Super Admin',
-  home: '/admin/accounts',
-  nav: WITH_AUDIT,
-};
-export const REGULAR_ADMIN: DemoAccount = {
-  email: 'regular-admin@crm.local',
-  name: 'Jose Ramon Dela Cruz',
-  roleLabel: 'Regular Admin',
-  home: '/admin/accounts',
-  nav: ['Accounts', 'Activity', 'Account'],
-};
-export const SUPPORT_ADMIN: DemoAccount = {
-  email: 'support-admin@crm.local',
-  name: 'Angelica Reyes',
-  roleLabel: 'Support Admin',
-  home: '/admin/accounts',
-  nav: WITH_AUDIT,
-};
-export const SALES_MANAGER: DemoAccount = {
-  email: 'sales-manager@crm.local',
-  name: 'Antonio Bautista',
-  roleLabel: 'Sales Manager',
-  home: '/pipeline',
-  nav: own('Pipeline'),
-};
-export const SALES_REP: DemoAccount = {
-  email: 'sales-rep@crm.local',
-  name: 'Carmela Villanueva',
-  roleLabel: 'Sales Rep',
-  home: '/pipeline',
-  nav: own('Pipeline'),
-};
-export const MARKETING: DemoAccount = {
-  email: 'marketing@crm.local',
-  name: 'Rafael Mendoza',
-  roleLabel: 'Marketing',
-  home: '/campaigns',
-  nav: own('Campaigns'),
-};
-export const SUPPORT_AGENT: DemoAccount = {
-  email: 'support-agent@crm.local',
-  name: 'Flordeliza Torres',
-  roleLabel: 'Support Agent',
-  home: '/tickets',
-  nav: own('Tickets'),
-};
-export const VIEWER: DemoAccount = {
-  email: 'viewer@crm.local',
-  name: 'Marites Castillo',
-  roleLabel: 'Viewer',
-  home: '/overview',
-  nav: own('Overview'),
-};
+const account = (
+  local: string,
+  name: string,
+  roleLabel: string,
+  home: string,
+  nav: string[],
+): DemoAccount => ({ email: `${local}@crm.local`, name, roleLabel, home, nav });
 
-export const ALL_ACCOUNTS = [
+export const SUPER_ADMIN = account(
+  'super',
+  'Maria Lourdes Santos',
+  'Super Admin',
+  '/admin/accounts',
+  SUPER_NAV,
+);
+export const REGULAR_ADMIN = account(
+  'regular',
+  'Jose Ramon Dela Cruz',
+  'Regular Admin',
+  '/admin/accounts',
+  REGULAR_NAV,
+);
+export const SUPPORT_ADMIN = account(
+  'support-admin',
+  'Angelica Reyes',
+  'Support Admin',
+  '/admin/accounts',
+  SUPPORT_ADMIN_NAV,
+);
+export const SALES_MANAGER = account('manager', 'Antonio Bautista', 'Sales Manager', '/today', [
+  ...SALES,
+  'Trends',
+]);
+export const SALES_REP = account('rep', 'Carmela Villanueva', 'Sales Rep', '/today', SALES);
+export const SALES_REP_2 = account('rep2', 'Paolo Aquino', 'Sales Rep', '/today', SALES);
+export const SALES_REP_3 = account('rep3', 'Kristine Lim', 'Sales Rep', '/today', SALES);
+export const MARKETING = account('marketing', 'Rafael Mendoza', 'Marketing', '/segments', [
+  'Contacts',
+  'Companies',
+  ...MARKETING_NAV,
+  'Trends',
+]);
+const AGENT_NAV = ['My day', 'Tasks', 'Contacts', 'Companies', 'Tickets', 'Trends'];
+export const SUPPORT_AGENT = account(
+  'agent',
+  'Flordeliza Torres',
+  'Support Agent',
+  '/today',
+  AGENT_NAV,
+);
+export const SUPPORT_AGENT_2 = account(
+  'agent2',
+  'Ramil Garcia',
+  'Support Agent',
+  '/today',
+  AGENT_NAV,
+);
+export const SUPPORT_AGENT_3 = account(
+  'agent3',
+  'Joy Navarro',
+  'Support Agent',
+  '/today',
+  AGENT_NAV,
+);
+export const VIEWER = account('viewer', 'Marites Castillo', 'Viewer', '/today', [
+  ...ADMIN_BASE,
+  'Segments',
+  'Campaigns',
+  ...INSIGHTS,
+]);
+
+/** One account per role, in table order. */
+export const ONE_PER_ROLE = [
   SUPER_ADMIN,
   REGULAR_ADMIN,
   SUPPORT_ADMIN,
@@ -81,3 +109,36 @@ export const ALL_ACCOUNTS = [
   SUPPORT_AGENT,
   VIEWER,
 ];
+export const ALL_ACCOUNTS = [
+  SUPER_ADMIN,
+  REGULAR_ADMIN,
+  SUPPORT_ADMIN,
+  SALES_MANAGER,
+  SALES_REP,
+  SALES_REP_2,
+  SALES_REP_3,
+  MARKETING,
+  SUPPORT_AGENT,
+  SUPPORT_AGENT_2,
+  SUPPORT_AGENT_3,
+  VIEWER,
+];
+
+/** Every main-nav entry and its path (src/mods/<m>/<m>.nav.ts); the page heading is the label. */
+export const NAV_PATHS: Readonly<Record<string, string>> = {
+  'My day': '/today',
+  Tasks: '/tasks',
+  Contacts: '/contacts',
+  Companies: '/companies',
+  Pipeline: '/pipeline',
+  Forecast: '/forecast',
+  Tickets: '/tickets',
+  Segments: '/segments',
+  Campaigns: '/campaigns',
+  Outbox: '/outbox',
+  Trends: '/trends',
+  Accounts: '/admin/accounts',
+  Routing: '/admin/routing',
+  Security: '/admin/security',
+  Audit: '/admin/audit',
+};

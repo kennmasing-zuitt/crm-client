@@ -1,5 +1,10 @@
-import { CircleUser } from 'lucide-vue-next';
+import type { NavEntry } from '@/lib/registry/types';
 
-import type { NavEntry } from '@/lib/routing/nav';
-
-export const authNav: NavEntry[] = [{ to: '/account', label: 'Account', icon: CircleUser }];
+export const authNav: NavEntry[] = [
+  {
+    to: '/admin/security',
+    label: 'Security',
+    perm: 'security:manage',
+    section: 'admin',
+  },
+];

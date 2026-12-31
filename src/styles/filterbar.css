@@ -1,0 +1,46 @@
+/* Filter bar under the heading: chips "Field: value" with remove, result count, view switch. */
+.l-filterbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: var(--filter-bar);
+  padding: var(--space-sm) 0;
+  flex-wrap: wrap;
+}
+.l-filterbar-end {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+.l-filterbar-count {
+  font: var(--type-data-md);
+  color: var(--support);
+}
+.l-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  height: var(--filter-chip);
+  padding: 0 var(--space-md);
+  border: var(--control-edge);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  font: var(--type-meta-sm);
+  color: var(--ink);
+  cursor: pointer;
+}
+.l-filter-chip.is-active {
+  background: var(--accent-tint);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.l-filter-chip > button {
+  display: grid;
+  place-items: center;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}

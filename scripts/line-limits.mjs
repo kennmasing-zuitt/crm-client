@@ -11,7 +11,7 @@ const EXEMPT = [
   /package-lock\.json$/,
   /\.md$/,
   /^schema\.graphql$/,
-  /\.(png|jpe?g|svg|ico|woff2?)$/,
+  /\.(png|jpe?g|svg|ico|woff2?|ttf|otf)$/,
 ];
 const TEST = [/\.test\.ts$/, /\.spec\.ts$/, /(^|\/)tests?\//, /(^|\/)fixtures\//, /(^|\/)e2e\//];
 const APP = [/^src\/.*\.(ts|vue|css)$/];

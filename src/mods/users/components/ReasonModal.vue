@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, useId, watch } from 'vue';
 
-import { LButton, LModal, LTextarea } from '@/components/ui';
+import { LButton, LDialog, LTextarea } from '@/components/ui';
 
 import { LIMITS } from '../lib/display';
 
@@ -28,7 +28,7 @@ watch(
 </script>
 
 <template>
-  <LModal :open="open" :title="title" @close="emit('close')">
+  <LDialog :open="open" :title="title" @close="emit('close')">
     <form :id="formId" class="l-stack" novalidate @submit.prevent="emit('confirm', reason)">
       <slot />
       <LTextarea
@@ -53,5 +53,5 @@ watch(
         {{ confirmLabel }}
       </LButton>
     </template>
-  </LModal>
+  </LDialog>
 </template>

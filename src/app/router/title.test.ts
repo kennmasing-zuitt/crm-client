@@ -4,23 +4,26 @@ import { createMemoryHistory, createRouter } from 'vue-router';
 import { routes } from './routes';
 import { titleFor } from './title';
 
-describe('titleFor', () => {
+const all = createRouter({ history: createMemoryHistory(), routes: [...routes] }).getRoutes();
+
+describe('route registry', () => {
   it('names the page, then the product', () => {
-    expect(titleFor(['/admin/accounts'])).toBe('Accounts · CRM');
-    expect(titleFor(['/sign-in/code'])).toBe('Verify · CRM');
+    expect(titleFor('Contacts')).toBe('Contacts · CRM');
+    expect(titleFor(undefined)).toBe('CRM');
   });
-  it('never names the record on a detail page', () => {
-    expect(titleFor(['/admin/accounts/:id'])).toBe('Account details · CRM');
+
+  it('every route except the home redirect has a page title', () => {
+    expect(all.filter((r) => r.path !== '/' && !r.meta.title).map((r) => r.path)).toEqual([]);
   });
-  it('falls back to the product alone', () => {
-    expect(titleFor([])).toBe('CRM');
-    expect(titleFor(['/somewhere/new'])).toBe('CRM');
+
+  it('every app page has a permission key, except the few any signed-in person may open', () => {
+    const open = all.filter((r) => r.meta.layout === 'app' && !r.meta.perm).map((r) => r.path);
+    expect(open.sort()).toEqual(['/account', '/account/activity', '/no-access']);
   });
-  it('has a name for every registered route except the home redirect', () => {
-    const unnamed = createRouter({ history: createMemoryHistory(), routes })
-      .getRoutes()
-      .filter((record) => record.path !== '/' && titleFor([record.path]) === 'CRM')
-      .map((record) => record.path);
-    expect(unnamed).toEqual([]);
+
+  it('every path is registered once and the registry is frozen', () => {
+    const paths = all.map((r) => r.path);
+    expect(new Set(paths).size).toBe(paths.length);
+    expect(Object.isFrozen(routes)).toBe(true);
   });
 });

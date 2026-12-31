@@ -24,6 +24,83 @@ jobs:
       - run: npm ci
       - run: npm run -s verify
 
+  design-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci
+      - run: npm run -s slop && npm run -s contrast
+      - run: npm run -s build && npm run -s dist:check
+
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: client }
+      - uses: actions/checkout@v4
+        with:
+          repository: kennmasing-zuitt/crm-server
+          ref: main
+          path: server
+      - uses: actions/setup-node@v4
+        with:
+          {
+            node-version-file: client/.nvmrc,
+            cache: npm,
+            cache-dependency-path: server/package-lock.json,
+          }
+      - run: npm ci && npm run -s gen
+        working-directory: server
+      - run: CRM_SERVER_DIR=../server npm run -s contract:check
+        working-directory: client
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: client }
+      - uses: actions/checkout@v4
+        with:
+          repository: kennmasing-zuitt/crm-server
+          ref: main
+          path: server
+      - uses: actions/setup-node@v4
+        with:
+          {
+            node-version-file: client/.nvmrc,
+            cache: npm,
+            cache-dependency-path: client/package-lock.json,
+          }
+      - run: npm ci
+        working-directory: server
+      - run: npm ci && npx playwright install --with-deps chromium
+        working-directory: client
+      - name: MongoDB replica set
+        run: |
+          docker run -d --name crm-e2e-mongo -p 27017:27017 mongo:8 --replSet rs0 --bind_ip_all
+          for _attempt in $(seq 1 60); do
+            if docker exec crm-e2e-mongo mongosh --quiet --eval 'db.adminCommand({ping:1}).ok' >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          docker exec crm-e2e-mongo mongosh --quiet --eval 'rs.initiate({_id:"rs0",members:[{_id:0,host:"localhost:27017"}]})'
+          for _attempt in $(seq 1 60); do
+            if docker exec crm-e2e-mongo mongosh --quiet --eval 'if (!db.hello().isWritablePrimary) quit(1)' >/dev/null 2>&1; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+      - run: npm run -s e2e
+        working-directory: client
+        env:
+          CRM_SERVER_DIR: ../server
+          E2E_DB: crm_e2e_${{ github.run_id }}_${{ github.run_attempt }}
+          E2E_MONGO: mongodb://127.0.0.1:27017
+          E2E_RS: rs0
+      # Traces and session files can contain credentials. Keep them out of public artifacts.
+      - if: always()
+        run: docker rm -f crm-e2e-mongo
+
   secrets:
     name: gitleaks
     runs-on: ubuntu-latest

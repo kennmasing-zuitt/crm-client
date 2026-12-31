@@ -1,16 +1,15 @@
-import type { PermissionKey } from '@/lib/authz/permissions';
-import { useSession } from '@/mods/auth/session';
+import { computed } from 'vue';
 
-/** Pure check against a list of keys (`me.permissions`). */
-export function holds(permissions: readonly string[] | null | undefined, key: PermissionKey) {
-  return permissions?.includes(key) ?? false;
-}
+import { roleHolds, type PermissionKey } from '@/lib/authz/table';
+import { useSession } from '@/mods/auth/public';
 
 /**
- * `const can = useCan()` then `can('users:manage')` in script or template. Reactive: it follows
- * `me.permissions`, so controls appear and disappear without per-page code.
+ * `const can = useCan()` then `can('deals:write')` in script or template. It reads the one
+ * permission table (contract/permissions.json) for the signed-in role, so controls follow the
+ * same rows the server guards with. The server still refuses anything the table does not allow.
  */
 export function useCan(): (key: PermissionKey) => boolean {
   const { me } = useSession();
-  return (key) => holds(me.value?.permissions, key);
+  const roleKey = computed(() => me.value?.roleKey ?? null);
+  return (key) => roleHolds(roleKey.value, key);
 }

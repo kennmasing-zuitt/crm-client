@@ -1,0 +1,15 @@
+/* Self-hosted variable fonts (SIL Open Font License 1.1, see src/assets/fonts/OFL.txt). No CDN. */
+@font-face {
+  font-family: 'Inter';
+  src: url('../assets/fonts/Inter-VF.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter Tight';
+  src: url('../assets/fonts/InterTight-VF.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}

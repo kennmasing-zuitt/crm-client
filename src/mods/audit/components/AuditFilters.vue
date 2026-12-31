@@ -2,21 +2,17 @@
 import { computed } from 'vue';
 
 import { LButton, LInput, LSelect } from '@/components/ui';
-import type { AuditCategory } from '@/generated/gql/graphql';
 
 import { type AuditFilterForm, emptyFilter, isFiltered } from '../filters';
-import { CATEGORY_LABEL, OUTCOME_LABEL } from '../labels';
+import { ALL_CATEGORIES, CATEGORY_LABEL, OUTCOME_LABEL } from '../labels';
 
-const props = defineProps<{
-  categories: AuditCategory[];
-  actors: { id: string; label: string }[];
-}>();
+const props = defineProps<{ actors: { id: string; label: string }[] }>();
 const form = defineModel<AuditFilterForm>({ required: true });
 
-const categoryOptions = computed(() => [
+const categoryOptions = [
   { value: '', label: 'All categories' },
-  ...props.categories.map((value) => ({ value, label: CATEGORY_LABEL[value] })),
-]);
+  ...ALL_CATEGORIES.map((value) => ({ value, label: CATEGORY_LABEL[value] })),
+];
 const actorOptions = computed(() => [
   { value: '', label: 'All accounts' },
   ...props.actors.map((actor) => ({ value: actor.id, label: actor.label })),
@@ -28,30 +24,14 @@ const outcomeOptions = [
 </script>
 
 <template>
-  <form class="audit-filters" aria-label="Filters" @submit.prevent>
-    <LInput v-model="form.from" label="From" type="date" />
-    <LInput v-model="form.to" label="To" type="date" />
-    <LSelect v-model="form.category" label="Category" :options="categoryOptions" />
-    <LSelect v-model="form.actorId" label="Actor" :options="actorOptions" />
-    <LSelect v-model="form.outcome" label="Outcome" :options="outcomeOptions" />
+  <form class="l-filterbar" aria-label="Filters" @submit.prevent>
+    <LInput v-model="form.from" aria-label="From" type="date" size="sm" />
+    <LInput v-model="form.to" aria-label="To" type="date" size="sm" />
+    <LSelect v-model="form.category" aria-label="Category" :options="categoryOptions" size="sm" />
+    <LSelect v-model="form.actorId" aria-label="Actor" :options="actorOptions" size="sm" />
+    <LSelect v-model="form.outcome" aria-label="Outcome" :options="outcomeOptions" size="sm" />
     <LButton variant="ghost" :disabled="!isFiltered(form)" @click="form = emptyFilter()">
       Clear
     </LButton>
   </form>
 </template>
-
-<style scoped>
-.audit-filters {
-  display: grid;
-  grid-template-columns: 148px 148px 168px minmax(180px, 280px) 148px auto;
-  gap: 12px;
-  align-items: end;
-  justify-content: start;
-  padding: 0 0 16px;
-}
-@media (max-width: 1100px) {
-  .audit-filters {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-</style>

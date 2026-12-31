@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
-import AuthStepLayout from '@/app/layouts/AuthStepLayout.vue';
+import AuthLayout from '@/components/layout/AuthLayout.vue';
 import { LButton, LInput } from '@/components/ui';
 import { useMutation } from '@/lib/async/useMutation';
 import { formMessage } from '@/lib/forms/fieldErrors';
@@ -31,14 +31,13 @@ async function submit() {
 </script>
 
 <template>
-  <AuthStepLayout title="Set a new password">
+  <AuthLayout title="Set a new password">
     <form class="l-stack" novalidate @submit.prevent="submit">
       <LInput
         v-model="password"
         label="New password"
         type="password"
         autocomplete="new-password"
-        size="lg"
         :maxlength="128"
         :error="passwordError"
       />
@@ -47,22 +46,14 @@ async function submit() {
         label="Repeat new password"
         type="password"
         autocomplete="new-password"
-        size="lg"
         :maxlength="128"
         :error="mismatch"
       />
       <p v-if="message" class="l-err" role="alert">{{ message }}</p>
-      <LButton
-        type="submit"
-        variant="primary"
-        size="lg"
-        block
-        :loading="loading"
-        :disabled="!filled"
-      >
+      <LButton type="submit" variant="primary" block :loading="loading" :disabled="!filled">
         Continue
       </LButton>
       <StepExit />
     </form>
-  </AuthStepLayout>
+  </AuthLayout>
 </template>

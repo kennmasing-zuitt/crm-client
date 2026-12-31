@@ -1,15 +1,17 @@
 import { describe, expect, it } from 'vitest';
+import { createMemoryHistory, createRouter } from 'vue-router';
 
-import type { AuthState, Me } from '@/mods/auth/session';
+import { roleHolds, ROLE_KEYS, type RoleKey } from '@/lib/authz/table';
+import type { AuthState } from '@/mods/auth/public';
+import { homeFor } from '@/mods/roles/public';
 
-import { decide, type Target } from './guard';
+import { decide, toTarget, type Target } from './guard';
+import { routes } from './routes';
 
-function target(fullPath: string, meta: Target['meta'] = {}, perms: Target['perms'] = []): Target {
-  const [path = '', search = ''] = fullPath.split('?');
-  const query = Object.fromEntries(new URLSearchParams(search));
-  return { path, fullPath, query, meta, perms };
-}
-function full(roleKey: Me['roleKey'], permissions: string[]): AuthState {
+const router = createRouter({ history: createMemoryHistory(), routes: [...routes] });
+const at = (fullPath: string): Target => toTarget(router.resolve(fullPath));
+
+function full(roleKey: RoleKey): AuthState {
   const name = {
     given: 'Maria',
     middle: null,
@@ -17,108 +19,104 @@ function full(roleKey: Me['roleKey'], permissions: string[]): AuthState {
     suffix: null,
     display: 'Maria Santos',
   };
-  return {
-    stage: 'FULL',
-    me: {
-      id: 'u1',
-      email: 'sales-rep@crm.local',
-      name,
-      roleKey,
-      roleLabel: 'Sales Rep',
-      permissions,
-      lastSignInAt: null,
-    },
+  const me = {
+    id: `u-${roleKey}`,
+    email: `${roleKey}@crm.local`,
+    name,
+    roleKey,
+    roleLabel: roleKey,
+    permissions: [],
+    lastSignInAt: null,
   };
+  return { stage: 'FULL', me };
 }
 const signedOut: AuthState = { stage: null, me: null };
-const at = (stage: AuthState['stage']): AuthState => ({ stage, me: null });
-const rep = full('SALES_REP', []);
+const stage = (s: AuthState['stage']): AuthState => ({ stage: s, me: null });
 
-const signIn = target('/sign-in', { stage: 'SIGNED_OUT' });
-const codeStep = target('/sign-in/code', { stage: 'TOTP_CHALLENGE' });
-const accounts = target('/admin/accounts', {}, ['users:read']);
-const pipeline = target('/pipeline', { ownHome: true });
+// Every app page with a permission key, as the router registry defines it.
+const guarded = router
+  .getRoutes()
+  .filter((r) => r.meta.perm && !r.path.includes(':'))
+  .map((r) => ({ path: r.path, perm: r.meta.perm! }));
 
-describe('decide (router guard)', () => {
-  it('signed out: sign-in opens, a protected page goes to sign-in with a return path', () => {
-    expect(decide(signIn, signedOut)).toBe(true);
-    expect(decide(accounts, signedOut)).toEqual({
-      path: '/sign-in',
-      query: { next: '/admin/accounts' },
-    });
-    expect(decide(target('/', { home: true }), signedOut)).toEqual({
-      path: '/sign-in',
-      query: undefined,
-    });
+describe('decide: every role x every guarded page (from the permission table)', () => {
+  it.each(ROLE_KEYS)('%s: lands on its home, opens what it holds, is refused the rest', (role) => {
+    const session = full(role);
+    const home = homeFor({ roleKey: role });
+    expect(decide(at('/sign-in'), session)).toBe(home);
+    expect(decide(at('/'), session)).toBe(home);
+    expect(decide(at(home), session)).toBe(true);
+    for (const { path, perm } of guarded) {
+      expect([path, decide(at(path), session)]).toEqual([
+        path,
+        roleHolds(role, perm) ? true : '/no-access',
+      ]);
+    }
   });
 
-  it('signed out: a later step falls back to step 1', () => {
-    expect(decide(codeStep, signedOut)).toEqual({ path: '/sign-in', query: undefined });
+  it('there are guarded pages for every section of the nav', () => {
+    expect(guarded.map((g) => g.path)).toEqual(
+      expect.arrayContaining([
+        '/today',
+        '/contacts',
+        '/pipeline',
+        '/tickets',
+        '/segments',
+        '/admin/accounts',
+        '/admin/security',
+        '/admin/audit',
+      ]),
+    );
+  });
+
+  it('detail pages carry their list permission', () => {
+    expect(decide(at('/deals/d1'), full('MARKETING'))).toBe('/no-access');
+    expect(decide(at('/deals/d1'), full('SALES_REP'))).toBe(true);
+    expect(decide(at('/tickets/t1'), full('SALES_MANAGER'))).toBe('/no-access');
+  });
+});
+
+describe('decide: sign-in stages and public pages', () => {
+  it('signed out: sign-in opens, a guarded page goes to sign-in keeping the path', () => {
+    expect(decide(at('/sign-in'), signedOut)).toBe(true);
+    expect(decide(at('/contacts'), signedOut)).toEqual({
+      path: '/sign-in',
+      query: { next: '/contacts' },
+    });
+    expect(decide(at('/'), signedOut)).toEqual({ path: '/sign-in', query: undefined });
+    expect(decide(at('/sign-in/code'), signedOut)).toEqual({ path: '/sign-in', query: undefined });
   });
 
   it.each([
     ['PASSWORD_CHANGE', '/sign-in/new-password'],
     ['TOTP_ENROLMENT', '/sign-in/enrol'],
     ['TOTP_CHALLENGE', '/sign-in/code'],
-  ] as const)('stage %s is held on %s', (stage, path) => {
-    expect(decide(target(path, { stage }), at(stage))).toBe(true);
-    expect(decide(signIn, at(stage))).toEqual({ path, query: undefined });
-    expect(decide(accounts, at(stage))).toEqual({ path, query: { next: '/admin/accounts' } });
-  });
-
-  it('keeps the return path while moving between steps', () => {
-    const to = target('/sign-in?next=/admin/accounts/a1', { stage: 'SIGNED_OUT' });
-    expect(decide(to, at('TOTP_CHALLENGE'))).toEqual({
-      path: '/sign-in/code',
-      query: { next: '/admin/accounts/a1' },
+  ] as const)('stage %s is held on %s', (s, path) => {
+    expect(decide(at(path), stage(s))).toBe(true);
+    expect(decide(at('/sign-in'), stage(s))).toEqual({ path, query: undefined });
+    expect(decide(at('/admin/accounts'), stage(s))).toEqual({
+      path,
+      query: { next: '/admin/accounts' },
     });
   });
 
-  it('signed in: sign-in steps and "/" go to the role home', () => {
-    expect(decide(signIn, rep)).toBe('/pipeline');
-    expect(decide(codeStep, rep)).toBe('/pipeline');
-    expect(decide(target('/', { home: true }), rep)).toBe('/pipeline');
-    expect(decide(signIn, full('SUPER_ADMIN', []))).toBe('/admin/accounts');
-    expect(decide(signIn, full('MARKETING', []))).toBe('/campaigns');
-    expect(decide(signIn, full('SUPPORT_AGENT', []))).toBe('/tickets');
-    expect(decide(signIn, full('VIEWER', []))).toBe('/overview');
-  });
-
-  it('signed in: honours a local return path and nothing else', () => {
-    const local = target('/sign-in?next=/account', { stage: 'SIGNED_OUT' });
-    expect(decide(local, rep)).toBe('/account');
+  it('honours a local return path only', () => {
+    expect(decide(at('/sign-in?next=/contacts'), full('SALES_REP'))).toBe('/contacts');
     for (const next of ['https://evil.example', '//evil.example', '/sign-in/code', '/']) {
-      const to = target(`/sign-in?next=${encodeURIComponent(next)}`, { stage: 'SIGNED_OUT' });
-      expect(decide(to, rep)).toBe('/pipeline');
+      expect(decide(at(`/sign-in?next=${encodeURIComponent(next)}`), full('SALES_REP'))).toBe(
+        '/today',
+      );
     }
   });
 
-  it('signed in: checks the permission of every matched record', () => {
-    expect(decide(accounts, rep)).toBe('/no-access');
-    expect(decide(accounts, full('SUPPORT_ADMIN', ['users:read']))).toBe(true);
-    const audit = target('/admin/audit', {}, ['audit:read-security']);
-    expect(decide(audit, full('REGULAR_ADMIN', ['users:read', 'users:manage']))).toBe('/no-access');
-    expect(decide(target('/account'), rep)).toBe(true);
-  });
-
-  it('signed in: a role home page opens only for the roles it is home for', () => {
-    expect(decide(pipeline, rep)).toBe(true);
-    expect(decide(pipeline, full('SALES_MANAGER', []))).toBe(true);
-    expect(decide(pipeline, full('MARKETING', []))).toBe('/no-access');
-    expect(decide(pipeline, full('SUPER_ADMIN', []))).toBe('/no-access');
-  });
-
-  it('public routes pass in every state', () => {
-    const open = target('/somewhere-else', { public: true });
-    expect(decide(open, signedOut)).toBe(true);
-    expect(decide(open, at('TOTP_CHALLENGE'))).toBe(true);
-    expect(decide(open, rep)).toBe(true);
-  });
-
-  it('treats FULL without a user as signed out', () => {
-    expect(decide(accounts, { stage: 'FULL', me: null })).toEqual({
+  it('public pages pass in every state; FULL without a user is signed out', () => {
+    for (const s of [signedOut, stage('TOTP_CHALLENGE'), full('VIEWER')]) {
+      expect(decide(at('/csat/abc'), s)).toBe(true);
+      expect(decide(at('/no-such-page'), s)).toBe(true);
+    }
+    expect(decide(at('/contacts'), { stage: 'FULL', me: null })).toEqual({
       path: '/sign-in',
-      query: { next: '/admin/accounts' },
+      query: { next: '/contacts' },
     });
   });
 });

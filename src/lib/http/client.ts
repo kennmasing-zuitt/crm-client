@@ -14,12 +14,21 @@ export type TypedDocument<TData, TVars> = DocumentTypeDecoration<TData, TVars> &
   toString(): string;
 };
 
-interface Body<TData> {
+export interface Body<TData> {
   data?: TData | null;
   errors?: GraphqlErrorItem[];
 }
 
+export type Transport = <TData>(query: string, variables: unknown) => Promise<Body<TData>>;
+let transport: Transport | null = null;
+
+/** Mock mode only (main.ts, VITE_API=mock in development): answer without a server. */
+export function setTransport(next: Transport): void {
+  transport = next;
+}
+
 async function post<TData>(query: string, variables: unknown): Promise<Body<TData>> {
+  if (transport) return transport<TData>(query, variables);
   let res: Response;
   try {
     res = await fetch(`${env.apiUrl}/graphql`, {
