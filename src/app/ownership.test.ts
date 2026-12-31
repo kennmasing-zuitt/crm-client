@@ -72,4 +72,21 @@ describe('check-ownership (fail closed)', () => {
     expect(out.status).toBe(1);
     expect(out.text).toContain('src/mods/billing/billing.api.ts: owned by no key');
   });
+
+  it('--coverage: e2e/<key>/ belongs to its key; slice-0 specs and src/mods root files to Staff', () => {
+    git('rm', '-qf', 'src/mods/billing/billing.api.ts');
+    track([
+      'src/mods/README.md',
+      'e2e/01-sign-in.spec.ts',
+      'e2e/support/accounts.ts',
+      'e2e/c-people/contacts.spec.ts',
+      'e2e/c-insights/insights.spec.ts',
+    ]);
+    expect(run('--coverage').text).toContain('coverage ok');
+    expect(branch('w4/c-people', ['e2e/c-people/contacts.spec.ts']).status).toBe(0);
+    expect(branch('w4/c-people', ['e2e/c-pipeline/pipeline.spec.ts']).status).toBe(1);
+    expect(branch('w4/c-people', ['e2e/01-sign-in.spec.ts']).status).toBe(1);
+    track(['e2e/c-billing/x.spec.ts']);
+    expect(run('--coverage').status).toBe(0);
+  });
 });

@@ -3,8 +3,8 @@
 // - Branch w4/<key>: every changed path must match a glob of OWNERS.json key <key>; an unknown
 //   key fails. main, s0/*, staff/* and scratch/* are not restricted (Staff and slice 0).
 //   Any other branch name fails: a mis-named branch is never silently unrestricted.
-// - --coverage: every tracked file of a wave-4 module matches exactly one key; files of the
-//   slice-0 modules (Staff-owned after the freeze) match none.
+// - --coverage: every tracked file of a wave-4 module and of e2e/<key>/ matches exactly one key
+//   (its own, for e2e); slice-0 modules, src/mods root files and other e2e files match none.
 // Usage: check-ownership.mjs [--branch <name>] [--files <a,b,c>] [--base <ref>] [--coverage]
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -43,20 +43,29 @@ const keysFor = (path) =>
   Object.keys(matchers).filter((key) => matchers[key].some((pattern) => pattern.test(path)));
 
 if (process.argv.includes('--coverage')) {
-  const files = git('ls-files', 'src/mods').split('\n').filter(Boolean);
+  // Module files and the per-key e2e folders (e2e/<key>/**). Files directly under src/mods
+  // (the README) and the slice-0 e2e specs and support are Staff's.
+  const files = git('ls-files', 'src/mods', 'e2e').split('\n').filter(Boolean);
   const problems = [];
+  let checked = 0;
   for (const path of files) {
-    const mod = path.split('/')[2];
+    const parts = path.split('/');
     const keys = keysFor(path);
-    const staff = STAFF_MODULES.includes(mod);
-    if (staff && keys.length) problems.push(`${path}: slice-0 module owned by ${keys.join(', ')}`);
+    const moduleFile = parts[0] === 'src' && parts.length > 3;
+    const keyFolder = parts[0] === 'e2e' && parts.length > 2 && parts[1] in owners;
+    const staff = (moduleFile && STAFF_MODULES.includes(parts[2])) || (!moduleFile && !keyFolder);
+    if (!staff) checked += 1;
+    if (staff && keys.length) problems.push(`${path}: Staff file owned by ${keys.join(', ')}`);
     if (!staff && keys.length !== 1) {
       problems.push(`${path}: owned by ${keys.length ? keys.join(', ') : 'no key'}`);
+    }
+    if (keyFolder && keys.length === 1 && keys[0] !== parts[1]) {
+      problems.push(`${path}: e2e folder ${parts[1]} owned by ${keys[0]}`);
     }
   }
   if (problems.length) fail(`coverage:\n  ${problems.join('\n  ')}`);
   console.log(
-    `check-ownership: coverage ok, ${files.length} module files, 0 unowned, 0 double-owned.`,
+    `check-ownership: coverage ok, ${checked} owned files (modules + e2e/<key>), 0 unowned, 0 double-owned.`,
   );
   process.exit(0);
 }
