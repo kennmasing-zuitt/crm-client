@@ -27,6 +27,8 @@ export interface ContactForm {
   phone: string;
   jobTitle: string;
   company: RecordHit | null;
+  /** The linked company when the reader may not see it (`company` null): kept on save. */
+  hiddenCompanyId: string | null;
   ownerId: string;
   lifecycle: Lifecycle;
   source: string;
@@ -47,6 +49,7 @@ export const emptyForm = (company: RecordHit | null = null): ContactForm => ({
   phone: '',
   jobTitle: '',
   company,
+  hiddenCompanyId: null,
   ownerId: '',
   lifecycle: 'LEAD',
   source: '',
@@ -68,6 +71,7 @@ export const formOf = (c: Contact): ContactForm => ({
   phone: c.phone ?? '',
   jobTitle: c.jobTitle ?? '',
   company: c.company ? { type: 'COMPANY', id: c.company.id, title: c.company.title } : null,
+  hiddenCompanyId: c.company ? null : (c.companyId ?? null),
   ownerId: c.owner.id,
   lifecycle: c.lifecycle,
   source: c.source ?? '',
@@ -112,7 +116,7 @@ export function toInput(form: ContactForm, sendOwner: boolean): ContactInput {
     email: text(form.email)?.toLowerCase() ?? null,
     phone: text(normalisePhone(form.phone)),
     jobTitle: text(form.jobTitle),
-    companyId: form.company?.id ?? null,
+    companyId: form.company?.id ?? form.hiddenCompanyId,
     lifecycle: isLifecycle(form.lifecycle) ? form.lifecycle : 'LEAD',
     source: isSource(form.source) ? form.source : null,
     birthDate: text(form.birthDate),
