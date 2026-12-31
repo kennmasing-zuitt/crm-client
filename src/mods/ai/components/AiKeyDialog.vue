@@ -1,16 +1,121 @@
 <script setup lang="ts">
-import { LButton, LDialog } from '@/components/ui';
+import { computed, ref, watch } from 'vue';
 
-// The visitor's own AI key (account menu). Slice 0 stub: c-insights adds the provider, key and
-// model fields over POST /ai/key (never a GraphQL variable, SYNTHESIS graft 1).
-defineProps<{ open: boolean }>();
+import { LButton, LDataRow, LDialog, LInput, LSelect, useToast } from '@/components/ui';
+import type { AiProvider } from '@/generated/gql/graphql';
+import type { GraphqlError } from '@/lib/errors/graphqlError';
+
+import { clearAiKey, setAiKey } from '../ai.api';
+import { PROVIDER_OPTIONS, providerLabel } from '../lib/providers';
+import { useAiStatus } from '../lib/useAiStatus';
+
+// The visitor's own AI key (account menu). The key goes to POST /ai/key and nowhere else: it
+// lives in this field only until the request is sent, then the field is emptied, whatever the
+// answer. The dialog shows the status the server reports, never the key.
+const props = defineProps<{ open: boolean }>();
 const emit = defineEmits<{ close: [] }>();
+
+const { status, refresh } = useAiStatus(false);
+const { push } = useToast();
+const provider = ref<string>('ANTHROPIC');
+const key = ref('');
+const keyError = ref<string | null>(null);
+const formError = ref<string | null>(null);
+const saving = ref(false);
+const clearing = ref(false);
+
+watch(
+  () => props.open,
+  (open) => {
+    key.value = '';
+    keyError.value = null;
+    formError.value = null;
+    if (!open) return;
+    void refresh().then(() => {
+      if (status.value?.provider) provider.value = status.value.provider;
+    });
+  },
+);
+
+const KEY_CODES = new Set(['AI_KEY_REJECTED', 'VALIDATION_ERROR']);
+function show(error: GraphqlError) {
+  if (KEY_CODES.has(error.code)) keyError.value = error.message;
+  else formError.value = error.message;
+}
+
+async function save() {
+  keyError.value = null;
+  formError.value = null;
+  const typed = key.value.trim();
+  key.value = '';
+  if (!typed) {
+    keyError.value = 'Enter a key.';
+    return;
+  }
+  saving.value = true;
+  try {
+    await setAiKey(provider.value as AiProvider, typed);
+    await refresh();
+    push({ tone: 'success', text: `AI key set for ${providerLabel(provider.value)}.` });
+  } catch (thrown) {
+    show(thrown as GraphqlError);
+  } finally {
+    saving.value = false;
+  }
+}
+
+async function clear() {
+  formError.value = null;
+  clearing.value = true;
+  try {
+    await clearAiKey();
+    await refresh();
+    push({ tone: 'success', text: 'AI key cleared.' });
+  } catch (thrown) {
+    show(thrown as GraphqlError);
+  } finally {
+    clearing.value = false;
+  }
+}
+
+function close() {
+  key.value = '';
+  emit('close');
+}
+const statusWord = computed(() =>
+  status.value?.available ? `Set · ${providerLabel(status.value.provider)}` : 'Not set',
+);
 </script>
 
 <template>
-  <LDialog :open="open" title="AI key" @close="emit('close')">
+  <LDialog :open="open" title="AI key" @close="close">
+    <form id="ai-key-form" class="l-stack" novalidate @submit.prevent="save">
+      <dl class="l-datarows" aria-label="AI key status">
+        <LDataRow label="Status" :value="statusWord" />
+        <LDataRow
+          v-if="status?.available"
+          label="Provider"
+          :value="providerLabel(status.provider)"
+        />
+        <LDataRow v-if="status?.model" label="Model" :value="status.model" />
+      </dl>
+      <LSelect v-model="provider" label="Provider" :options="PROVIDER_OPTIONS" />
+      <LInput
+        v-model="key"
+        label="Key"
+        type="password"
+        autocomplete="off"
+        :maxlength="512"
+        :error="keyError"
+      />
+      <p v-if="formError" class="l-err" role="alert">{{ formError }}</p>
+    </form>
     <template #footer>
-      <LButton @click="emit('close')">Close</LButton>
+      <LButton v-if="status?.available" :loading="clearing" @click="clear">Clear key</LButton>
+      <LButton @click="close">Close</LButton>
+      <LButton variant="primary" type="submit" form="ai-key-form" :loading="saving"
+        >Save key</LButton
+      >
     </template>
   </LDialog>
 </template>
