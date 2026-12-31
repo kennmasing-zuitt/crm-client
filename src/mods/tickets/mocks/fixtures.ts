@@ -32,6 +32,8 @@ const iso = (ms: number) => new Date(ms).toISOString();
 export function buildTickets(now = Date.now()) {
   return ROWS.map(([subject = '', contact = '', company = '', priority, status, hours, sla], i) => {
     const created = now - Number(hours) * HOUR;
+    // Tickets 1 and 2 share a requester, so the ticket page lists an earlier ticket.
+    const who = i === 1 ? 1 : i + 1;
     const met = sla === 'MET';
     const closed = status === 'CLOSED';
     const year = new Date(created).getUTCFullYear() % 100;
@@ -40,10 +42,10 @@ export function buildTickets(now = Date.now()) {
       ref: `TCK-${year}-${String(2087 - i).padStart(7, '0')}-${(i * 7) % 10}`,
       subject,
       description: `${subject}. Reported by ${contact}.`,
-      contactId: `mock-contact-${i + 1}`,
-      contact: { type: 'CONTACT' as const, id: `mock-contact-${i + 1}`, title: contact },
-      companyId: `mock-company-${i + 1}`,
-      company: { type: 'COMPANY' as const, id: `mock-company-${i + 1}`, title: company },
+      contactId: `mock-contact-${who}`,
+      contact: { type: 'CONTACT' as const, id: `mock-contact-${who}`, title: contact },
+      companyId: `mock-company-${who}`,
+      company: { type: 'COMPANY' as const, id: `mock-company-${who}`, title: company },
       priority: priority as TicketPriority,
       status: status as TicketStatus,
       assignee: i === 9 ? null : AGENTS[i % 3]!,

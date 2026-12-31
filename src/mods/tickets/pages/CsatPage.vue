@@ -2,18 +2,19 @@
 import { computed, ref } from 'vue';
 
 import AuthLayout from '@/components/layout/AuthLayout.vue';
-import { LButton, LDataRow, LField, LSegmented, LSpinner, LTextarea } from '@/components/ui';
+import { LButton, LDataRow, LField, LSpinner, LTextarea } from '@/components/ui';
 import { useMutation } from '@/lib/async/useMutation';
 import { useQuery } from '@/lib/async/useQuery';
 import { formatDate } from '@/lib/format/dates';
 import { formMessage } from '@/lib/forms/fieldErrors';
 
 import { fetchCsatRequest, submitCsat } from '../tickets.api';
+import '../styles/tickets.css';
 
 // Public CSAT page /csat/:token, outside the shell and without a session: score 1-5 and an
 // optional comment (0-500), single use. Unknown, expired and used links show the server's words.
 const props = defineProps<{ token: string }>();
-const SCORES = ['1', '2', '3', '4', '5'].map((n) => ({ value: n, label: n }));
+const SCORES = ['1', '2', '3', '4', '5'];
 const request = useQuery(fetchCsatRequest, () => props.token);
 const score = ref('');
 const comment = ref('');
@@ -41,7 +42,7 @@ const title = computed(() => {
     <p v-else-if="request.error.value" class="l-auth-error" role="alert">
       {{ request.error.value.message }}
     </p>
-    <template v-else-if="request.data.value">
+    <div v-else-if="request.data.value" class="l-stack">
       <dl class="l-datarows">
         <LDataRow label="Ticket" :value="request.data.value.ticketRef" />
         <LDataRow label="Subject" :value="request.data.value.subject" />
@@ -54,7 +55,12 @@ const title = computed(() => {
       </dl>
       <form v-if="!sent" class="l-stack" novalidate @submit.prevent="submit">
         <LField label="Score" :error="send.fieldErrors.value.score">
-          <LSegmented v-model="score" :options="SCORES" label="Score, 1 to 5" />
+          <div class="tk-score-pick" role="radiogroup" aria-label="Score, 1 to 5">
+            <label v-for="n in SCORES" :key="n">
+              <input v-model="score" class="l-sr" type="radio" name="score" :value="n" />
+              <span>{{ n }}</span>
+            </label>
+          </div>
         </LField>
         <LTextarea
           v-model="comment"
@@ -75,6 +81,6 @@ const title = computed(() => {
           Send rating
         </LButton>
       </form>
-    </template>
+    </div>
   </AuthLayout>
 </template>

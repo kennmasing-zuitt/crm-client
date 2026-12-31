@@ -28,11 +28,23 @@ const companyTo = computed(() =>
         <LDataRow label="Priority" :value="PRIORITY_LABEL[ticket.priority]" />
         <LDataRow label="Reference" :value="ticket.ref" />
         <LDataRow label="Requester">
-          <RouterLink v-if="ticket.contact" :to="contactTo">{{ ticket.contact.title }}</RouterLink>
+          <RouterLink
+            v-if="ticket.contact"
+            :to="contactTo"
+            class="tk-ellipsis"
+            :title="ticket.contact.title"
+            >{{ ticket.contact.title }}</RouterLink
+          >
           <span v-else class="l-muted">Not visible</span>
         </LDataRow>
         <LDataRow label="Company">
-          <RouterLink v-if="ticket.company" :to="companyTo">{{ ticket.company.title }}</RouterLink>
+          <RouterLink
+            v-if="ticket.company"
+            :to="companyTo"
+            class="tk-ellipsis"
+            :title="ticket.company.title"
+            >{{ ticket.company.title }}</RouterLink
+          >
           <span v-else class="l-muted">None</span>
         </LDataRow>
         <LDataRow label="Assignee">

@@ -28,20 +28,25 @@ import {
 } from '../lib/display';
 import { rangeText, SLA_OPTIONS, STATUS_OPTIONS, useQueue } from '../lib/queue';
 import { fetchTicketCounts, fetchTickets, type Ticket } from '../tickets.api';
+import '../styles/tickets.css';
 
 // Ticket queue: most urgent SLA first (server order), SLA as word + colour, compact rows.
-const COLUMNS: Column[] = [
+const ALL_COLUMNS: Column[] = [
   { key: 'subject', label: 'Subject' },
   { key: 'ref', label: 'Reference', wide: true },
   { key: 'requester', label: 'Requester', wide: true },
   { key: 'priority', label: 'Priority', wide: true },
-  { key: 'status', label: 'Status' },
+  { key: 'status', label: 'Status', wide: true },
   { key: 'sla', label: 'SLA' },
   { key: 'due', label: 'First response', wide: true },
   { key: 'assignee', label: 'Assignee', wide: true },
 ];
 const can = useCan();
 const q = useQueue();
+// "Mine" needs no assignee column.
+const COLUMNS = computed(() =>
+  q.view.value === 'mine' ? ALL_COLUMNS.filter((c) => c.key !== 'assignee') : ALL_COLUMNS,
+);
 const list = useQuery(fetchTickets, q.args);
 const counts = useQuery(fetchTicketCounts, () => ({}));
 const creating = ref(false);
@@ -82,7 +87,7 @@ function opened(t: Ticket) {
 </script>
 
 <template>
-  <div class="l-page">
+  <div class="l-page tk-queue">
     <PageHeading title="Tickets" :facts="facts">
       <template v-if="can('tickets:write')" #actions>
         <LButton variant="primary" :icon="Plus" @click="creating = true">New ticket</LButton>
