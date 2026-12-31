@@ -2,7 +2,7 @@ import type { TrendMetric } from '@/generated/gql/graphql';
 
 import type { TrendsData } from '../analytics.api';
 import type { Direction } from './delta';
-import { count, oneDecimal, percent, pesos } from './figures';
+import { count, oneDecimal, percent, pesosWhole } from './figures';
 
 interface MetricDef {
   label: string;
@@ -12,7 +12,7 @@ interface MetricDef {
 }
 
 const METRICS: Record<TrendMetric, MetricDef> = {
-  WON_REVENUE: { label: 'Won revenue', format: pesos, direction: 'up-good' },
+  WON_REVENUE: { label: 'Won revenue', format: pesosWhole, direction: 'up-good' },
   DEALS_CREATED: { label: 'Deals created', format: count, direction: 'up-good' },
   DEALS_WON: { label: 'Deals won', format: count, direction: 'up-good' },
   ACTIVITIES_LOGGED: { label: 'Activities logged', format: count, direction: 'up-good' },

@@ -116,7 +116,7 @@ describe('forecast rows', () => {
 
   it('trend rows write each metric in its unit, "No data" for null', async () => {
     const rows = trendRows(await api.trends());
-    expect(rows.find((r) => r.key === 'WON_REVENUE')?.current).toBe('₱18,472,000.00');
+    expect(rows.find((r) => r.key === 'WON_REVENUE')?.current).toBe('₱18,472,000');
     expect(rows.find((r) => r.key === 'SLA_MET_RATE')?.current).toBe('88.9%');
     expect(rows.find((r) => r.key === 'CSAT_AVG')).toMatchObject({
       current: '4.4 of 5',
