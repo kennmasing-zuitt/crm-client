@@ -2,7 +2,7 @@ import { GraphQLError } from 'graphql';
 
 import { keysOf, roleDef, scopeOf } from '@/lib/authz/table';
 import type { ModuleMocks } from '@/lib/registry/mocks';
-import { mockPersonName, mockUserId, type MockLocal } from '@/lib/registry/mockPeople';
+import { mockPersonName, mockTeam, mockUserId, type MockLocal } from '@/lib/registry/mockPeople';
 import { demoRoleFor } from '@/mods/roles/public';
 
 // Mock-mode answers for the sign-in steps (VITE_API=mock, development only). A demo email
@@ -38,7 +38,7 @@ function state() {
     name: mockPersonName(local),
     roleKey,
     roleLabel: roleDef(roleKey).label,
-    team: roleDef(roleKey).hasTeam ? 'NCR' : null,
+    team: mockTeam(local),
     home: roleDef(roleKey).home,
     permissions: keysOf(roleKey),
     scopes: keysOf(roleKey).map((key) => ({ key, scope: SCOPES[scopeOf(roleKey, key) ?? 'A'] })),

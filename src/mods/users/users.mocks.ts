@@ -1,11 +1,11 @@
 import { roleDef, ROLE_KEYS } from '@/lib/authz/table';
 import type { ModuleMocks } from '@/lib/registry/mocks';
-import { MOCK_LOCALS, mockPersonName, mockUserId } from '@/lib/registry/mockPeople';
+import { MOCK_LOCALS, mockPersonName, mockTeam, mockUserId } from '@/lib/registry/mockPeople';
 import { DEMO_ACCOUNTS } from '@/mods/roles/public';
 
 // Mock-mode answers (VITE_API=mock, development only): the twelve demo accounts with Filipino
 // names, so Accounts, an account page and the owner picker can be walked without a server. Ids and names: lib/registry/mockPeople.ts.
-const ACCOUNTS = MOCK_LOCALS.map((local, i) => {
+const ACCOUNTS = MOCK_LOCALS.map((local) => {
   const roleKey = DEMO_ACCOUNTS[local]!;
   return {
     id: mockUserId(local),
@@ -13,7 +13,7 @@ const ACCOUNTS = MOCK_LOCALS.map((local, i) => {
     name: mockPersonName(local),
     roleKey,
     roleLabel: roleDef(roleKey).label,
-    team: roleDef(roleKey).hasTeam ? (i % 2 ? 'Cebu' : 'NCR') : null,
+    team: mockTeam(local),
     status: 'ACTIVE' as const,
     totpEnrolled: true,
     mustChangePassword: false,
