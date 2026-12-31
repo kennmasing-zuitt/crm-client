@@ -1,12 +1,55 @@
 <script setup lang="ts">
-import { LButton } from '@/components/ui';
-import type { RecordRefLike } from '@/lib/registry/types';
+import { computed, ref } from 'vue';
 
-// Used by the ticket reply box (c-service) to draft a reply with the visitor's key. Slice 0
-// stub: no key can be set yet, so it reads "AI unavailable" (DESIGN.md Voice).
-defineProps<{ record: RecordRefLike }>();
+import { LButton, useToast } from '@/components/ui';
+import type { GraphqlError } from '@/lib/errors/graphqlError';
+import type { RecordRefLike } from '@/lib/registry/types';
+import { useCan } from '@/mods/roles/public';
+
+import { draftReply } from '../ai.api';
+import { markAiUnavailable, useAiStatus } from '../lib/useAiStatus';
+
+// Drafts the next reply with the visitor's own key (c-service's ticket reply box; CONTACT,
+// COMPANY or DEAL drafts an email). Emits the text; the host puts it in its editor, where the
+// person reads and edits it before sending. Without a key it reads "AI unavailable".
+const props = withDefaults(defineProps<{ record: RecordRefLike; instruction?: string }>(), {
+  instruction: '',
+});
+const emit = defineEmits<{ draft: [text: string] }>();
+
+const can = useCan();
+const { status, available } = useAiStatus();
+const { push } = useToast();
+const drafting = ref(false);
+const label = computed(() => (status.value && !available.value ? 'AI unavailable' : 'Draft reply'));
+
+async function run() {
+  drafting.value = true;
+  try {
+    const text = await draftReply(
+      { type: props.record.type, id: props.record.id },
+      props.instruction,
+    );
+    emit('draft', text);
+  } catch (thrown) {
+    const error = thrown as GraphqlError;
+    if (error.code === 'AI_UNAVAILABLE') markAiUnavailable();
+    push({ tone: 'error', text: error.message });
+  } finally {
+    drafting.value = false;
+  }
+}
 </script>
 
 <template>
-  <LButton variant="ghost" disabled>AI unavailable</LButton>
+  <LButton
+    v-if="can('ai:use')"
+    variant="secondary"
+    :disabled="!available"
+    :loading="drafting"
+    data-ai-draft
+    @click="run"
+  >
+    {{ label }}
+  </LButton>
 </template>
