@@ -1,0 +1,12 @@
+/* Mail module: the outbox message body in the drawer. Tokens only (no-slop). */
+.m-body {
+  margin-top: var(--space-lg);
+  padding: var(--space-md);
+  border: var(--hairline);
+  border-radius: var(--radius-sm);
+  background: var(--page);
+  font: var(--type-body-md);
+  color: var(--ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
