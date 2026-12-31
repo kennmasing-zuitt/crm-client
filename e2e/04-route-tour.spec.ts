@@ -17,9 +17,16 @@ import { expect, test } from './support/test';
 // look-through. Record pages open the first record their list shows.
 const DIR = 'test-results/route-tour';
 
+/** The page has drawn: its heading (not "Loading"), no spinner, no table still saying "Loading". */
 async function settle(page: Page) {
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).not.toHaveText('Loading', {
+    timeout: 20_000,
+  });
   await expect(page.locator('.l-spinner')).toHaveCount(0, { timeout: 20_000 });
+  await expect(page.locator('.l-empty-row', { hasText: /^\s*Loading\s*$/ })).toHaveCount(0, {
+    timeout: 20_000,
+  });
 }
 
 async function shoot(page: Page, name: string) {

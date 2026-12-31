@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
-import { LDataRow } from '@/components/ui';
+import { LDataRow, LSpinner } from '@/components/ui';
 import { useQuery } from '@/lib/async/useQuery';
 
 import { fetchCompany } from '../companies.api';
 import { INDUSTRY_LABEL, SIZE_LABEL } from '../lib/display';
 
 // The "Company" association on another record (a contact): name and place, then industry,
-// employees and domain. `id` null = no company, or one the reader may not see.
+// employees and domain. `id` null = no company, or one the reader may not see. While it loads
+// the panel shows the spinner, never an empty box.
 const props = defineProps<{ id: string | null }>();
 const query = useQuery(fetchCompany, () => props.id);
 const company = computed(() =>
@@ -39,4 +40,5 @@ const company = computed(() =>
       </LDataRow>
     </dl>
   </template>
+  <LSpinner v-else />
 </template>
