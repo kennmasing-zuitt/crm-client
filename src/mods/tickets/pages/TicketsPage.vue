@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronLeft, ChevronRight, Plus } from 'lucide-vue-next';
+import { Plus } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
@@ -17,6 +17,7 @@ import {
 import { useQuery } from '@/lib/async/useQuery';
 import { useCan } from '@/mods/roles/public';
 
+import CursorPager from '../components/CursorPager.vue';
 import NewTicketDialog from '../components/NewTicketDialog.vue';
 import {
   PRIORITY_LABEL,
@@ -121,31 +122,13 @@ function opened(t: Ticket) {
         }}</span>
       </template>
     </LTable>
-    <nav
-      v-if="q.page.value > 1 || list.data.value?.nextCursor"
-      class="l-pager"
-      aria-label="Pagination"
-    >
-      <span>{{ range }}</span>
-      <div class="l-pager-end">
-        <LButton
-          variant="ghost"
-          size="sm"
-          :icon="ChevronLeft"
-          aria-label="Previous page"
-          :disabled="q.page.value <= 1"
-          @click="q.previous()"
-        />
-        <LButton
-          variant="ghost"
-          size="sm"
-          :icon="ChevronRight"
-          aria-label="Next page"
-          :disabled="!list.data.value?.nextCursor"
-          @click="q.next(list.data.value?.nextCursor)"
-        />
-      </div>
-    </nav>
+    <CursorPager
+      :page="q.page.value"
+      :has-next="Boolean(list.data.value?.nextCursor)"
+      :summary="range"
+      @previous="q.previous()"
+      @next="q.next(list.data.value?.nextCursor)"
+    />
     <NewTicketDialog
       v-if="can('tickets:write')"
       :open="creating"
