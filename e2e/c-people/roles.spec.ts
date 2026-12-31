@@ -24,7 +24,9 @@ test('Viewer: reads masked contacts and has no write controls', async ({ as }) =
   expect(await factCount(page, 'contacts')).toBe(120);
   await expect(page.getByRole('button', { name: 'Add contact' })).toHaveCount(0);
   const rows = page.getByRole('table', { name: 'Contacts' }).locator('tbody tr');
+  await expect(rows).toHaveCount(20);
   const emails = await rows.locator('td:nth-child(3)').allTextContents();
+  expect(emails.some((e) => e.includes('@'))).toBe(true);
   expect(emails.filter((e) => e.includes('@')).every((e) => e.includes('•'))).toBe(true);
   await rows.filter({ hasText: '@' }).first().locator('td').first().getByRole('link').click();
   await expect(page.getByRole('heading', { level: 2, name: /Details/ })).toContainText('Masked');

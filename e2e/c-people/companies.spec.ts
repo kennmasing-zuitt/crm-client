@@ -25,9 +25,13 @@ test('Companies: list, filters, add (taken name refused), record, edit, archive'
   const industry = (await table.locator('tbody tr td:nth-child(3)').first().textContent())!.trim();
   await page.getByLabel('Industry').selectOption({ label: industry });
   await expect(page.locator('.l-filter-chip')).toHaveText(new RegExp(`Industry: ${industry}`));
-  for (const cell of await table.locator('tbody tr td:nth-child(3)').allTextContents()) {
-    expect(cell.trim()).toBe(industry);
-  }
+  await expect
+    .poll(async () => [
+      ...new Set(
+        (await table.locator('tbody tr td:nth-child(3)').allTextContents()).map((t) => t.trim()),
+      ),
+    ])
+    .toEqual([industry]);
   await page.getByRole('button', { name: `Remove Industry: ${industry}` }).click();
 
   const taken = (await table.locator('tbody tr td:first-child').first().textContent())!.trim();
