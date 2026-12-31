@@ -132,7 +132,13 @@ test('Contacts: add (duplicate email refused), edit, Log call hand-off, archive'
 test('Contacts: Log call from a list row reaches the composer in 1 click', async ({ as }) => {
   const page = await as(SALES_MANAGER);
   await page.goto('/contacts');
-  const row = page.getByRole('table', { name: 'Contacts' }).locator('tbody tr').first();
+  // Wait for a loaded data row (it links to its contact) before hovering: the action is hover-only.
+  const row = page
+    .getByRole('table', { name: 'Contacts' })
+    .locator('tbody tr')
+    .filter({ has: page.locator('a[href^="/contacts/"]') })
+    .first();
+  await expect(row).toBeVisible();
   await row.hover();
   await row.getByRole('button', { name: 'Log call' }).click();
   await expect(page).toHaveURL(/\/contacts\/[a-f0-9]{24}$/);

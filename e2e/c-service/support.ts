@@ -19,6 +19,8 @@ export async function graphqlIn<T>(
 
 export async function shoot(page: Page, info: TestInfo, name: string): Promise<void> {
   const size = page.viewportSize() ?? { width: 1440, height: 900 };
+  // Panels load on reads of their own: shoot once the network is quiet, not mid-spinner.
+  await page.waitForLoadState('networkidle');
   await page.screenshot({
     path: info.outputPath(`${name}-1440.png`),
     fullPage: true,
@@ -27,6 +29,7 @@ export async function shoot(page: Page, info: TestInfo, name: string): Promise<v
   await page.setViewportSize({ width: 390, height: 844 });
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   expect(overflow, `${name} fits a 390 px phone`).toBeLessThanOrEqual(0);
+  await page.waitForLoadState('networkidle');
   await page.screenshot({
     path: info.outputPath(`${name}-390.png`),
     fullPage: true,

@@ -1,9 +1,11 @@
 import type { Page } from '@playwright/test';
 
 import { MARKETING, SALES_REP, SUPPORT_AGENT, VIEWER } from '../support/accounts';
+import { nextBusinessDay, weekdayDayMonth } from '../support/clock';
+import { E2E_TODAY } from '../support/session';
 import { expect, test } from '../support/test';
 
-// c-activities live flows (real server, seeded database, fixed browser clock 31 Dec 2026 09:30):
+// c-activities live flows (real server, seeded database, browser clock at 10:00 on the run's date):
 // log a call from a contact in at most 3 clicks, the follow-up prompt, My day 2 x 2 with inline
 // completion, the tasks list and the read-only outbox. Screens at 1440 and 390 go to test-results.
 
@@ -68,9 +70,11 @@ test('Sales Rep logs a call from a contact in <=3 clicks, then sets a follow-up'
   expect(clicks.count).toBeLessThanOrEqual(3);
   await shot(page, 'composer-prompt', '[data-composer]');
 
-  await prompt.getByRole('button', { name: 'Tue 5 Jan' }).click();
+  // The middle choice: three business days after today (weekends skipped).
+  const third = weekdayDayMonth(nextBusinessDay(nextBusinessDay(nextBusinessDay(E2E_TODAY))));
+  await prompt.getByRole('button', { name: third, exact: true }).click();
   await expect(page.locator('.l-toaster').getByRole('status')).toHaveText(
-    'Follow-up task Tue 5 Jan',
+    `Follow-up task ${third}`,
   );
   await expect(prompt).toHaveCount(0);
 
@@ -83,7 +87,7 @@ test('Sales Rep logs a call from a contact in <=3 clicks, then sets a follow-up'
   await page.goto('/tasks');
   const row = page.locator('tbody tr').filter({ hasText: 'Follow up: Connected call' }).first();
   await expect(row).toContainText(name);
-  await expect(row).toContainText('Tue 5 Jan');
+  await expect(row).toContainText(third);
   await shot(page, 'tasks');
 });
 

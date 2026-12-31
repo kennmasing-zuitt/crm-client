@@ -18,6 +18,10 @@ export const e2eEnv = {
   get stateDir() {
     return need('E2E_STATE_DIR');
   },
+  /** The browser clock of this run (playwright.config.ts, e2e/support/clock.ts). */
+  get now() {
+    return new Date(need('E2E_NOW'));
+  },
   /** E2E_GRAPHQL_LOG=1 writes one line per GraphQL request to the state folder (request audit). */
   get graphqlLog() {
     return !!process.env.E2E_GRAPHQL_LOG;

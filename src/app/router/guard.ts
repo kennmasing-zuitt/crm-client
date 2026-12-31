@@ -2,8 +2,10 @@ import type { RouteLocationNormalized, RouteLocationRaw, Router } from 'vue-rout
 
 import type { PermissionKey } from '@/lib/authz/table';
 import { roleHolds } from '@/lib/authz/table';
-import { loadSession, safeNext, stepPath, type AuthState } from '@/mods/auth/public';
+import { safeNext, stepPath, type AuthState } from '@/mods/auth/public';
 import { homeFor } from '@/mods/roles/public';
+
+import { sessionChecker } from './sessionCheck';
 
 /** What the decision needs from the target route; a plain object in tests. */
 export interface Target {
@@ -52,10 +54,8 @@ export function toTarget(
 }
 
 export function installGuard(router: Router): void {
-  router.beforeEach(async (to) => {
-    // The session is read once; if the server cannot be reached the user is treated as signed
-    // out and the sign-in form reports the failure on submit.
-    const session = await loadSession().catch((): AuthState => ({ stage: null, me: null }));
-    return decide(toTarget(to), session);
-  });
+  // The session is read once. Only an auth failure counts as signed out; a rate limit, network
+  // or server failure keeps the person where they are and retries (sessionCheck.ts).
+  const check = sessionChecker();
+  router.beforeEach(async (to) => decide(toTarget(to), await check()));
 }

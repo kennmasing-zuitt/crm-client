@@ -11,7 +11,8 @@ import { markAiUnavailable, useAiStatus } from '../lib/useAiStatus';
 
 // A short summary of a CONTACT, COMPANY, DEAL or TICKET thread with the visitor's own key, on
 // request (one click; nothing is sent until then). The text is labelled as an AI draft; errors
-// show the server's message in place. Without a key the button reads "AI unavailable".
+// show the server's message in place. Without a key the button reads "Summary unavailable": the
+// visible text is the whole accessible name and still says which action is off.
 const props = defineProps<{ record: RecordRefLike }>();
 
 const can = useCan();
@@ -20,7 +21,9 @@ const summary = ref<string | null>(null);
 const error = ref<string | null>(null);
 const busy = ref(false);
 const headingId = useId();
-const label = computed(() => (status.value && !available.value ? 'AI unavailable' : 'Summarize'));
+const label = computed(() =>
+  status.value !== null && !available.value ? 'Summary unavailable' : 'Summarize',
+);
 
 watch(
   () => `${props.record.type}:${props.record.id}`,

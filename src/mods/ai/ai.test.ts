@@ -168,10 +168,10 @@ describe('AiKeyDialog', () => {
 const ticket = { type: 'TICKET', id: 't1' } as const;
 
 describe('AiDraftButton', () => {
-  it('reads "AI unavailable" and is disabled without a key', async () => {
+  it('reads "Draft unavailable" and is disabled without a key', async () => {
     const w = mount(AiDraftButton, { props: { record: ticket } });
     await flushPromises();
-    expect(w.text()).toBe('AI unavailable');
+    expect(w.text()).toBe('Draft unavailable');
     expect(w.find('button').attributes('disabled')).toBeDefined();
   });
 
@@ -187,7 +187,7 @@ describe('AiDraftButton', () => {
     expect(w.emitted('draft')).toEqual([['Hi Maricel, the sync is fixed.']]);
   });
 
-  it('turns to "AI unavailable" when the server says the key is gone', async () => {
+  it('turns to "Draft unavailable" when the server says the key is gone', async () => {
     api.status.mockResolvedValue(ON);
     api.draft.mockRejectedValue(
       new GraphqlError([
@@ -198,7 +198,8 @@ describe('AiDraftButton', () => {
     await flushPromises();
     await w.find('button').trigger('click');
     await flushPromises();
-    expect(w.text()).toBe('AI unavailable');
+    expect(w.text()).toBe('Draft unavailable');
+    expect(w.find('button').attributes('aria-label')).toBeUndefined();
     expect(w.emitted('draft')).toBeUndefined();
   });
 
@@ -246,9 +247,18 @@ describe('AiSummaryPanel', () => {
     const b = mount(AiDraftButton, { props: { record: ticket } });
     await flushPromises();
     expect(api.status).toHaveBeenCalledTimes(1);
+    // Distinct visible text, and no aria-label: the accessible name is the visible text
+    // (WCAG 2.5.3 label in name), so both are findable on one ticket page.
+    const overrides = () => [a, b].map((w) => w.find('button').attributes('aria-label'));
+    expect([a.find('button').text(), b.text()]).toEqual([
+      'Summary unavailable',
+      'Draft unavailable',
+    ]);
+    expect(overrides()).toEqual([undefined, undefined]);
     api.status.mockResolvedValue(ON);
     await refreshAiStatus();
     await flushPromises();
     expect([a.find('button').text(), b.text()]).toEqual(['Summarize', 'Draft reply']);
+    expect(overrides()).toEqual([undefined, undefined]);
   });
 });

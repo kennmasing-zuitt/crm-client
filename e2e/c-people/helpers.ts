@@ -8,12 +8,15 @@ export const RUN = Date.now().toString(36);
 /** Saves `<name>-1440.png` and `<name>-390.png` under test-results/c-people/. */
 export async function shoot(page: Page, name: string): Promise<void> {
   await page.setViewportSize({ width: 1440, height: 900 });
+  // Panels load on reads of their own: shoot once the network is quiet, not mid-spinner.
+  await page.waitForLoadState('networkidle');
   await page.screenshot({
     path: `test-results/c-people/${name}-1440.png`,
     fullPage: true,
     animations: 'disabled',
   });
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForLoadState('networkidle');
   await page.screenshot({
     path: `test-results/c-people/${name}-390.png`,
     fullPage: true,
