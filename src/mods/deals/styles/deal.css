@@ -1,0 +1,85 @@
+/* Shared deal marks: next-activity word, drawer facts, property rows. */
+/* Next-activity word: colour pairs with the word (SYNTHESIS 14). */
+.deal-signal {
+  flex: none;
+  white-space: nowrap;
+}
+.deal-signal.is-danger {
+  color: var(--danger);
+}
+.deal-signal.is-today {
+  font-weight: 600;
+  color: var(--ink);
+}
+.deal-signal.is-future,
+.deal-signal.is-closed {
+  color: var(--support);
+}
+.deal-signal.is-waiting {
+  color: var(--waiting-text);
+}
+.deal-signal.is-success {
+  color: var(--success);
+}
+.deal-filter-add {
+  color: var(--primary);
+}
+
+/* Drawer and record page. */
+.deal-drawer-facts {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+  font: var(--type-data-md);
+  color: var(--support);
+}
+.deal-drawer-facts b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.deal-props .l-chip {
+  vertical-align: baseline;
+}
+.deal-props-actions {
+  display: inline-flex;
+  gap: var(--space-xs);
+  margin-left: var(--space-xs);
+}
+.deal-due {
+  color: var(--danger);
+}
+.deal-props dd {
+  flex-wrap: wrap;
+  column-gap: var(--space-sm);
+}
+.deal-props-text {
+  flex-basis: 100%;
+  padding-top: var(--space-xs);
+}
+.deal-filter-select {
+  min-width: calc(2 * var(--space-4xl));
+}
+.deal-page .l-filterbar-count {
+  white-space: nowrap;
+}
+@media (max-width: 720px) {
+  .deal-heading {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .deal-heading .l-heading-actions {
+    grid-column: 1;
+    grid-row: auto;
+    flex-wrap: wrap;
+    margin-top: var(--space-md);
+  }
+}
+.deal-drawer-open {
+  margin-left: auto;
+  color: var(--primary);
+}
+.deal-props-list {
+  flex-basis: 100%;
+  margin: 0;
+  padding: var(--space-xs) 0;
+  list-style: none;
+}
