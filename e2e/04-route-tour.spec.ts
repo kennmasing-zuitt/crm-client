@@ -11,9 +11,9 @@ import { spendAuth } from './support/authBudget';
 import { allowGraphqlErrors } from './support/graphql';
 import { expect, test } from './support/test';
 
-// Every route of the wave-4 modules, signed in as the role that works there (staff integration,
-// DECISIONS 20): the page names itself, settles without GraphQL errors, fits a 390 px phone
-// without sideways scroll, and is saved at 1440 and 390 (test-results/route-tour/*.png) for the
+// Every route of every module (wave 4 and slice 0), signed in as the role that works there (staff
+// integration, DECISIONS 20): the page names itself, settles without GraphQL errors, fits a 390 px
+// phone without sideways scroll, and is saved at 1440 and 390 (test-results/route-tour/*.png) for the
 // look-through. Record pages open the first record their list shows.
 const DIR = 'test-results/route-tour';
 
@@ -129,6 +129,16 @@ const ROLES: [DemoAccount, (page: Page) => Promise<void>][] = [
     async (page) => {
       await visit(page, 'routing', '/admin/routing', 'Routing');
       await firstRecord(page, 'ticket-admin', '/tickets', /^\/tickets\/[a-f0-9]{24}$/);
+      // The slice-0 modules (users, audit, auth) and the shell's own pages.
+      await visit(page, 'accounts', '/admin/accounts', 'Accounts');
+      await firstRecord(page, 'account', '/admin/accounts', /^\/admin\/accounts\/[a-f0-9]{24}$/);
+      await visit(page, 'account-new', '/admin/accounts/new', 'New account');
+      await visit(page, 'audit', '/admin/audit', 'Audit');
+      await visit(page, 'security', '/admin/security', 'Security');
+      await visit(page, 'my-account', '/account');
+      await visit(page, 'sign-in-activity', '/account/activity', 'Sign-in activity');
+      await visit(page, 'no-access', '/no-access');
+      await visit(page, 'not-found', '/no-such-page');
     },
   ],
 ];
@@ -138,6 +148,11 @@ for (const [account, tour] of ROLES) {
     await tour(await as(account));
   });
 }
+
+test('sign-in page (signed out)', async ({ visitor }) => {
+  const page = await visitor();
+  await visit(page, 'sign-in', '/sign-in', 'Sign in');
+});
 
 test('CSAT link page (public, outside the shell)', async ({ visitor }) => {
   const page = await visitor();

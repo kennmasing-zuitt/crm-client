@@ -6,6 +6,7 @@ import type { DemoAccount } from './accounts';
 import { spendAuth } from './authBudget';
 import { e2eEnv } from './env';
 import { watchGraphql } from './graphql';
+import { throttleGraphql } from './requestBudget';
 import { statePath } from './state';
 import { demoCode } from './totp';
 
@@ -24,6 +25,7 @@ const onSignIn = (url: URL) => url.pathname.startsWith('/sign-in');
 export async function newContext(browser: Browser, storageState?: string): Promise<BrowserContext> {
   const context = await browser.newContext(storageState ? { storageState } : {});
   await context.clock.install({ time: E2E_NOW });
+  await throttleGraphql(context);
   context.on('page', watchGraphql);
   return context;
 }

@@ -22,7 +22,8 @@ for (const account of ONE_PER_ROLE) {
     const nav = page.getByRole('navigation', { name: 'Main' });
     for (const label of account.nav) {
       await test.step(label, async () => {
-        await nav.getByRole('link', { name: label, exact: true }).click();
+        // My day and Tickets may carry a count: "My day, 3" (DECISIONS 20).
+        await nav.getByRole('link', { name: new RegExp(`^${label}(, [\\d,]+)?$`) }).click();
         await expect(page).toHaveURL(new RegExp(`${NAV_PATHS[label]}$`));
         await expect(
           page.getByRole('heading', { level: 1, name: label, exact: true }),
