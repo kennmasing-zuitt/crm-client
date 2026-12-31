@@ -2,13 +2,13 @@
 .l-auth {
   min-height: 100vh;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   padding: var(--space-xl) var(--space-lg);
   background: var(--page);
 }
 .l-auth-panel {
-  width: var(--signin-width);
-  max-width: 100%;
+  width: min(var(--signin-width), 100%);
   padding: var(--space-2xl);
   border: var(--hairline);
   border-radius: var(--radius-md);
