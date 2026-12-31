@@ -12,3 +12,4 @@ contract/
 src/assets/
 test-results
 playwright-report
+scripts/fixtures/

@@ -2,55 +2,55 @@
 
 ## Smoke (`npm run e2e:smoke`)
 
-Vite alone on port 5310, no API and nothing mocked: the sign-in page must render in full. Saves
-`test-results/smoke/**/sign-in.png`.
+Vite alone on port 5310, no API and nothing mocked. The sign-in page must render in full.
+Saves `test-results/smoke/**/sign-in.png`. A refused API connection is expected in this suite.
 
-## Full (`npm run e2e`)
+## Live auth (`npm run e2e`)
 
-Playwright drives the real client against a real server and a freshly seeded database. Not part of
-`npm run verify` and not run in CI (CI has no MongoDB replica set).
-
-Needs Node 22, a MongoDB replica set, and the server repository next to this one (`../crm-server`,
-or set `CRM_SERVER_DIR`) with its dependencies installed.
+Playwright drives the real client and real server with a fresh `crm_e2e_<run>` database.
+The CI e2e job provisions a MongoDB replica set; the suite is separate from `verify`.
+Requires Node 22+, Chromium, MongoDB and an installed server checkout (`CRM_SERVER_DIR`).
+No database is dropped or reset: the runner rejects a database that already has collections.
 
 ```sh
-npm run e2e                                  # all specs
-npm run e2e -- 02                            # one spec file
-npx playwright show-report                   # the last run
+# Local CRM workspace: heavy runs must use the shared lock.
+CRM_SERVER_DIR=../s0-shell-api-live E2E_MONGO=mongodb://127.0.0.1:27037 E2E_RS=crm \
+  bash ../../tools/with-lock.sh npm run -s e2e
+npx playwright show-report
 ```
 
-Each run starts two servers and stops them at the end:
-
-| What | Where | How |
-|---|---|---|
-| API | `http://localhost:4204` | `crm-server/scripts/e2e-server.sh`: drops database `crm_e2e`, seeds it, serves |
-| Client | `http://localhost:5304` | `vite`, with `/graphql` proxied to the API |
+Each run starts and stops a fresh API (`4204`) and Vite (`5304`), proxying `/graphql` to the API.
+`scripts/e2e-server.mjs` validates the database prefix and replica set, seeds once, and starts
+that checkout's server. Seed diagnostics and secrets are private files in `E2E_STATE_DIR`.
+Never attach that directory, traces or storage-state files to public reports.
 
 ## Environment
 
-All optional; `playwright.config.ts` fills in what is missing.
-
 | Variable | Default | Meaning |
-|---|---|---|
-| `CRM_SERVER_DIR` | `../crm-server` | Server repository |
-| `SEED_DEMO_PASSWORD` | random for each run | Password of the seeded accounts |
-| `E2E_STATE_DIR` | new folder in the temp dir | Kept sessions, used codes, sign-in budget of the run |
-| `E2E_CHROMIUM` | Playwright's headless shell | Another Chromium binary |
+| --- | --- | --- |
+| `CRM_SERVER_DIR` | `../crm-server` | Installed server checkout |
+| `E2E_DB` | unique `crm_e2e_<timestamp>` | Fresh database, lowercase letters/digits/underscores |
+| `E2E_MONGO` | `mongodb://127.0.0.1:27017` | Base URI, no database path |
+| `E2E_RS` | `rs0` | Required replica-set identity |
+| `E2E_PORT` | `4204` | API port; may not already be serving |
+| `E2E_CLIENT_PORT` | `5304` | Vite port |
+| `E2E_STATE_DIR` | new private scratch directory | Sessions, used-code steps, budget, private seed output |
+| `SEED_DEMO_PASSWORD` | random per run | Demo account password, never printed |
+| `SEED_TOTP_ROOT` | random per run | Demo authenticator derivation root, never printed |
+| `E2E_CHROMIUM` | Playwright Chromium | Optional executable path |
 
-## Specs
+## Assertions
 
-| File | Flow |
-|---|---|
-| `01-sign-in` | Each of the eight seeded roles signs in (password + computed code), lands on its home, sees its own nav |
-| `02-forbidden-routes` | Each role lands on `/no-access` for routes it holds no permission for and other roles' home pages |
+- `01-sign-in`: all 12 demo accounts complete password plus authenticator sign-in, land on
+  their role's home and see exactly their permitted navigation. One account per each of the
+  eight roles walks every nav entry and saves screenshots at 1440 and 390 pixels.
+- `02-forbidden-routes`: each role's forbidden nav routes (plus account creation where denied)
+  land on `/no-access`; the signed-in session remains usable.
+- Browser clock is installed before navigation, fixed at 2026-12-31 09:30 Asia/Manila, then running.
+  Server time and TOTP remain real. Retries are zero and GraphQL `errors[]` fails fixture teardown.
+- The sign-in budget waits before deriving a code. Secrets match the real seed:
+  `base32(HMAC-SHA256(SEED_TOTP_ROOT, email))[0..32]`. Used 30-second steps are tracked per account.
+- One worker; saved session cookies are reused in subsequent tests to respect rate limits.
 
-## How the suite lives with the server's rules
-
-- **Sign-in rate limit** (10 sign-in step calls a minute for each address). `support/authBudget.ts`
-  keeps the same count and waits for the next minute. `support/session.ts` keeps the session
-  cookie of each seeded account for the run and reuses it in later specs.
-- **Demo codes are computed.** `support/totp.ts` derives each demo secret the way the server seed
-  does (HMAC-SHA1 of the demo password over `totp:<email>`, base32), so no secret is read from disk.
-- **A code works once.** `support/totp.ts` remembers the 30-second step it used for each account
-  and waits for the next step before it computes another code.
-- One worker, files in order. Specs do not depend on each other's data, only on the seed.
+These are live browser/API/database assertions, not the mock-link unit suite. Module business
+pages remain slice-0 heading stubs; navigating them is not evidence of implemented business flows.

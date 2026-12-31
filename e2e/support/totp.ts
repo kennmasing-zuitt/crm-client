@@ -13,15 +13,18 @@ const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 
 /**
  * Authenticator secret of a seeded demo account, derived exactly as the server seed derives it
- * (crm-server src/seed/demo.ts): base32 of HMAC-SHA1(demo password, "totp:<email>").
+ * (crm-server src/shared/seed/demo.ts): base32(HMAC-SHA256(SEED_TOTP_ROOT, email))[0..32].
  */
 export function demoSecret(email: string): string {
-  const bytes = createHmac('sha1', e2eEnv.demoPassword).update(`totp:${email}`).digest();
+  const bytes = createHmac('sha256', e2eEnv.totpRoot)
+    .update(email.trim().toLowerCase(), 'utf8')
+    .digest();
   let bits = '';
   for (const byte of bytes) bits += byte.toString(2).padStart(8, '0');
   let out = '';
-  for (let i = 0; i + 5 <= bits.length; i += 5) out += B32[parseInt(bits.slice(i, i + 5), 2)];
-  return out;
+  for (let i = 0; i < bits.length; i += 5)
+    out += B32[parseInt(bits.slice(i, i + 5).padEnd(5, '0'), 2)];
+  return out.slice(0, 32);
 }
 
 /**

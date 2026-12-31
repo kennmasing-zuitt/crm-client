@@ -1,0 +1,8 @@
+/* Planted negatives for scripts/check-slop.mjs --self-test. Each line must be flagged. */
+.card {
+  color: #1f5fbf;
+  background: #7c3aed;
+  padding: 12px;
+  background-image: linear-gradient(90deg, var(--primary), var(--surface));
+  box-shadow: 0 1px 3px rgb(0 0 0 / 10%);
+}

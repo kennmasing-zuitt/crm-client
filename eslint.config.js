@@ -17,6 +17,8 @@ const MODS = existsSync(modsDir)
   : [];
 const ENV_FILES = [
   'src/lib/config/env.ts',
+  // The DEV guard must surround dynamic imports for Vite to omit mock chunks.
+  'src/app/mockMode.ts',
   'vite.config.ts',
   'playwright.config.ts',
   'playwright.smoke.config.ts',

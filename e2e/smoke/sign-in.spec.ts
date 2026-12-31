@@ -7,7 +7,7 @@ test('the sign-in page renders without a server', async ({ page }, testInfo) => 
   await expect(page).toHaveURL(/\/sign-in$/);
   await expect(page).toHaveTitle('Sign in · CRM');
   await expect(page.getByRole('heading', { name: 'Sign in', level: 1 })).toBeVisible();
-  await expect(page.locator('.l-auth-word')).toHaveText('CRM');
+  await expect(page.locator('.l-auth-product')).toHaveText('CRM');
   await expect(page.getByLabel('Email')).toBeVisible();
   await expect(page.getByLabel('Password', { exact: true })).toBeVisible();
   const submit = page.getByRole('button', { name: 'Continue' });

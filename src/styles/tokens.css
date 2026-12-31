@@ -74,6 +74,8 @@
   --row-compact: 32px;
   --control: 40px;
   --control-sm: 32px;
+  --check-tick-width: 9px;
+  --check-tick-height: 5px;
   --chip: 20px;
   --nav-width: 248px;
   --nav-collapsed: 56px;

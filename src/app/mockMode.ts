@@ -1,4 +1,4 @@
-import { env } from '@/lib/config/env';
+import { MOCK_MODE } from '@/lib/config/env';
 
 /**
  * VITE_API=mock (development only): gql() answers from the composed contract and every module's
@@ -6,11 +6,13 @@ import { env } from '@/lib/config/env';
  * production build (scripts/check-dist.mjs fails the build output if it does).
  */
 export async function installMockMode(): Promise<void> {
-  if (!env.mock) return;
-  const [{ createMockPost }, { MOCKS }, { setTransport }] = await Promise.all([
-    import('@/lib/http/mockLink'),
-    import('./mocks'),
-    import('@/lib/http/client'),
-  ]);
-  setTransport(createMockPost(MOCKS));
+  // Vite must see DEV at the import site: an imported false constant still emits chunks.
+  if (import.meta.env.DEV && MOCK_MODE) {
+    const [{ createMockPost }, { MOCKS }, { setTransport }] = await Promise.all([
+      import('@/lib/http/mockLink'),
+      import('./mocks'),
+      import('@/lib/http/client'),
+    ]);
+    setTransport(createMockPost(MOCKS));
+  }
 }

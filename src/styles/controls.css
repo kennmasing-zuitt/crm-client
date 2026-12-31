@@ -26,8 +26,8 @@
 }
 .l-check input:checked::after {
   content: '';
-  width: 9px;
-  height: 5px;
+  width: var(--check-tick-width);
+  height: var(--check-tick-height);
   border-left: 2px solid var(--on-primary);
   border-bottom: 2px solid var(--on-primary);
   transform: translateY(-1px) rotate(-45deg);

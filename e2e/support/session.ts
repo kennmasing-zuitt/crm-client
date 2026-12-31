@@ -1,14 +1,30 @@
 import { existsSync } from 'node:fs';
 
-import { expect, type Browser, type Page } from '@playwright/test';
+import { expect, type Browser, type BrowserContext, type Page } from '@playwright/test';
 
 import type { DemoAccount } from './accounts';
 import { spendAuth } from './authBudget';
 import { e2eEnv } from './env';
+import { watchGraphql } from './graphql';
 import { statePath } from './state';
 import { demoCode } from './totp';
 
+/**
+ * The browser's clock for every page (LESSONS rule 18): Thursday 31 December 2026, 09:30 in
+ * Manila, then running. Screens that show dates render the same on every run; the server keeps
+ * real time, so sessions and authenticator codes are unaffected.
+ */
+export const E2E_NOW = new Date('2026-12-31T01:30:00.000Z');
+
 const onSignIn = (url: URL) => url.pathname.startsWith('/sign-in');
+
+/** A browser context with the fixed clock and GraphQL error collection on every page. */
+export async function newContext(browser: Browser, storageState?: string): Promise<BrowserContext> {
+  const context = await browser.newContext(storageState ? { storageState } : {});
+  await context.clock.install({ time: E2E_NOW });
+  context.on('page', watchGraphql);
+  return context;
+}
 
 /** Sign-in step 1: email and password on /sign-in. */
 export async function submitPassword(page: Page, email: string, password: string): Promise<void> {
@@ -19,19 +35,18 @@ export async function submitPassword(page: Page, email: string, password: string
   await page.getByRole('button', { name: 'Continue' }).click();
 }
 
-/** Types a 6-digit code into the named code field; the sixth digit submits it. */
-export async function typeCode(page: Page, field: string, code: string): Promise<void> {
-  await page.getByRole('group', { name: field }).getByLabel('Digit 1 of 6').click();
-  await page.keyboard.type(code);
+/** Types a 6-digit code into the code field; the sixth digit submits it. */
+export async function typeCode(page: Page, code: string, field = '6-digit code'): Promise<void> {
+  await page.getByLabel(field).fill(code);
 }
 
 /** Full sign-in of a seeded account: password, then a fresh authenticator code. */
 export async function signIn(page: Page, account: DemoAccount): Promise<void> {
   await submitPassword(page, account.email, e2eEnv.demoPassword);
-  await expect(page).toHaveURL(/\/sign-in\/code/);
+  await expect(page).toHaveURL(/\/sign-in\/code$/);
   // The budget first: it may wait a minute, and a code lives 30 seconds.
   await spendAuth();
-  await typeCode(page, '6-digit code', await demoCode(account.email));
+  await typeCode(page, await demoCode(account.email));
   await page.waitForURL((url) => !onSignIn(url), { timeout: 30_000 });
 }
 
@@ -47,23 +62,23 @@ export async function openSession(
 ): Promise<Page> {
   const saved = statePath(`session-${account.email}.json`);
   if (!options.fresh && existsSync(saved)) {
-    const context = await browser.newContext({ storageState: saved });
+    const context = await newContext(browser, saved);
     const page = await context.newPage();
     await page.goto('/');
     await page.waitForURL((url) => url.pathname !== '/');
     if (!onSignIn(new URL(page.url()))) return page;
     await context.close();
   }
-  const context = await browser.newContext();
+  const context = await newContext(browser);
   const page = await context.newPage();
   await signIn(page, account);
   if (!options.fresh) await context.storageState({ path: saved });
   return page;
 }
 
-/** The name and role shown in the top bar. */
+/** The name and role shown on the account button of the top bar. */
 export async function expectSignedInAs(page: Page, name: string, roleLabel: string): Promise<void> {
-  const top = page.getByRole('banner').first();
-  await expect(top).toContainText(name);
-  await expect(top).toContainText(roleLabel);
+  const account = page.getByRole('banner').getByRole('button', { name: /Account/ });
+  await expect(account).toContainText(name.split(' ').at(-1)!);
+  await expect(account).toContainText(roleLabel);
 }
