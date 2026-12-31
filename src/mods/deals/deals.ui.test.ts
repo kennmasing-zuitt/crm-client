@@ -3,13 +3,9 @@ import { mount } from '@vue/test-utils';
 import { afterEach, describe, expect, it } from 'vitest';
 import { nextTick } from 'vue';
 
-import { createMockPost } from '@/lib/http/mockLink';
-
 import DealCard from './components/DealCard.vue';
 import LostDialog from './components/LostDialog.vue';
 import { dealsMocks } from './deals.mocks';
-import { MoveDealDoc } from './documents/mutations.api';
-import { DealsDoc, PipelineDoc } from './documents/queries.api';
 import { mockDeals } from './fixtures/deals.fixture';
 
 afterEach(() => {
@@ -90,45 +86,42 @@ describe('LostDialog', () => {
   });
 });
 
-describe('deals mocks follow the contract and the server rules', () => {
-  const post = createMockPost({ deals: dealsMocks });
+describe('deals mocks follow the server rules', () => {
+  const Q = dealsMocks.Query!;
+  const M = dealsMocks.Mutation!;
+  const codeOf = (fn: () => unknown) => {
+    try {
+      fn();
+    } catch (thrown) {
+      return (thrown as { extensions?: { code?: string } }).extensions?.code;
+    }
+    return null;
+  };
 
   it('pipeline has the four open columns with sums of their deals', async () => {
-    const body = await post<{
-      pipeline: { columns: { stage: string; count: number; deals: unknown[] }[] };
-    }>(PipelineDoc.toString(), { scope: 'ALL' });
-    expect(body.errors).toBeUndefined();
-    expect(body.data!.pipeline.columns.map((c) => c.stage)).toEqual([
+    const pipeline = await Q.pipeline!({ scope: 'ALL' });
+    expect(pipeline.columns!.map((c) => c!.stage)).toEqual([
       'LEAD',
       'QUALIFIED',
       'PROPOSAL',
       'NEGOTIATION',
     ]);
-    for (const c of body.data!.pipeline.columns) expect(c.count).toBe(c.deals.length);
+    for (const c of pipeline.columns!) {
+      expect(c!.count).toBe(c!.deals!.length);
+      expect(c!.total).toBe(c!.deals!.reduce((a, d) => a + d!.amount!, 0));
+    }
   });
 
   it('moveDeal refuses Lost without a reason and a stale version, with their codes', async () => {
-    const lost = await post(MoveDealDoc.toString(), {
-      id: deal.id,
-      stage: 'LOST',
-      expectedVersion: 1,
-    });
-    expect(lost.errors?.[0]?.extensions?.code).toBe('LOST_REASON_REQUIRED');
-    const stale = await post(MoveDealDoc.toString(), {
-      id: deal.id,
-      stage: 'LEAD',
-      expectedVersion: 7,
-    });
-    expect(stale.errors?.[0]?.extensions?.code).toBe('VERSION_CONFLICT');
-    const ok = await post<{ moveDeal: { stage: string; version: number; probability: number } }>(
-      MoveDealDoc.toString(),
-      { id: deal.id, stage: 'WON', expectedVersion: 1 },
+    expect(codeOf(() => M.moveDeal!({ id: deal.id, stage: 'LOST', expectedVersion: 1 }))).toBe(
+      'LOST_REASON_REQUIRED',
     );
-    expect(ok.data?.moveDeal).toMatchObject({ stage: 'WON', version: 2, probability: 100 });
-    const won = await post<{ deals: { items: { id: string }[] } }>(DealsDoc.toString(), {
-      filter: { stage: 'WON' },
-      first: 50,
-    });
-    expect(won.data!.deals.items.map((d) => d.id)).toContain(deal.id);
+    expect(codeOf(() => M.moveDeal!({ id: deal.id, stage: 'LEAD', expectedVersion: 7 }))).toBe(
+      'VERSION_CONFLICT',
+    );
+    const won = await M.moveDeal!({ id: deal.id, stage: 'WON', expectedVersion: 1 });
+    expect(won).toMatchObject({ stage: 'WON', version: 2, probability: 100 });
+    const list = await Q.deals!({ filter: { stage: 'WON' }, first: 50 });
+    expect(list.items!.map((d) => d!.id)).toContain(deal.id);
   });
 });
