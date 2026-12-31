@@ -49,6 +49,10 @@ async function visit(page: Page, name: string, path: string, heading?: string | 
 async function firstRecord(page: Page, name: string, list: string, href: RegExp) {
   await page.goto(list);
   await settle(page);
+  const rows = page.locator('main tbody tr');
+  // Lists draw their rows after the heading ("Loading" is a plain empty row): wait for a record.
+  await expect(rows.first()).toBeVisible();
+  await expect(rows.first().locator('.l-empty-row')).toHaveCount(0);
   const target = await page
     .locator('main a[href]')
     .evaluateAll(
@@ -57,7 +61,7 @@ async function firstRecord(page: Page, name: string, list: string, href: RegExp)
       href.source,
     );
   if (target) await page.goto(target);
-  else await page.locator('main tbody tr').first().click();
+  else await rows.first().click();
   await expect(page).toHaveURL((url) => href.test(url.pathname));
   await shoot(page, name);
 }
