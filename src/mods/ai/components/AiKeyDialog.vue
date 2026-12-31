@@ -95,11 +95,6 @@ const statusWord = computed(() =>
     <form id="ai-key-form" class="l-stack" novalidate @submit.prevent="save">
       <dl class="l-datarows" aria-label="AI key status">
         <LDataRow label="Status" :value="statusWord" />
-        <LDataRow
-          v-if="status?.available"
-          label="Provider"
-          :value="providerLabel(status.provider)"
-        />
         <LDataRow v-if="status?.model" label="Model" :value="status.model" />
       </dl>
       <LSelect v-model="provider" label="Provider" :options="PROVIDER_OPTIONS" />

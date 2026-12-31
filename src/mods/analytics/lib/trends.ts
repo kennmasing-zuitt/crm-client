@@ -17,7 +17,7 @@ const METRICS: Record<TrendMetric, MetricDef> = {
   DEALS_WON: { label: 'Deals won', format: count, direction: 'up-good' },
   ACTIVITIES_LOGGED: { label: 'Activities logged', format: count, direction: 'up-good' },
   TICKETS_OPENED: { label: 'Tickets opened', format: count, direction: 'neutral' },
-  SLA_MET_RATE: { label: 'First response within SLA', format: percent, direction: 'up-good' },
+  SLA_MET_RATE: { label: 'SLA met', format: percent, direction: 'up-good' },
   CSAT_AVG: { label: 'CSAT average', format: (n) => `${oneDecimal(n)} of 5`, direction: 'up-good' },
 };
 

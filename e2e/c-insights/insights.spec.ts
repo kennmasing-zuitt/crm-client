@@ -38,6 +38,13 @@ interface LiveForecast {
 const php = (centavos: number) =>
   `₱${(centavos / 100).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
+/** At phone width every table fits its frame: nothing hides behind a sideways scroll. */
+async function tablesOverflow(page: Page): Promise<number[]> {
+  return page.evaluate(() =>
+    [...document.querySelectorAll('.l-table-wrap')].map((w) => w.scrollWidth - w.clientWidth),
+  );
+}
+
 const cells = (page: Page, table: string, row: number) =>
   page.getByRole('table', { name: table }).locator('tbody tr').nth(row).locator('td');
 
@@ -90,6 +97,8 @@ test('forecast: a manager reads the team quarter, by month and by stage, in exac
   await page.screenshot({ path: info.outputPath('forecast-month-390.png'), fullPage: true });
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   expect(overflow, 'no sideways scroll at 390').toBeLessThanOrEqual(0);
+  for (const extra of await tablesOverflow(page))
+    expect(extra, 'table fits 390').toBeLessThanOrEqual(0);
   info.annotations.push({ type: 'clicks', description: `forecast team→mine: ${clicks}` });
 });
 
@@ -119,7 +128,7 @@ test('trends: seven metrics, this period against the one before, change in words
     'Deals won',
     'Activities logged',
     'Tickets opened',
-    'First response within SLA',
+    'SLA met',
     'CSAT average',
   ]);
   for (const chip of await rows.locator('.l-chip').allTextContents()) {
@@ -132,6 +141,10 @@ test('trends: seven metrics, this period against the one before, change in words
   await expect(page).toHaveURL(/period=QUARTER/);
   await expect(page.getByRole('columnheader').nth(1)).toHaveText(/^Q\d 20\d\d$/);
   await page.screenshot({ path: info.outputPath('trends-quarter-1440.png'), fullPage: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.screenshot({ path: info.outputPath('trends-quarter-390.png'), fullPage: true });
+  for (const extra of await tablesOverflow(page))
+    expect(extra, 'table fits 390').toBeLessThanOrEqual(0);
 });
 
 test('AI key: set and clear over /ai/key; the key never reaches GraphQL or browser storage', async ({
