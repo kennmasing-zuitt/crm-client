@@ -39,7 +39,17 @@ function place(files, flags) {
 const NODE_FILES = ['*.config.*', 'e2e/**', '**/*.cjs', 'scripts/**', 'eslint.rules.js'];
 
 const configs = [
-  { ignores: ['dist', 'coverage', 'docs', 'src/generated', 'test-results', 'playwright-report'] },
+  {
+    ignores: [
+      'dist',
+      'coverage',
+      'docs',
+      'src/generated',
+      'test-results',
+      'playwright-report',
+      'scripts/fixtures',
+    ],
+  },
   // Never disable a rule inline: inline directives are ignored, not honoured.
   { linterOptions: { noInlineConfig: true, reportUnusedDisableDirectives: 'error' } },
   js.configs.recommended,

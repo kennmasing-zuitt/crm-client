@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Mock mode never ships (brief s0-shell deliverable 6): after `vite build`, no file under dist/
 // may carry the mock layer. Markers: the @graphql-tools/mock code, the mock session key and the
-// module mock answers. `--self-test` runs against scripts/fixtures/dist (a planted chunk) and
+// module mock answers. `--self-test` runs against scripts/fixtures/build-output (a planted chunk) and
 // fails unless it is caught.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -25,7 +25,7 @@ export function scan(dir) {
 }
 
 if (process.argv.includes('--self-test')) {
-  const hits = scan(join('scripts', 'fixtures', 'dist'));
+  const hits = scan(join('scripts', 'fixtures', 'build-output'));
   if (!hits.length) {
     console.error('check-dist self-test: the planted mock chunk was not caught.');
     process.exit(1);
