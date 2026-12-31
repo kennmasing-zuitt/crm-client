@@ -52,6 +52,10 @@ Never attach that directory, traces or storage-state files to public reports.
   with the one-time temporary password, sets a new one, sees the server's real `qrSvg` and setup
   key, confirms a code derived from that key and lands on My day. The palette (`/`) then lists the
   Viewer's nav under "Go to" and opens Pipeline. Screens: `enrol-1440/390.png`, `palette-1440.png`.
+- `04-route-tour`: every route of every module, as the role that works there, at 1440 and 390.
+- `05-audit`: Super Admin creates, disables, enables, unlocks, resets 2FA for and re-roles a new
+  account: exactly one audit row per action. A Regular Admin's two refusals (PERMISSION, RANK)
+  and those six rows head the Audit page with their labels; no Event cell shows a raw key.
 - Browser clock is installed before navigation at the run's own Manila date, 10:00 Asia/Manila,
   then running (`e2e/support/clock.ts`; fixed once per run in `E2E_NOW`). Specs derive every date
   from it, so they pass on any day. Server time and TOTP remain real. `E2E_FAKE_NOW=<ISO instant>`
