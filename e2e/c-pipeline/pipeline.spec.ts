@@ -78,7 +78,9 @@ test('move a deal in ONE drag; it stays moved after a reload and is on its timel
   let drags = 0;
   await drag(page, card, column(page, 'QUALIFIED').locator('.board-cards'));
   drags += 1;
-  await expect(page.getByRole('status')).toContainText(`${title} moved to Qualified`);
+  await expect(page.locator('.l-toaster').getByRole('status')).toContainText(
+    `${title} moved to Qualified`,
+  );
   await expect(
     column(page, 'QUALIFIED').getByRole('button', { name: title, exact: true }),
   ).toHaveCount(1);

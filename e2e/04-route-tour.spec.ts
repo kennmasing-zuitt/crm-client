@@ -67,6 +67,8 @@ async function longestEmailContact(page: Page) {
   await page.goto('/contacts');
   await settle(page);
   const rows = page.locator('main tbody tr');
+  // The rows are drawn once an email shows (the first page always holds some).
+  await expect(rows.filter({ hasText: '@' }).first()).toBeVisible();
   const emails = await rows.evaluateAll((trs) =>
     trs.map(
       (tr) =>

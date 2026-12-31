@@ -60,7 +60,7 @@ test('Sales Rep logs a call from a contact in <=3 clicks, then sets a follow-up'
   await expect(composer.getByRole('tab', { name: 'Call', selected: true })).toBeVisible();
   await expect(composer.getByLabel('Outcome')).toBeFocused();
   await clicks.click('Save', composer);
-  await expect(page.getByRole('status')).toHaveText(/Call logged/);
+  await expect(page.locator('.l-toaster').getByRole('status')).toHaveText(/Call logged/);
   const prompt = composer.locator('[data-follow-up-prompt]');
   await expect(prompt).toContainText('Call logged');
   console.log(`log-call-clicks=${clicks.count}`);
@@ -69,7 +69,9 @@ test('Sales Rep logs a call from a contact in <=3 clicks, then sets a follow-up'
   await shot(page, 'composer-prompt', '[data-composer]');
 
   await prompt.getByRole('button', { name: 'Tue 5 Jan' }).click();
-  await expect(page.getByRole('status')).toHaveText('Follow-up task Tue 5 Jan');
+  await expect(page.locator('.l-toaster').getByRole('status')).toHaveText(
+    'Follow-up task Tue 5 Jan',
+  );
   await expect(prompt).toHaveCount(0);
 
   await page.reload();
@@ -101,7 +103,7 @@ test('Sales Rep: the composer refuses a meeting without a subject (no request se
   await composer.getByLabel('Subject').fill('Site visit, Calamba plant');
   await composer.getByLabel('Duration').fill('45');
   await composer.getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByRole('status')).toHaveText('Meeting logged');
+  await expect(page.locator('.l-toaster').getByRole('status')).toHaveText('Meeting logged');
   await shot(page, 'composer-meeting', '[data-composer]');
 });
 
