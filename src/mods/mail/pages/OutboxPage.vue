@@ -1,18 +1,12 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 
-import {
-  LButton,
-  LChip,
-  LDataRow,
-  LDrawer,
-  LTable,
-  PageHeading,
-  type Column,
-} from '@/components/ui';
+import { LButton, LChip, LDrawer, LTable, PageHeading, type Column } from '@/components/ui';
 import { toGraphqlError } from '@/lib/errors/graphqlError';
 import { formatDateTime } from '@/lib/format/dates';
 
+import OutboxMessage from '../components/OutboxMessage.vue';
+import { SOURCE, sourcePath } from '../lib/source';
 import { fetchOutbox, type OutboxRow } from '../mail.api';
 import '../mail.css';
 
@@ -30,12 +24,9 @@ const columns: Column[] = [
   { key: 'status', label: 'Status', wide: true },
   { key: 'createdAt', label: 'Created', wide: true },
 ];
-const SOURCE = { CAMPAIGN: 'Campaign', CSAT: 'CSAT request' } as const;
 const index = computed(() => rows.value.findIndex((r) => r.id === openId.value));
 const current = computed(() => rows.value[index.value] ?? null);
 const facts = computed(() => [{ value: rows.value.length, label: next.value ? 'shown' : 'held' }]);
-const sourcePath = (row: OutboxRow) =>
-  row.source.kind === 'CAMPAIGN' ? `/campaigns/${row.source.id}` : `/tickets/${row.source.id}`;
 
 async function load(cursor: string | null) {
   loading.value = true;
@@ -93,20 +84,7 @@ function show(row: OutboxRow, event: MouseEvent) {
       @prev="step(-1)"
       @next="step(1)"
     >
-      <dl v-if="current" class="l-datarows">
-        <LDataRow label="To" :value="current.to" />
-        <LDataRow v-if="current.toContact" label="Contact">
-          <RouterLink :to="`/contacts/${current.toContact.id}`">{{
-            current.toContact.title
-          }}</RouterLink>
-        </LDataRow>
-        <LDataRow label="Source">
-          <RouterLink :to="sourcePath(current)">{{ SOURCE[current.source.kind] }}</RouterLink>
-        </LDataRow>
-        <LDataRow label="Status"><LChip>Held</LChip></LDataRow>
-        <LDataRow label="Created" :value="formatDateTime(current.createdAt)" />
-      </dl>
-      <pre v-if="current" class="m-body" aria-label="Message">{{ current.bodyText }}</pre>
+      <OutboxMessage v-if="current" :message="current" />
     </LDrawer>
   </div>
 </template>
