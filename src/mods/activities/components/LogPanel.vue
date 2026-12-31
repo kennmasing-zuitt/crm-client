@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 
 import { LButton, LTabs, useToast } from '@/components/ui';
 import { useMutation } from '@/lib/async/useMutation';
@@ -56,15 +57,32 @@ function pick(next: string) {
   save.reset();
 }
 
-onLogRequest(
-  () => props.record,
-  async (next) => {
-    pick(next);
-    await nextTick();
-    root.value?.scrollIntoView({ block: 'nearest' });
-    root.value?.querySelector<HTMLElement>('select, input, textarea')?.focus();
-  },
-);
+async function openOn(next: ComposerKind) {
+  pick(next);
+  await nextTick();
+  root.value?.scrollIntoView({ block: 'nearest' });
+  root.value?.querySelector<HTMLElement>('[role=tabpanel] :is(select, input, textarea)')?.focus();
+}
+onLogRequest(() => props.record, openOn);
+// The record header may also hand off through the route (c-people): ?compose=call|email|...
+const route = useRoute();
+const router = useRouter();
+const asked = () => String(route.query.compose ?? '').toUpperCase();
+const fromRoute = () => KINDS.find((k) => k === asked());
+onMounted(() => {
+  const next = fromRoute();
+  if (next) void openOn(next);
+});
+watch(asked, () => {
+  const next = fromRoute();
+  if (next) void openOn(next);
+});
+function clearAsked() {
+  if (!route.query.compose) return;
+  const query = { ...route.query };
+  delete query.compose;
+  void router.replace({ query });
+}
 
 async function submit() {
   const at = kind.value;
@@ -74,6 +92,7 @@ async function submit() {
   if (!result.ok) return;
   const followUpOn = form.value.followUpOn;
   clear();
+  clearAsked();
   announceLogged({ record: props.record, activity: result.data });
   const logged = at === 'TASK' ? 'Task added' : `${KIND_LABEL[at]} logged`;
   push({
@@ -92,7 +111,14 @@ function promptDone(task: ActivityRow | null) {
   <div ref="root" class="a-composer" data-composer>
     <LTabs :model-value="kind" :tabs="tabs" label="Log" @update:model-value="pick" />
     <FollowUpPrompt v-if="prompt" :source="prompt" title="Call logged" @done="promptDone" />
-    <form v-else class="a-composer-body" novalidate @submit.prevent="submit">
+    <form
+      v-else
+      class="a-composer-body"
+      role="tabpanel"
+      :aria-label="KIND_LABEL[kind]"
+      novalidate
+      @submit.prevent="submit"
+    >
       <ComposerFields v-model:form="form" :kind="kind" :errors="errors" />
       <p v-if="message" class="l-err" role="alert">{{ message }}</p>
       <div class="a-composer-actions">

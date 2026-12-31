@@ -2,6 +2,7 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
+import { createMemoryHistory, createRouter } from 'vue-router';
 
 import { CRM } from '@/components/crm/keys';
 import { GraphqlError } from '@/lib/errors/graphqlError';
@@ -42,11 +43,15 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
+const router = createRouter({
+  history: createMemoryHistory(),
+  routes: [{ path: '/:p(.*)*', component: { render: () => null } }],
+});
 const mounted = () =>
   mount(LogPanel, {
     attachTo: document.body,
     props: { record },
-    global: { provide: { [CRM]: crm } },
+    global: { plugins: [router], provide: { [CRM]: crm } },
   });
 const button = (w: ReturnType<typeof mounted>, name: string) =>
   w.findAll('button').find((b) => b.text() === name)!;
@@ -77,6 +82,20 @@ describe('Log composer', () => {
     expect(logged).toHaveBeenCalledTimes(1);
     expect(logged.mock.calls[0]![0].record).toEqual(record);
     expect(w.find('[data-follow-up-prompt]').text()).toContain('Call logged');
+    w.unmount();
+  });
+
+  it('?compose=email from the record header opens Email; the query clears after a save', async () => {
+    await router.replace('/contacts/c-101?compose=email');
+    const w = mounted();
+    await flushPromises();
+    expect(w.find('[role=tab][aria-selected=true]').text()).toBe('Email');
+    expect(document.activeElement?.closest('.l-field')?.textContent).toContain('Subject');
+    await w.find('input:not([type=datetime-local])').setValue('Price list');
+    await w.find('form').trigger('submit');
+    await flushPromises();
+    expect(calls[0]).toMatchObject({ kind: 'EMAIL', subject: 'Price list', direction: 'OUT' });
+    expect(router.currentRoute.value.query.compose).toBeUndefined();
     w.unmount();
   });
 
