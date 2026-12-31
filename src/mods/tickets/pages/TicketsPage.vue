@@ -29,6 +29,7 @@ import {
 import { rangeText, SLA_OPTIONS, STATUS_OPTIONS, useQueue } from '../lib/queue';
 import { fetchTicketCounts, fetchTickets, type Ticket } from '../tickets.api';
 import '../styles/tickets.css';
+import '../styles/queue.css';
 
 // Ticket queue: most urgent SLA first (server order), SLA as word + colour, compact rows.
 const ALL_COLUMNS: Column[] = [

@@ -9,7 +9,7 @@ import { formatDate } from '@/lib/format/dates';
 import { formMessage } from '@/lib/forms/fieldErrors';
 
 import { fetchCsatRequest, submitCsat } from '../tickets.api';
-import '../styles/tickets.css';
+import '../styles/csat.css';
 
 // Public CSAT page /csat/:token, outside the shell and without a session: score 1-5 and an
 // optional comment (0-500), single use. Unknown, expired and used links show the server's words.

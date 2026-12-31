@@ -129,47 +129,10 @@
   font: var(--type-meta-sm);
   color: var(--support);
 }
-/* Queue: the subject takes the width left over and truncates, so SLA stays on screen. */
-.tk-queue .l-table td.l-pri {
-  width: 100%;
-  max-width: 0;
-}
-/* Kit defect (Request for Staff): .l-select.is-sm resets the chevron's padding-right. */
-.tk-queue .l-select.is-sm {
-  padding-right: var(--space-2xl);
-}
 /* A property value that would wrap truncates instead (full value in its title). */
 .tk-ellipsis {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-/* Public CSAT score: five native radios drawn as the same boxes as the closed-ticket view. */
-.tk-score-pick {
-  display: flex;
-  gap: var(--space-sm);
-}
-.tk-score-pick label {
-  display: inline-grid;
-  place-items: center;
-  width: var(--control);
-  height: var(--control);
-  border: var(--control-edge);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  font: var(--type-label-ui);
-  cursor: pointer;
-}
-.tk-score-pick label:hover {
-  border-color: var(--ink);
-}
-.tk-score-pick label:has(input:checked) {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--surface);
-}
-.tk-score-pick label:has(input:focus-visible) {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
 }
