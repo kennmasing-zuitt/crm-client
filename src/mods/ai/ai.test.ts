@@ -199,6 +199,7 @@ describe('AiDraftButton', () => {
     await w.find('button').trigger('click');
     await flushPromises();
     expect(w.text()).toBe('AI unavailable');
+    expect(w.find('button').attributes('aria-label')).toBe('Draft reply — unavailable');
     expect(w.emitted('draft')).toBeUndefined();
   });
 
@@ -246,9 +247,14 @@ describe('AiSummaryPanel', () => {
     const b = mount(AiDraftButton, { props: { record: ticket } });
     await flushPromises();
     expect(api.status).toHaveBeenCalledTimes(1);
+    // Same short text, distinct accessible names, so both are findable on one ticket page.
+    const names = () => [a, b].map((w) => w.find('button').attributes('aria-label'));
+    expect([a.find('button').text(), b.text()]).toEqual(['AI unavailable', 'AI unavailable']);
+    expect(names()).toEqual(['Summarize — unavailable', 'Draft reply — unavailable']);
     api.status.mockResolvedValue(ON);
     await refreshAiStatus();
     await flushPromises();
     expect([a.find('button').text(), b.text()]).toEqual(['Summarize', 'Draft reply']);
+    expect(names()).toEqual([undefined, undefined]);
   });
 });
