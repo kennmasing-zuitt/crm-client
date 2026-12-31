@@ -49,6 +49,7 @@ extend type Query {
   account(id: ID!): Account! @auth(requires: "users:read") @audit(action: "users.view")
 }
 extend type Mutation {
+  "A Super Admin account needs users:manage-super-admins (checked in the service)."
   createAccount(input: CreateAccountInput!): CreateAccountResult!
     @auth(requires: "users:manage")
     @audit(action: "users.create")

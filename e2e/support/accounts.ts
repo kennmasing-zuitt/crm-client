@@ -1,5 +1,6 @@
 // The demo accounts created by the server seed: one per role at <role-slug>@crm.local
-// (crm-server src/seed/demo.ts and src/mods/users/seed.ts).
+// (crm-server src/seed/demo.ts and src/mods/users/seed.ts). Nav follows the permission table in
+// crm-server src/mods/roles/roleMap.ts.
 export interface DemoAccount {
   email: string;
   name: string;
@@ -10,7 +11,7 @@ export interface DemoAccount {
   nav: string[];
 }
 
-const ADMIN_NAV = ['Accounts', 'Audit', 'Activity', 'Account'];
+const WITH_AUDIT = ['Accounts', 'Audit', 'Activity', 'Account'];
 const own = (home: string) => [home, 'Activity', 'Account'];
 
 export const SUPER_ADMIN: DemoAccount = {
@@ -18,21 +19,21 @@ export const SUPER_ADMIN: DemoAccount = {
   name: 'Maria Lourdes Santos',
   roleLabel: 'Super Admin',
   home: '/admin/accounts',
-  nav: ADMIN_NAV,
+  nav: WITH_AUDIT,
 };
 export const REGULAR_ADMIN: DemoAccount = {
   email: 'regular-admin@crm.local',
   name: 'Jose Ramon Dela Cruz',
   roleLabel: 'Regular Admin',
   home: '/admin/accounts',
-  nav: ADMIN_NAV,
+  nav: ['Accounts', 'Activity', 'Account'],
 };
 export const SUPPORT_ADMIN: DemoAccount = {
   email: 'support-admin@crm.local',
   name: 'Angelica Reyes',
   roleLabel: 'Support Admin',
   home: '/admin/accounts',
-  nav: ['Accounts', 'Activity', 'Account'],
+  nav: WITH_AUDIT,
 };
 export const SALES_MANAGER: DemoAccount = {
   email: 'sales-manager@crm.local',

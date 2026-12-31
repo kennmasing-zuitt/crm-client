@@ -8,7 +8,7 @@ import type { RoleKey } from '@/generated/gql/graphql';
 import { useMutation } from '@/lib/async/useMutation';
 import { formMessage } from '@/lib/forms/fieldErrors';
 import { useCan } from '@/mods/roles/can';
-import { ROLE_KEYS, roleKind, roleOptions } from '@/mods/roles/labels';
+import { manageKeyFor, ROLE_KEYS, roleOptions } from '@/mods/roles/labels';
 
 import AccountFormFields from '../components/AccountFormFields.vue';
 import TemporaryPasswordModal from '../components/TemporaryPasswordModal.vue';
@@ -18,10 +18,9 @@ import { createAccount } from '../users.api';
 const router = useRouter();
 const can = useCan();
 
-// An admin account needs users:manage-admins; the list offers only what the caller may create.
-const roles = computed(() =>
-  roleOptions(ROLE_KEYS.filter((key) => roleKind(key) !== 'ADMIN' || can('users:manage-admins'))),
-);
+// A Super Admin account needs users:manage-super-admins; the list offers only what the caller
+// may create.
+const roles = computed(() => roleOptions(ROLE_KEYS.filter((key) => can(manageKeyFor(key)))));
 const roleKey = ref<RoleKey>('SALES_REP');
 const form = ref(emptyForm());
 const create = useMutation(createAccount);

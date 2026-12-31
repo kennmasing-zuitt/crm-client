@@ -3,7 +3,14 @@ import { describe, expect, it } from 'vitest';
 import { holds } from './can';
 import { homeFor } from './home';
 import { HOME_PAGES } from './homePages';
-import { ROLE_KEYS, roleKind, roleLabel, roleOptions } from './labels';
+import {
+  assistNeedsSuperKey,
+  manageKeyFor,
+  ROLE_KEYS,
+  roleKind,
+  roleLabel,
+  roleOptions,
+} from './labels';
 
 describe('roles', () => {
   it('names the eight roles in two kinds', () => {
@@ -46,6 +53,12 @@ describe('roles', () => {
     );
     expect(userHomes.every((home) => pages.includes(home))).toBe(true);
     expect(pages.every((page) => userHomes.includes(page))).toBe(true);
+  });
+
+  it('protects only Super Admin accounts', () => {
+    expect(manageKeyFor('SUPER_ADMIN')).toBe('users:manage-super-admins');
+    expect(ROLE_KEYS.filter((key) => manageKeyFor(key) === 'users:manage')).toHaveLength(7);
+    expect(ROLE_KEYS.filter(assistNeedsSuperKey)).toEqual(['SUPER_ADMIN']);
   });
 
   it('checks a permission key against the list', () => {

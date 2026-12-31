@@ -1,4 +1,5 @@
 import type { RoleKey, RoleKind } from '@/generated/gql/graphql';
+import type { PermissionKey } from '@/lib/authz/permissions';
 
 interface RoleText {
   label: string;
@@ -25,3 +26,13 @@ export const roleKind = (key: RoleKey): RoleKind => ROLES[key].kind;
 /** { value, label }[] for LSelect, in the order above. */
 export const roleOptions = (keys: readonly RoleKey[] = ROLE_KEYS) =>
   keys.map((key) => ({ value: key, label: ROLES[key].label }));
+
+/**
+ * The key that lets an admin create or change an account of this role. Mirrors the server
+ * (rolesPort.canManage): a Super Admin account is protected, every other needs users:manage.
+ */
+export const manageKeyFor = (key: RoleKey): PermissionKey =>
+  key === 'SUPER_ADMIN' ? 'users:manage-super-admins' : 'users:manage';
+
+/** Unlock and authenticator reset on a Super Admin account also need users:manage-super-admins. */
+export const assistNeedsSuperKey = (key: RoleKey): boolean => key === 'SUPER_ADMIN';

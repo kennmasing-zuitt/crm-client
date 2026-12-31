@@ -6,7 +6,7 @@ import { rolesNav } from '@/mods/roles/roles.nav';
 import { usersNav } from '@/mods/users/users.nav';
 
 // Each module owns its own entries; this file only lines them up.
-// Admins: Accounts (+ Audit for Super and Regular Admin), Activity, Account.
+// Admins: Accounts, Audit (when they hold audit:read-security), Activity, Account.
 // Every other role: its home page, Activity, Account.
 const ORDER = [
   '/pipeline',

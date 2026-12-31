@@ -4,6 +4,7 @@ enum SessionStage {
   TOTP_CHALLENGE
   FULL
 }
+"The signed-in person."
 type Me {
   id: ID!
   email: String!

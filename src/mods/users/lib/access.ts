@@ -2,7 +2,7 @@ import { computed, toValue, type MaybeRefOrGetter } from 'vue';
 
 import { useSession } from '@/mods/auth/session';
 import { useCan } from '@/mods/roles/can';
-import { roleKind } from '@/mods/roles/labels';
+import { assistNeedsSuperKey, manageKeyFor } from '@/mods/roles/labels';
 
 import type { Account } from '../users.api';
 
@@ -10,7 +10,8 @@ const NONE = { edit: false, status: false, tempPassword: false, unlock: false, r
 
 /**
  * What the signed-in admin may do to one account, from permission keys only. Mirrors the server:
- * an admin account needs users:manage-admins, and nobody disables or resets their own account.
+ * a Super Admin account needs users:manage-super-admins (to change it, unlock it or reset its
+ * authenticator), and nobody disables, resets or re-passwords their own account.
  */
 export function useAccountAccess(account: MaybeRefOrGetter<Account | undefined>) {
   const can = useCan();
@@ -18,17 +19,15 @@ export function useAccountAccess(account: MaybeRefOrGetter<Account | undefined>)
   return computed(() => {
     const target = toValue(account);
     if (!target) return NONE;
-    const adminTarget = roleKind(target.roleKey) === 'ADMIN';
     const self = me.value?.id === target.id;
-    const manage = can(adminTarget ? 'users:manage-admins' : 'users:manage');
-    const reset = can('users:reset-totp') && (!adminTarget || can('users:manage-admins'));
-    const unlock = can('users:unlock') && (!adminTarget || can('users:manage-admins'));
+    const manage = can(manageKeyFor(target.roleKey));
+    const assist = !assistNeedsSuperKey(target.roleKey) || can('users:manage-super-admins');
     return {
       edit: manage,
       status: manage && !self,
       tempPassword: manage && !self,
-      unlock,
-      reset: reset && !self,
+      unlock: can('users:unlock') && assist,
+      reset: can('users:reset-totp') && assist && !self,
     };
   });
 }

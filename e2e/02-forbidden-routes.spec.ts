@@ -14,11 +14,11 @@ import { expect, test } from './support/test';
 // For each role: routes it has no permission for, and the home pages of other roles.
 const CASES: { account: DemoAccount; forbidden: string[] }[] = [
   { account: SUPER_ADMIN, forbidden: ['/pipeline', '/campaigns', '/tickets', '/overview'] },
-  { account: REGULAR_ADMIN, forbidden: ['/pipeline', '/campaigns', '/tickets', '/overview'] },
   {
-    account: SUPPORT_ADMIN,
-    forbidden: ['/admin/accounts/new', '/admin/audit', '/pipeline', '/overview'],
+    account: REGULAR_ADMIN,
+    forbidden: ['/admin/audit', '/pipeline', '/campaigns', '/tickets', '/overview'],
   },
+  { account: SUPPORT_ADMIN, forbidden: ['/admin/accounts/new', '/pipeline', '/overview'] },
   {
     account: SALES_MANAGER,
     forbidden: ['/admin/accounts', '/admin/accounts/new', '/admin/audit', '/campaigns', '/tickets'],

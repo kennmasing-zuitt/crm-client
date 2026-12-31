@@ -97,7 +97,7 @@ describe('decide (router guard)', () => {
     expect(decide(accounts, rep)).toBe('/no-access');
     expect(decide(accounts, full('SUPPORT_ADMIN', ['users:read']))).toBe(true);
     const audit = target('/admin/audit', {}, ['audit:read-security']);
-    expect(decide(audit, full('SUPPORT_ADMIN', ['users:read']))).toBe('/no-access');
+    expect(decide(audit, full('REGULAR_ADMIN', ['users:read', 'users:manage']))).toBe('/no-access');
     expect(decide(target('/account'), rep)).toBe(true);
   });
 
