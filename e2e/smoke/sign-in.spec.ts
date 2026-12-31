@@ -15,5 +15,9 @@ test('the sign-in page renders without a server', async ({ page }, testInfo) => 
   await page.getByLabel('Email').fill('sales-rep@crm.local');
   await page.getByLabel('Password', { exact: true }).fill('not-a-real-password');
   await expect(submit).toBeEnabled();
+  // Let the disabled-to-enabled CSS transition finish before the visual evidence is captured.
+  await submit.evaluate(async (button) => {
+    await Promise.all(button.getAnimations().map((animation) => animation.finished));
+  });
   await page.screenshot({ path: testInfo.outputPath('sign-in.png'), fullPage: true });
 });
