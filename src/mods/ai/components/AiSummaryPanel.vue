@@ -11,8 +11,8 @@ import { markAiUnavailable, useAiStatus } from '../lib/useAiStatus';
 
 // A short summary of a CONTACT, COMPANY, DEAL or TICKET thread with the visitor's own key, on
 // request (one click; nothing is sent until then). The text is labelled as an AI draft; errors
-// show the server's message in place. Without a key the button reads "AI unavailable"; its
-// accessible name says which action is off, because a page can hold the draft button too.
+// show the server's message in place. Without a key the button reads "Summary unavailable": the
+// visible text is the whole accessible name and still says which action is off.
 const props = defineProps<{ record: RecordRefLike }>();
 
 const can = useCan();
@@ -21,8 +21,9 @@ const summary = ref<string | null>(null);
 const error = ref<string | null>(null);
 const busy = ref(false);
 const headingId = useId();
-const off = computed(() => status.value !== null && !available.value);
-const label = computed(() => (off.value ? 'AI unavailable' : 'Summarize'));
+const label = computed(() =>
+  status.value !== null && !available.value ? 'Summary unavailable' : 'Summarize',
+);
 
 watch(
   () => `${props.record.type}:${props.record.id}`,
@@ -56,14 +57,7 @@ async function run() {
   >
     <div class="l-row">
       <h2 :id="headingId" class="t-section">Summary</h2>
-      <LButton
-        class="l-row-end"
-        size="sm"
-        :disabled="!available"
-        :loading="busy"
-        :aria-label="off && !summary ? 'Summarize — unavailable' : undefined"
-        @click="run"
-      >
+      <LButton class="l-row-end" size="sm" :disabled="!available" :loading="busy" @click="run">
         {{ summary ? 'Summarize again' : label }}
       </LButton>
     </div>

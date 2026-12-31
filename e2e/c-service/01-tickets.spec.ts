@@ -43,11 +43,12 @@ test('agent answers and closes a ticket; the requester rates it once', async ({
   await expect(agent.locator('[data-kind="Reply"]').last()).toContainText('4.11.3');
   await expect(agent.locator('[data-sla]')).toHaveText(/Met|Breached/);
   await expect(agent.locator('.l-datarows').first()).toContainText('Open');
-  // Without a key both AI buttons read "AI unavailable"; their names say which action is off.
-  for (const name of ['Draft reply — unavailable', 'Summarize — unavailable']) {
+  // Without a key the AI buttons say which action is off; the visible text is the whole name.
+  for (const name of ['Draft unavailable', 'Summary unavailable']) {
     const button = agent.getByRole('button', { name, exact: true });
     await expect(button).toBeDisabled();
-    await expect(button).toHaveText('AI unavailable');
+    await expect(button).toHaveText(name);
+    await expect(button).not.toHaveAttribute('aria-label');
   }
   await shoot(agent, info, 'ticket-open');
 

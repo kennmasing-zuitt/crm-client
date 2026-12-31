@@ -11,8 +11,8 @@ import { markAiUnavailable, useAiStatus } from '../lib/useAiStatus';
 
 // Drafts the next reply with the visitor's own key (c-service's ticket reply box; CONTACT,
 // COMPANY or DEAL drafts an email). Emits the text; the host puts it in its editor, where the
-// person reads and edits it before sending. Without a key it reads "AI unavailable"; its
-// accessible name says which action is off, because a page can hold the summary button too.
+// person reads and edits it before sending. Without a key it reads "Draft unavailable": the
+// visible text is the whole accessible name and still says which action is off.
 const props = withDefaults(defineProps<{ record: RecordRefLike; instruction?: string }>(), {
   instruction: '',
 });
@@ -22,8 +22,9 @@ const can = useCan();
 const { status, available } = useAiStatus();
 const { push } = useToast();
 const drafting = ref(false);
-const off = computed(() => status.value !== null && !available.value);
-const label = computed(() => (off.value ? 'AI unavailable' : 'Draft reply'));
+const label = computed(() =>
+  status.value !== null && !available.value ? 'Draft unavailable' : 'Draft reply',
+);
 
 async function run() {
   drafting.value = true;
@@ -49,7 +50,6 @@ async function run() {
     variant="secondary"
     :disabled="!available"
     :loading="drafting"
-    :aria-label="off ? 'Draft reply — unavailable' : undefined"
     data-ai-draft
     @click="run"
   >
