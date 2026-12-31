@@ -27,6 +27,16 @@ describe('contact form', () => {
     });
   });
 
+  it('keeps a company link the reader may not see (company null, companyId set)', () => {
+    const hidden = { ...contact, company: null, companyId: 'co9' };
+    expect(toInput(formOf(hidden), false).companyId).toBe('co9');
+    const picked = {
+      ...formOf(hidden),
+      company: { type: 'COMPANY' as const, id: 'co2', title: 'B' },
+    };
+    expect(toInput(picked, false).companyId).toBe('co2');
+  });
+
   it('sends ownerId only for readers who may assign records', () => {
     expect(toInput(formOf(contact), false)).not.toHaveProperty('ownerId');
     expect(toInput(emptyForm(), true)).not.toHaveProperty('ownerId');

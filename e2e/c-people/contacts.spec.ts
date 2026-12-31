@@ -56,8 +56,11 @@ test('Contacts: team scope, saved views, search, row height and phone layout', a
 
   await page.getByLabel('Lifecycle').selectOption('CUSTOMER');
   await expect(page.locator('.l-filter-chip')).toHaveText(/Lifecycle: Customer/);
-  for (const chip of await rows.locator('.l-chip').allTextContents())
-    expect(chip.trim()).toBe('Customer');
+  await expect
+    .poll(async () => [
+      ...new Set((await rows.locator('.l-chip').allTextContents()).map((t) => t.trim())),
+    ])
+    .toEqual(['Customer']);
   await page.getByRole('button', { name: 'Remove Lifecycle: Customer' }).click();
   await expect(page.locator('.l-filter-chip')).toHaveCount(0);
 });

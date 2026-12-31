@@ -15,7 +15,7 @@ import { GENDER_LABEL, LIFECYCLE_LABEL, LIFECYCLE_TONE, SOURCE_LABEL } from '../
 const props = defineProps<{ contact: Contact }>();
 const q = ref('');
 
-type Kind = 'text' | 'email' | 'phone' | 'company' | 'lifecycle' | 'tags';
+type Kind = 'text' | 'email' | 'masked' | 'phone' | 'company' | 'lifecycle' | 'tags';
 interface Prop {
   label: string;
   value: string;
@@ -24,7 +24,7 @@ interface Prop {
 const all = computed<Prop[]>(() => {
   const c = props.contact;
   const list: [string, string | null | undefined, Kind?][] = [
-    ['Email', c.email, c.masked ? 'text' : 'email'],
+    ['Email', c.email, c.masked ? 'masked' : 'email'],
     ['Phone', c.masked ? c.phone : formatPhone(c.phone), c.masked ? 'text' : 'phone'],
     ['Company', c.company?.title, 'company'],
     ['Job title', c.jobTitle],
@@ -69,6 +69,9 @@ const tel = (phone: string | null | undefined) => `tel:${phone ?? ''}`;
             :title="p.value"
             >{{ p.value }}</a
           >
+          <span v-else-if="p.kind === 'masked'" class="l-nav-text" :title="p.value">{{
+            p.value
+          }}</span>
           <a v-else-if="p.kind === 'phone'" :href="tel(contact.phone)">{{ p.value }}</a>
           <RouterLink
             v-else-if="p.kind === 'company' && contact.company"

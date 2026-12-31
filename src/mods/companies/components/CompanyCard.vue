@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
-import { LDataRow, LEmpty } from '@/components/ui';
+import { LDataRow } from '@/components/ui';
 import { useQuery } from '@/lib/async/useQuery';
 
 import { fetchCompany } from '../companies.api';
@@ -18,7 +18,7 @@ const company = computed(() =>
 
 <template>
   <h2 class="t-section">Company</h2>
-  <LEmpty v-if="!id" text="No company" />
+  <p v-if="!id" class="l-muted">No company</p>
   <p v-else-if="query.error.value" class="l-err" role="alert">{{ query.error.value.message }}</p>
   <template v-else-if="company">
     <p class="l-row">
@@ -34,7 +34,9 @@ const company = computed(() =>
         :value="INDUSTRY_LABEL[company.industry]"
       />
       <LDataRow v-if="company.size" label="Employees" :value="SIZE_LABEL[company.size]" />
-      <LDataRow v-if="company.domain" label="Domain" :value="company.domain" />
+      <LDataRow v-if="company.domain" label="Domain">
+        <span class="l-nav-text" :title="company.domain">{{ company.domain }}</span>
+      </LDataRow>
     </dl>
   </template>
 </template>
