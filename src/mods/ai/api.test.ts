@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { createMockPost } from '@/lib/http/mockLink';
+import { makeExecutableSchema } from '@graphql-tools/schema';
+import { graphql } from 'graphql';
+
+import { CONTRACT_SDL } from '@/generated/sdl';
 
 import { AiStatusDoc, clearAiKey, DraftReplyDoc, setAiKey } from './ai.api';
 import { aiMocks } from './ai.mocks';
@@ -101,10 +104,20 @@ describe('GraphQL documents (contract ai.graphql)', () => {
   });
 
   it('mock mode answers aiStatus and refuses drafts without a key (AI_UNAVAILABLE)', async () => {
-    const post = createMockPost({ ai: aiMocks });
-    const status = await post<{ aiStatus: { available: boolean } }>(AiStatusDoc.toString(), {});
-    expect(status.data?.aiStatus.available).toBe(false);
-    const draft = await post(DraftReplyDoc.toString(), { ref: { type: 'TICKET', id: 't1' } });
-    expect(draft.errors?.[0]?.extensions?.code).toBe('AI_UNAVAILABLE');
+    // The contract SDL with the ai module's mock answers, as mock mode runs them.
+    const schema = makeExecutableSchema({
+      typeDefs: CONTRACT_SDL,
+      resolvers: {
+        Query: { aiStatus: () => aiMocks.Query!.aiStatus!({}) },
+        Mutation: { draftReply: () => aiMocks.Mutation!.draftReply!({}) },
+      },
+    });
+    const run = (doc: { toString(): string }, variableValues = {}) =>
+      graphql({ schema, source: doc.toString(), variableValues });
+    const status = await run(AiStatusDoc);
+    expect(status.errors).toBeUndefined();
+    expect((status.data?.aiStatus as { available: boolean }).available).toBe(false);
+    const draft = await run(DraftReplyDoc, { ref: { type: 'TICKET', id: 't1' } });
+    expect(draft.errors?.[0]?.extensions.code).toBe('AI_UNAVAILABLE');
   });
 });

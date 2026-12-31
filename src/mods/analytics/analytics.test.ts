@@ -4,19 +4,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMemoryHistory, createRouter } from 'vue-router';
 
 import { GraphqlError } from '@/lib/errors/graphqlError';
-import { createMockPost } from '@/lib/http/mockLink';
 import { setSession, type Me } from '@/mods/auth/public';
 
 import { ForecastDoc, TrendsDoc, type ForecastData, type TrendsData } from './analytics.api';
 import { analyticsMocks } from './analytics.mocks';
 import { monthRows, monthScale, stageRows } from './lib/forecastRows';
 import { trendRows } from './lib/trends';
+import { contractRunner } from './testing/contractRun';
 import ForecastPage from './pages/ForecastPage.vue';
 import TrendsPage from './pages/TrendsPage.vue';
 
-const post = createMockPost({ analytics: analyticsMocks });
+const post = contractRunner(analyticsMocks);
 async function run<T>(doc: { toString(): string }, variables: Record<string, unknown>) {
-  const body = await post<T>(doc.toString(), variables);
+  const body = await post<T>(doc, variables);
   expect(body.errors).toBeUndefined();
   return body.data as T;
 }
