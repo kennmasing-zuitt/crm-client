@@ -4,7 +4,12 @@
 import { graphql } from '@/generated/gql';
 import type { AiProvider, RecordRefInput } from '@/generated/gql/graphql';
 import { env, MOCK_MODE } from '@/lib/config/env';
-import { GraphqlError, NETWORK_ERROR } from '@/lib/errors/graphqlError';
+import {
+  BAD_RESPONSE,
+  GraphqlError,
+  NETWORK_ERROR,
+  type GraphqlErrorItem,
+} from '@/lib/errors/graphqlError';
 import { emitSessionSignal, isSessionSignal } from '@/lib/errors/sessionSignals';
 import { gql } from '@/lib/http/client';
 
@@ -45,7 +50,10 @@ export const summarizeRecord = (ref: RecordRefInput) =>
 let mockProvider: AiProvider | null = null;
 export const mockKeyProvider = () => mockProvider;
 
-/** POST a JSON body to an /ai/key route; errors come back as { error: { code, message } }. */
+/**
+ * POST a JSON body to an /ai/key route. The answer is {status} on success and, like /graphql,
+ * {errors: [{message, extensions: {code, fields}}]} on a refusal.
+ */
 async function postKeyRoute(path: string, body: unknown): Promise<void> {
   let res: Response;
   try {
@@ -60,17 +68,19 @@ async function postKeyRoute(path: string, body: unknown): Promise<void> {
     throw GraphqlError.local(NETWORK_ERROR, 'Cannot reach the server.');
   }
   if (res.ok) return;
-  let code = 'INTERNAL_ERROR';
-  let message = `The server returned an error (HTTP ${res.status}).`;
+  let error = GraphqlError.local(
+    BAD_RESPONSE,
+    `The server returned an error (HTTP ${res.status}).`,
+  );
   try {
-    const parsed = (await res.json()) as { error?: { code?: unknown; message?: unknown } };
-    if (typeof parsed.error?.code === 'string') code = parsed.error.code;
-    if (typeof parsed.error?.message === 'string') message = parsed.error.message;
+    const parsed = (await res.json()) as { errors?: GraphqlErrorItem[] };
+    if (Array.isArray(parsed.errors) && parsed.errors.length)
+      error = new GraphqlError(parsed.errors);
   } catch {
-    // Not JSON (a proxy page): keep the HTTP status message.
+    // Not JSON (a proxy's page): keep the HTTP status message.
   }
-  if (isSessionSignal(code)) emitSessionSignal(code);
-  throw GraphqlError.local(code, message);
+  if (isSessionSignal(error.code)) emitSessionSignal(error.code);
+  throw error;
 }
 
 /** Hands the key to the server for this session. Resolves with nothing: status is re-read. */

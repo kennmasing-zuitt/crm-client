@@ -37,10 +37,13 @@ watch(
   },
 );
 
-const KEY_CODES = new Set(['AI_KEY_REJECTED', 'VALIDATION_ERROR']);
+// The server names the field (VALIDATION_ERROR fields[].path 'key'); anything else is shown
+// above the actions with the server's own message.
 function show(error: GraphqlError) {
-  if (KEY_CODES.has(error.code)) keyError.value = error.message;
-  else formError.value = error.message;
+  const onKey = error.fields.find((f) => f.path === 'key');
+  if (onKey) keyError.value = onKey.message;
+  else if (error.code === 'AI_KEY_REJECTED') keyError.value = error.message;
+  else formError.value = error.fields[0]?.message ?? error.message;
 }
 
 async function save() {
@@ -105,7 +108,7 @@ const statusWord = computed(() =>
         label="Key"
         type="password"
         autocomplete="off"
-        :maxlength="512"
+        :maxlength="400"
         :error="keyError"
       />
       <p v-if="formError" class="l-err" role="alert">{{ formError }}</p>
