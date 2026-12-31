@@ -20,5 +20,6 @@ export const LIMITS = {
   name: 60,
   suffix: 10,
   reason: 200,
+  team: 40,
   search: 100,
 };

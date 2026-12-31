@@ -1,6 +1,6 @@
 import { GraphQLError } from 'graphql';
 
-import { keysOf, roleDef } from '@/lib/authz/table';
+import { keysOf, roleDef, scopeOf } from '@/lib/authz/table';
 import type { ModuleMocks } from '@/lib/registry/mocks';
 import { demoRoleFor } from '@/mods/roles/public';
 
@@ -8,6 +8,7 @@ import { demoRoleFor } from '@/mods/roles/public';
 // (plan C section 7) with any password, then any 6-digit code, signs in as that email's role, so
 // every role's shell can be walked without a server. Kept for the tab in sessionStorage.
 const KEY = 'crm-mock-session';
+const SCOPES = { A: 'ALL', T: 'TEAM', O: 'OWN' } as const;
 type Stage = 'TOTP_CHALLENGE' | 'FULL';
 interface MockSession {
   email: string;
@@ -35,7 +36,10 @@ function state() {
     name: { given, middle: null, family, suffix: null, display: `${given} ${family}` },
     roleKey,
     roleLabel: roleDef(roleKey).label,
+    team: roleDef(roleKey).hasTeam ? 'NCR' : null,
+    home: roleDef(roleKey).home,
     permissions: keysOf(roleKey),
+    scopes: keysOf(roleKey).map((key) => ({ key, scope: SCOPES[scopeOf(roleKey, key) ?? 'A'] })),
     lastSignInAt: null,
   };
   return { stage: 'FULL' as const, me };

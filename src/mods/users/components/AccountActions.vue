@@ -1,43 +1,55 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 
+import { StepUpDialog } from '@/components/crm';
 import { LButton, useToast } from '@/components/ui';
+import type { RoleKey } from '@/generated/gql/graphql';
 import { useMutation } from '@/lib/async/useMutation';
+import { useStepUp } from '@/lib/async/useStepUp';
 import { formMessage } from '@/lib/forms/fieldErrors';
 
-import { useAccountAccess } from '../lib/access';
+import type { AccountAccess } from '../lib/access';
 import { isLocked } from '../lib/display';
 import {
   type Account,
+  changeAccountRole,
   issueTemporaryPassword,
-  resetAuthenticator,
+  resetTotp,
   setAccountStatus,
   unlockAccount,
 } from '../users.api';
 
+import ChangeRoleDialog from './ChangeRoleDialog.vue';
 import ReasonModal from './ReasonModal.vue';
 import TemporaryPasswordModal from './TemporaryPasswordModal.vue';
 
-const props = defineProps<{ account: Account }>();
+const props = defineProps<{ account: Account; access: AccountAccess }>();
 const emit = defineEmits<{ updated: [account: Account] }>();
 
-const access = useAccountAccess(() => props.account);
 const toast = useToast();
-const asking = ref<'status' | 'reset' | null>(null);
+const stepUp = useStepUp();
+const asking = ref<'status' | 'reset' | 'role' | null>(null);
 const issued = ref<{ email: string; value: string; expiresAt: string } | null>(null);
 
 const status = useMutation(setAccountStatus, { fieldPrefix: '' });
-const reset = useMutation(resetAuthenticator, { fieldPrefix: '' });
+const reset = useMutation(resetTotp, { fieldPrefix: '' });
+const role = useMutation(changeAccountRole, { fieldPrefix: '' });
 const temp = useMutation(issueTemporaryPassword);
 const unlock = useMutation(unlockAccount);
 
 const disabled = computed(() => props.account.status === 'DISABLED');
 const pending = computed(() => (asking.value === 'reset' ? reset : status));
-const inlineError = computed(() => formMessage(temp.error.value ?? unlock.error.value));
+// Errors after a step-up code (dialog already closed) and of the one-click actions show here.
+const inlineError = computed(() =>
+  formMessage(
+    temp.error.value ??
+      unlock.error.value ??
+      (asking.value ? undefined : (role.error.value ?? reset.error.value)),
+  ),
+);
 
-function ask(what: 'status' | 'reset') {
-  status.reset();
-  reset.reset();
+function ask(what: 'status' | 'reset' | 'role') {
+  for (const m of [status, reset, role, temp, unlock]) m.reset();
   asking.value = what;
 }
 function done(account: Account, text: string) {
@@ -45,16 +57,30 @@ function done(account: Account, text: string) {
   emit('updated', account);
   toast.push({ tone: 'success', text });
 }
-async function confirm(reason: string) {
+const closeForm = () => (asking.value = null);
+
+async function confirmReason(reason: string) {
   const { id } = props.account;
   if (asking.value === 'reset') {
-    const result = await reset.run(id, reason);
-    if (result.ok) done(result.data, 'Authenticator reset.');
+    // An admin-kind target needs a fresh code from the caller's authenticator.
+    const result = await stepUp.guard((code) => reset.run(id, reason, code), {
+      prompt: closeForm,
+      clear: reset.reset,
+    });
+    if (result?.ok) done(result.data, 'Authenticator reset.');
     return;
   }
   const next = disabled.value ? 'ACTIVE' : 'DISABLED';
   const result = await status.run(id, next, reason);
   if (result.ok) done(result.data, next === 'ACTIVE' ? 'Account enabled.' : 'Account disabled.');
+}
+async function confirmRole(roleKey: RoleKey, team: string | null) {
+  const { id } = props.account;
+  const result = await stepUp.guard((code) => role.run(id, roleKey, team, code), {
+    prompt: closeForm,
+    clear: role.reset,
+  });
+  if (result?.ok) done(result.data, 'Role changed.');
 }
 async function onTemporaryPassword() {
   unlock.reset();
@@ -73,6 +99,7 @@ async function onUnlock() {
 <template>
   <div class="l-stack l-stack-sm">
     <div class="l-row">
+      <LButton v-if="access.changeRole" @click="ask('role')">Change role</LButton>
       <LButton
         v-if="access.tempPassword"
         :loading="temp.loading.value"
@@ -97,7 +124,7 @@ async function onUnlock() {
     </div>
     <p v-if="inlineError" class="l-err" role="alert">{{ inlineError }}</p>
     <ReasonModal
-      :open="asking !== null"
+      :open="asking === 'status' || asking === 'reset'"
       :title="
         asking === 'reset' ? 'Reset authenticator' : disabled ? 'Enable account' : 'Disable account'
       "
@@ -107,8 +134,18 @@ async function onUnlock() {
       :reason-error="pending.fieldErrors.value.reason"
       :error="formMessage(pending.error.value, ['reason'], '')"
       @close="asking = null"
-      @confirm="confirm"
+      @confirm="confirmReason"
     />
+    <ChangeRoleDialog
+      :open="asking === 'role'"
+      :account="account"
+      :loading="role.loading.value"
+      :team-error="role.fieldErrors.value.team"
+      :error="formMessage(role.error.value, ['team'], '')"
+      @close="asking = null"
+      @confirm="confirmRole"
+    />
+    <StepUpDialog :state="stepUp" />
     <TemporaryPasswordModal :issued="issued" @close="issued = null" />
   </div>
 </template>

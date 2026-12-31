@@ -1,8 +1,8 @@
 import { graphql } from '@/generated/gql';
 
 export const CreateAccountDoc = graphql(`
-  mutation CreateAccount($input: CreateAccountInput!) {
-    createAccount(input: $input) {
+  mutation CreateAccount($input: CreateAccountInput!, $stepUpCode: String) {
+    createAccount(input: $input, stepUpCode: $stepUpCode) {
       account {
         ...AccountFields
       }
@@ -42,9 +42,16 @@ export const UnlockAccountDoc = graphql(`
     }
   }
 `);
-export const ResetAuthenticatorDoc = graphql(`
-  mutation ResetAuthenticator($id: ID!, $reason: String!) {
-    resetAuthenticator(id: $id, reason: $reason) {
+export const ResetTotpDoc = graphql(`
+  mutation ResetTotp($id: ID!, $reason: String!, $stepUpCode: String) {
+    resetTotp(id: $id, reason: $reason, stepUpCode: $stepUpCode) {
+      ...AccountFields
+    }
+  }
+`);
+export const ChangeAccountRoleDoc = graphql(`
+  mutation ChangeAccountRole($id: ID!, $roleKey: RoleKey!, $team: String, $stepUpCode: String) {
+    changeAccountRole(id: $id, roleKey: $roleKey, team: $team, stepUpCode: $stepUpCode) {
       ...AccountFields
     }
   }

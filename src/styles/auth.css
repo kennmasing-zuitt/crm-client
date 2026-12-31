@@ -75,3 +75,8 @@
     padding: var(--space-xl) var(--space-lg);
   }
 }
+.l-qr img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

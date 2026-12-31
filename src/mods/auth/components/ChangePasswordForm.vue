@@ -45,7 +45,7 @@ async function submit() {
 </script>
 
 <template>
-  <form class="l-stack account-form" novalidate @submit.prevent="submit">
+  <form class="l-stack l-form" novalidate @submit.prevent="submit">
     <LInput
       v-model="current"
       label="Current password"
@@ -78,9 +78,3 @@ async function submit() {
     </div>
   </form>
 </template>
-
-<style scoped>
-.account-form {
-  max-width: 320px;
-}
-</style>

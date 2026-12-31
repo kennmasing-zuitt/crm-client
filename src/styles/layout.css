@@ -121,3 +121,27 @@
     grid-template-columns: 1fr;
   }
 }
+.l-muted {
+  color: var(--support);
+}
+.l-field-narrow {
+  max-width: var(--search-width);
+}
+/* A value shown once (temporary password): selectable in one click, wraps anywhere. */
+.l-secret {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.l-secret output {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-sm) var(--space-md);
+  border: var(--control-edge);
+  border-radius: var(--radius-sm);
+  background: var(--page);
+  font: var(--type-code-totp);
+  letter-spacing: var(--track-micro);
+  overflow-wrap: anywhere;
+  user-select: all;
+}

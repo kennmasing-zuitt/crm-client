@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
 
-import { LButton, LDataRow } from '@/components/ui';
+import { LButton, LDataRow, PageHeading } from '@/components/ui';
 import { useMutation } from '@/lib/async/useMutation';
 import { formatDateTime } from '@/lib/format/dates';
 import { displayName } from '@/lib/format/names';
@@ -24,28 +24,25 @@ async function onSignOutEverywhere() {
 
 <template>
   <div v-if="me" class="l-page">
-    <header class="l-page-head">
-      <h1>Account</h1>
-    </header>
-    <section class="l-section">
-      <h3><span class="l-n">01</span>Profile</h3>
-      <dl class="l-datarows account-rows">
+    <PageHeading title="Account" />
+    <section class="l-section" aria-label="Profile">
+      <h2 class="t-section">Profile</h2>
+      <dl class="l-datarows l-form">
         <LDataRow label="Name" :value="displayName(me.name)" />
         <LDataRow label="Email" :value="me.email" />
         <LDataRow label="Role" :value="me.roleLabel" />
         <LDataRow
-          v-if="me.lastSignInAt"
           label="Last sign-in"
-          :value="formatDateTime(me.lastSignInAt)"
+          :value="me.lastSignInAt ? formatDateTime(me.lastSignInAt) : 'Never'"
         />
       </dl>
     </section>
-    <section class="l-section">
-      <h3><span class="l-n">02</span>Password</h3>
+    <section class="l-section" aria-label="Password">
+      <h2 class="t-section">Password</h2>
       <ChangePasswordForm />
     </section>
-    <section class="l-section">
-      <h3><span class="l-n">03</span>Sessions</h3>
+    <section class="l-section" aria-label="Sessions">
+      <h2 class="t-section">Sessions</h2>
       <div class="l-stack l-stack-sm">
         <p v-if="everywhere.error.value" class="l-err" role="alert">
           {{ everywhere.error.value.message }}
@@ -63,12 +60,3 @@ async function onSignOutEverywhere() {
     </section>
   </div>
 </template>
-
-<style scoped>
-.account-rows {
-  border-top: 0;
-  padding-top: 0;
-  grid-template-columns: 128px minmax(0, 1fr);
-  max-width: 720px;
-}
-</style>
