@@ -12,7 +12,7 @@ import { refreshAiStatus } from './lib/useAiStatus';
 
 const CANARY = 'sk-canary-c-insights-0000000000000000';
 const OFF = { available: false, provider: null, model: null };
-const ON = { available: true, provider: 'ANTHROPIC', model: 'claude-haiku' };
+const ON = { available: true, provider: 'ANTHROPIC', model: 'claude-haiku-5-5' };
 
 const api = vi.hoisted(() => ({
   status: vi.fn(),
@@ -89,7 +89,7 @@ describe('AiKeyDialog', () => {
     select.value = 'OPENAI';
     select.dispatchEvent(new Event('change'));
     await typeKey(CANARY);
-    api.status.mockResolvedValue({ ...ON, provider: 'OPENAI', model: 'gpt-4o-mini' });
+    api.status.mockResolvedValue({ ...ON, provider: 'OPENAI', model: 'gpt-6-luna' });
     button('Save key').click();
     await flushPromises();
     expect(api.set).toHaveBeenCalledWith('OPENAI', CANARY);
@@ -97,7 +97,7 @@ describe('AiKeyDialog', () => {
     expect(local).not.toHaveBeenCalled();
     const status = document.querySelector('[aria-label="AI key status"]')!.textContent ?? '';
     expect(status).toContain('Set · OpenAI');
-    expect(status).toContain('gpt-4o-mini');
+    expect(status).toContain('gpt-6-luna');
     expect(document.body.innerHTML.includes(CANARY)).toBe(false);
     local.mockRestore();
   });

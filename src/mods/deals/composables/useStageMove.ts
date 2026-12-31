@@ -10,12 +10,14 @@ export type MoveRunner = (
   stage: DealStage,
   before: string | null,
   lost?: LostInput,
+  closedOn?: string,
 ) => Promise<boolean>;
 
 interface Asking {
   id: string;
   title: string;
   amount: number;
+  createdAt: string;
   stage: 'WON' | 'LOST';
 }
 
@@ -28,20 +30,22 @@ export function useStageMove(run: MoveRunner) {
   const asking = shallowRef<Asking | null>(null);
 
   function request(
-    deal: Pick<Deal, 'id' | 'title' | 'amount'>,
+    deal: Pick<Deal, 'id' | 'title' | 'amount' | 'createdAt'>,
     stage: DealStage,
     before: string | null = null,
   ) {
     if (stage === 'WON' || stage === 'LOST') {
-      asking.value = { id: deal.id, title: deal.title, amount: deal.amount, stage };
+      const { id, title, amount, createdAt } = deal;
+      asking.value = { id, title, amount, createdAt, stage };
       return;
     }
     void run(deal.id, stage, before);
   }
-  function confirm(lost?: LostInput) {
+  /** Lost passes the reason; Won the close date the person confirmed (today or earlier). */
+  function confirm(lost?: LostInput, closedOn?: string) {
     const ask = asking.value;
     asking.value = null;
-    if (ask) void run(ask.id, ask.stage, null, ask.stage === 'LOST' ? lost : undefined);
+    if (ask) void run(ask.id, ask.stage, null, ask.stage === 'LOST' ? lost : undefined, closedOn);
   }
 
   return {

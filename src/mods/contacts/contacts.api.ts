@@ -1,6 +1,6 @@
 // Every GraphQL call of the contacts module lives here (eslint: no HTTP elsewhere).
 import type { ContactFieldsFragment } from '@/generated/gql/graphql';
-import type { ContactFilter, ContactInput } from '@/generated/schema';
+import type { ContactFilter, ContactInput, ContactSort } from '@/generated/schema';
 import { gql } from '@/lib/http/client';
 
 import { ArchiveContactDoc, CreateContactDoc, UpdateContactDoc } from './documents/mutations.api';
@@ -8,14 +8,20 @@ import { ContactCountDoc, ContactDoc, ContactsDoc } from './documents/queries.ap
 
 export type Contact = ContactFieldsFragment;
 
-export interface ContactsArgs {
+/** A list query: the filter and the order (NAME_ASC, or LAST_ACTIVITY_DESC for Recently active). */
+export interface ContactQuery {
   filter: ContactFilter;
+  sort: ContactSort;
+}
+export interface ContactsArgs {
+  filter: ContactQuery;
   cursor: string | null;
   first: number;
 }
 
-/** One page of contacts inside the caller's scope (family then given name). */
-export const fetchContacts = (args: ContactsArgs) => gql(ContactsDoc, args).then((d) => d.contacts);
+/** One page of contacts inside the caller's scope, in the query's order. */
+export const fetchContacts = ({ filter, cursor, first }: ContactsArgs) =>
+  gql(ContactsDoc, { ...filter, cursor, first }).then((d) => d.contacts);
 
 /** How many contacts match, without the rows (saved-view tab counts). */
 export const countContacts = (filter: ContactFilter) =>

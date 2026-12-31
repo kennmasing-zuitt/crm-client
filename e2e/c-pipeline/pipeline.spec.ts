@@ -2,6 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 
 import { SALES_MANAGER } from '../support/accounts';
 import { allowGraphqlErrors } from '../support/graphql';
+import { E2E_TODAY } from '../support/session';
 import { expect, test } from '../support/test';
 
 // c-pipeline live flows against the deals server (fresh seeded crm_e2e_* database): the board,
@@ -141,10 +142,26 @@ test('drop on Lost asks for a reason (required); Won confirms the close date', a
   await next.locator('.deal-card-name').click();
   await page.getByRole('dialog', { name: won }).getByRole('button', { name: 'Mark won' }).click();
   const confirm = page.getByRole('dialog', { name: `Mark ${won} won` });
-  await expect(confirm).toContainText('Close date');
-  await expect(confirm).toContainText('31 Dec 2026');
+  const date = confirm.getByLabel('Close date');
+  // The browser clock is E2E_NOW (31 Dec 2026 Manila): today, tomorrow and yesterday are fixed.
+  await expect(date).toHaveValue(E2E_TODAY);
+  await expect(date).toHaveAttribute('max', E2E_TODAY);
+  await date.fill('2027-01-01');
   await confirm.getByRole('button', { name: 'Mark won' }).click();
-  await expect(column(page, 'WON').locator('.deal-card', { hasText: won })).toHaveCount(1);
+  await expect(confirm.getByText('Choose 31 Dec 2026 or earlier.')).toBeVisible();
+  // Yesterday, unless the deal was created later than that (the picker's min is its creation day).
+  const min = (await date.getAttribute('min')) ?? E2E_TODAY;
+  const closedOn = min <= '2026-12-30' ? '2026-12-30' : min;
+  await date.fill(closedOn);
+  await confirm.getByRole('button', { name: 'Mark won' }).click();
+  await expect(confirm).toBeHidden();
+  const wonCard = column(page, 'WON').locator('.deal-card', { hasText: won });
+  await expect(wonCard).toHaveCount(1);
+  await expect(wonCard.locator('.deal-signal')).toHaveText(
+    closedOn === '2026-12-30' ? 'Won 30 Dec' : 'Won 31 Dec',
+  );
+  await expect(column(page, 'WON').locator('.board-col-l2')).toContainText('Last 90 days');
+  await expect(column(page, 'LOST').locator('.board-col-l2')).toContainText('Last 90 days');
 });
 
 test('drawer: "n of N in <stage>" with J/K, then the deal page', async ({ as }, info) => {

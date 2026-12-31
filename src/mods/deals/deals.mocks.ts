@@ -6,9 +6,11 @@ import type { Deal } from './deals.api';
 import { MOCK_OWNERS, mockDeals } from './fixtures/deals.fixture';
 import {
   checkTitle,
+  closedInstant,
   deals,
   derive,
   find,
+  inClosedWindow,
   inScope,
   matches,
   refuse,
@@ -18,6 +20,18 @@ import {
 import { LIMITS, OPEN_STAGES, STAGE_WEIGHT, isClosedStage } from './lib/stages';
 
 // Mock-mode answers (VITE_API=mock, development only) over the mock deal store.
+const CLOSED_PAGE = 200;
+function column(stage: DealStage, list: Deal[]) {
+  return {
+    stage,
+    probability: STAGE_WEIGHT[stage],
+    count: list.length,
+    total: list.reduce((a, d) => a + d.amount, 0),
+    weighted: list.reduce((a, d) => a + d.weighted, 0),
+    deals: isClosedStage(stage) ? list.slice(0, CLOSED_PAGE) : list,
+  };
+}
+
 function moveTo(args: Record<string, unknown>): Deal {
   const stage = args.stage as DealStage;
   if (stage === 'LOST' && !args.lostReason)
@@ -25,14 +39,19 @@ function moveTo(args: Record<string, unknown>): Deal {
   const note = (args.lostNote as string | null) ?? null;
   if (note && note.length > LIMITS.note) throw refuse('VALIDATION_ERROR', 'Note is too long.');
   const closes = isClosedStage(stage);
+  if (!closes && args.closedOn != null)
+    throw refuse('VALIDATION_ERROR', 'Only a won or lost deal takes a close date.', [
+      { path: 'closedOn', rule: 'invalid' },
+    ]);
   const before = args.beforeId ? find(args.beforeId).position : null;
   const now = new Date().toISOString();
+  const closedAt = closes ? closedInstant(args.closedOn, find(args.id).createdAt, now) : null;
   return save(String(args.id), Number(args.expectedVersion), {
     stage,
     probability: STAGE_WEIGHT[stage],
     weighted: Math.round((find(args.id).amount * STAGE_WEIGHT[stage]) / 100),
     position: before === null ? Date.now() : before - 0.5,
-    closedAt: closes ? now : null,
+    closedAt,
     lostReason: stage === 'LOST' ? (args.lostReason as Deal['lostReason']) : null,
     lostNote: stage === 'LOST' ? note : null,
     stageChangedAt: now,
@@ -44,20 +63,22 @@ export const dealsMocks: ModuleMocks = {
     pipeline: ({ scope }) => {
       const pick = inScope((scope as PipelineScope) ?? 'MINE');
       const all = deals().map(derive).filter(pick);
-      const columns = OPEN_STAGES.map((stage) => {
-        const list = all.filter((d) => d.stage === stage).sort((a, b) => a.position - b.position);
-        const total = list.reduce((a, d) => a + d.amount, 0);
-        const weighted = list.reduce((a, d) => a + d.weighted, 0);
-        return {
+      const columns = OPEN_STAGES.map((stage) =>
+        column(
           stage,
-          probability: STAGE_WEIGHT[stage],
-          count: list.length,
-          total,
-          weighted,
-          deals: list,
-        };
-      });
-      return { scope: (scope as PipelineScope) ?? 'MINE', columns };
+          all.filter((d) => d.stage === stage).sort((a, b) => a.position - b.position),
+        ),
+      );
+      const recent = all.filter(inClosedWindow);
+      const closed = (['WON', 'LOST'] as const).map((stage) =>
+        column(
+          stage,
+          recent
+            .filter((d) => d.stage === stage)
+            .sort((a, b) => (b.closedAt ?? '').localeCompare(a.closedAt ?? '')),
+        ),
+      );
+      return { scope: (scope as PipelineScope) ?? 'MINE', columns, closed };
     },
     deal: ({ id }) => derive(find(id)),
     deals: ({ filter, first }) => {

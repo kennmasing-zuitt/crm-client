@@ -87,7 +87,8 @@ describe('kit fixes (DECISIONS 20)', () => {
         rows: [
           { id: '1', name: 'Liza Agustin', email: 'liza.agustin@gintongbutilricemill.com.ph' },
         ],
-        rowKey: (r: { id: string }) => r.id,
+        rowKey: (r: unknown) => (r as { id: string }).id,
+        empty: 'No contacts',
         label: 'Contacts',
       },
     });

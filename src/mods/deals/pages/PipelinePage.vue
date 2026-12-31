@@ -28,7 +28,7 @@ import '../styles/deal.css';
 // board or the table. A card opens in the drawer with J/K; a drag or "Move to…" moves it.
 const can = useCan();
 const pv = usePipelineView();
-const board = useBoard(pv.scope, pv.meId);
+const board = useBoard(pv.scope);
 const mover = useStageMove(board.move);
 const today = manilaDateKey();
 const adding = ref(false);

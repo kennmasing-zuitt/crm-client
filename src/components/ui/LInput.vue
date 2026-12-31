@@ -18,6 +18,9 @@ const props = withDefaults(
     required?: boolean;
     optional?: boolean;
     maxlength?: number;
+    /** Date and number inputs: the native picker's bounds (validation still runs in the form). */
+    min?: string;
+    max?: string;
     suffix?: string;
     icon?: Component;
     inputmode?: 'text' | 'numeric' | 'decimal' | 'tel' | 'email' | 'search';
@@ -31,6 +34,8 @@ const props = withDefaults(
     id: undefined,
     autocomplete: undefined,
     maxlength: undefined,
+    min: undefined,
+    max: undefined,
     suffix: undefined,
     icon: undefined,
     inputmode: undefined,
@@ -62,6 +67,8 @@ defineExpose({ focus: () => el.value?.focus() });
         :disabled="disabled"
         :required="required"
         :maxlength="maxlength"
+        :min="min"
+        :max="max"
         :inputmode="inputmode"
         :aria-label="ariaLabel"
         :aria-invalid="error ? true : undefined"

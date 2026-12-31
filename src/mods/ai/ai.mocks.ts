@@ -6,11 +6,12 @@ import { mockKeyProvider } from './ai.api';
 
 // Mock-mode answers (VITE_API=mock, development only). aiStatus follows the dialog (the provider
 // set through setAiKey in mock mode); drafts are fixed text labelled by the page as a draft.
+// The server's default model per provider (its allow-list, DECISIONS 21).
 const MODELS = {
-  ANTHROPIC: 'claude-haiku',
-  OPENAI: 'gpt-4o-mini',
-  GEMINI: 'gemini-flash',
-  OPENROUTER: 'openrouter-default',
+  ANTHROPIC: 'claude-haiku-5-5',
+  OPENAI: 'gpt-6-luna',
+  GEMINI: 'gemini-3.5-flash-lite',
+  OPENROUTER: 'openai/gpt-6-luna',
 } as const;
 
 function unavailable(): never {

@@ -1,7 +1,7 @@
 import { GraphQLError } from 'graphql';
 
 import type { DealFilter, PipelineScope } from '@/generated/gql/graphql';
-import { manilaDateKey } from '@/lib/format/dates';
+import { addDays, manilaDateKey, manilaInstant } from '@/lib/format/dates';
 import { currentSession } from '@/mods/auth/public';
 
 import type { Deal } from '../deals.api';
@@ -13,9 +13,27 @@ import { mockDeals } from './deals.fixture';
 let store: Deal[] | null = null;
 export const deals = () => (store ??= mockDeals());
 export const setDeals = (next: Deal[]) => (store = next);
-export const refuse = (code: string, message: string) =>
-  new GraphQLError(message, { extensions: { code } });
+export const refuse = (code: string, message: string, fields?: { path: string; rule: string }[]) =>
+  new GraphQLError(message, { extensions: fields ? { code, fields } : { code } });
 const DAY_MS = 86_400_000;
+/** Won and Lost on the board: deals closed in the last 90 Manila days, today included. */
+export const CLOSED_WINDOW_DAYS = 90;
+
+/** moveDeal's closedOn as the server applies it: today (or none) = now, earlier = 12:00 Manila. */
+export function closedInstant(closedOn: unknown, createdAt: string, now: string): string {
+  if (closedOn == null) return now;
+  const on = String(closedOn);
+  const bad = (message: string) =>
+    refuse('VALIDATION_ERROR', message, [{ path: 'closedOn', rule: 'invalid' }]);
+  if (on > manilaDateKey()) throw bad('Use today or an earlier date.');
+  if (on < manilaDateKey(createdAt))
+    throw bad('Use a date on or after the day the deal was created.');
+  return on === manilaDateKey() ? now : manilaInstant(on, '12:00');
+}
+
+/** True when a closed deal's close falls inside the board's window. */
+export const inClosedWindow = (d: Deal) =>
+  !!d.closedAt && manilaDateKey(d.closedAt) >= addDays(manilaDateKey(), 1 - CLOSED_WINDOW_DAYS);
 
 export function derive(deal: Deal): Deal {
   const today = manilaDateKey();

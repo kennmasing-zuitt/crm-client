@@ -42,8 +42,8 @@ export const ContactFields = graphql(`
 `);
 
 export const ContactsDoc = graphql(`
-  query Contacts($filter: ContactFilter, $cursor: String, $first: Int) {
-    contacts(filter: $filter, cursor: $cursor, first: $first) {
+  query Contacts($filter: ContactFilter, $sort: ContactSort, $cursor: String, $first: Int) {
+    contacts(filter: $filter, sort: $sort, cursor: $cursor, first: $first) {
       total
       nextCursor
       items {

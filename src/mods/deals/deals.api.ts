@@ -45,6 +45,8 @@ export interface MoveArgs {
   expectedVersion: number;
   lostReason?: LostReason | null;
   lostNote?: string | null;
+  /** WON/LOST only: the Manila close date, today or earlier (the server defaults to today). */
+  closedOn?: string | null;
 }
 export const moveDeal = (args: MoveArgs) => gql(MoveDealDoc, args).then((d) => d.moveDeal);
 

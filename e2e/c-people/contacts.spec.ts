@@ -17,8 +17,9 @@ test('Contacts: team scope, saved views, search, row height and phone layout', a
   expect(all).toBe(88);
   expect(await tabCount(page, 'All contacts')).toBe(88);
   expect(await tabCount(page, 'Mine')).toBe(33);
-  await expect(page.getByRole('navigation').getByRole('link', { name: /^Contacts/ })).toContainText(
-    '88',
+  // Nav counts are only for actionable work (DECISIONS 20): Contacts carries none.
+  await expect(page.getByRole('navigation').getByRole('link', { name: /^Contacts/ })).toHaveText(
+    'Contacts',
   );
   const rows = page.getByRole('table', { name: 'Contacts' }).locator('tbody tr');
   await expect(rows).toHaveCount(20);
@@ -141,4 +142,37 @@ test('Contacts: Log call from a list row reaches the composer in 1 click', async
   await expect
     .poll(() => page.evaluate(() => !!document.activeElement?.closest('[data-panel="log"]')))
     .toBe(true);
+});
+
+test('Contacts: Recently active lists the most recently active first, as the server orders them', async ({
+  as,
+}) => {
+  const page = await as(SALES_MANAGER);
+  await page.goto('/contacts');
+  await page.getByRole('tab', { name: 'Recently active' }).click();
+  await expect(page).toHaveURL(/view=recent/);
+  const res = await page.request.post('/graphql', {
+    headers: { 'content-type': 'application/json', 'x-crm-client': 'web' },
+    data: {
+      query: `{ contacts(sort: LAST_ACTIVITY_DESC, first: 5) {
+        total items { name { display } lastActivityAt } } }`,
+    },
+  });
+  const { contacts } = (
+    (await res.json()) as {
+      data: {
+        contacts: {
+          total: number;
+          items: { name: { display: string }; lastActivityAt: string | null }[];
+        };
+      };
+    }
+  ).data;
+  expect(contacts.total, 'the whole team list, not a subset').toBe(88);
+  const at = contacts.items.map((c) => c.lastActivityAt ?? '');
+  expect(at, 'server order: latest activity first').toEqual([...at].sort().reverse());
+  const rows = page.getByRole('table', { name: 'Contacts' }).locator('tbody tr');
+  await expect(rows.first().locator('td').first()).toHaveText(contacts.items[0]!.name.display);
+  const shown = (await rows.locator('td:first-child').allTextContents()).slice(0, 5);
+  expect(shown.map((t) => t.trim())).toEqual(contacts.items.map((c) => c.name.display));
 });

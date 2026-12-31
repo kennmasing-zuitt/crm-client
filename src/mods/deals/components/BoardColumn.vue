@@ -6,12 +6,13 @@ import type { DealStage } from '@/generated/gql/graphql';
 import type { BoardColumn } from '../lib/board';
 import type { DropTarget } from '../lib/drop';
 import { pesoWhole } from '../lib/money';
-import { COLUMN_PAGE, STAGE_LABEL } from '../lib/stages';
+import { COLUMN_PAGE, STAGE_LABEL, isClosedStage } from '../lib/stages';
 import DealCard from './DealCard.vue';
 
 // One stage column (DESIGN.md board-column): the 2 px weight track at the stage probability,
-// name + count, then total (support) and weighted (ink, right). Cards follow; past 12 a
-// "n more" button shows the rest. While a card is dragged over it the column is the drop target.
+// name + count, then total (support) and weighted (ink, right); Won and Lost show their window.
+// Cards follow; past 12 a "n more" button shows the rest. While a card is dragged over it the
+// column is the drop target.
 const props = defineProps<{
   col: BoardColumn;
   largest: number;
@@ -42,6 +43,9 @@ const shown = computed(() => {
 const more = computed(() => props.col.deals.length - shown.value.length);
 const isTarget = computed(() => !!props.dragging && props.target?.stage === props.col.stage);
 const total = computed(() => (props.col.complete ? pesoWhole(props.col.total) : ''));
+// Won and Lost hold the deals closed in the last 90 Manila days (DECISIONS 21): the window and
+// the amount closed, no weighted figure (it is the total for Won and nothing for Lost).
+const closed = computed(() => isClosedStage(props.col.stage));
 </script>
 
 <template>
@@ -60,7 +64,11 @@ const total = computed(() => (props.col.complete ? pesoWhole(props.col.total) : 
         <h2 class="board-col-name">{{ label }}</h2>
         <span class="board-col-meta l-fig">{{ col.count }}</span>
       </div>
-      <div class="board-col-l2">
+      <div v-if="closed" class="board-col-l2">
+        <span class="board-col-meta">Last 90 days</span>
+        <b class="l-fig" :aria-label="total ? `Total ${total}` : undefined">{{ total }}</b>
+      </div>
+      <div v-else class="board-col-l2">
         <span class="board-col-meta l-fig">{{ total }}</span>
         <b class="l-fig" :aria-label="`Weighted ${pesoWhole(col.weighted)}`">{{
           pesoWhole(col.weighted)

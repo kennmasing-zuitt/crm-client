@@ -42,7 +42,7 @@ const composer = computed(() =>
   panels.some((p) => p.area === 'main' && p.types.includes('DEAL') && can(p.requires)),
 );
 
-const run: MoveRunner = async (id, stage, _before, lost) => {
+const run: MoveRunner = async (id, stage, _before, lost, closedOn) => {
   if (!deal.value) return false;
   try {
     deal.value = await moveDeal({
@@ -52,6 +52,7 @@ const run: MoveRunner = async (id, stage, _before, lost) => {
       expectedVersion: deal.value.version,
       lostReason: lost?.reason ?? null,
       lostNote: lost?.note ?? null,
+      closedOn: closedOn ?? null,
     });
     push({ tone: 'success', text: `${deal.value.title} moved to ${STAGE_LABEL[stage]}` });
     return true;

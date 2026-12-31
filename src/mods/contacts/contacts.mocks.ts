@@ -1,6 +1,7 @@
 import { GraphQLError } from 'graphql';
 
 import type { ModuleMocks } from '@/lib/registry/mocks';
+import { mockOrder } from '@/lib/registry/mockSort';
 
 import { companyTitle, MOCK_CONTACTS, MOCK_OWNERS } from './fixtures/contacts';
 
@@ -87,10 +88,12 @@ function bump(row: Row, expected: unknown) {
 
 export const contactsMocks: ModuleMocks = {
   Query: {
-    contacts: ({ filter, cursor, first }) => {
+    contacts: ({ filter, sort, cursor, first }) => {
       const size = Math.min(Math.max(Number(first ?? 20), 1), 50);
       const at = Number(cursor ?? 0) || 0;
-      const all = rows.filter((c) => matches(c, (filter ?? {}) as Filter)).sort(byName);
+      const all = rows
+        .filter((c) => matches(c, (filter ?? {}) as Filter))
+        .sort(mockOrder(sort, byName));
       const next = at + size < all.length ? String(at + size) : null;
       return { items: all.slice(at, at + size).map(view), total: all.length, nextCursor: next };
     },

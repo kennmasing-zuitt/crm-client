@@ -23,7 +23,11 @@ const companyId = computed(() => {
 });
 const list = useQuery(fetchContacts, () =>
   companyId.value
-    ? { filter: { companyId: companyId.value }, cursor: null, first: LIMIT + 1 }
+    ? {
+        filter: { filter: { companyId: companyId.value }, sort: 'NAME_ASC' as const },
+        cursor: null,
+        first: LIMIT + 1,
+      }
     : null,
 );
 const others = computed(() =>

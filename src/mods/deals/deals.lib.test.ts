@@ -18,23 +18,22 @@ import { filterColumns, readView, viewQuery } from './lib/view';
 const TODAY = '2026-12-31';
 const deals = mockDeals(TODAY);
 const byStage = (stage: string) => deals.filter((d) => d.stage === stage);
-const open = ['LEAD', 'QUALIFIED', 'PROPOSAL', 'NEGOTIATION'].map((stage) => {
+type Pipeline = Parameters<typeof buildBoard>[0];
+const column = (stage: string, count?: number, total?: number) => {
   const list = byStage(stage);
   return {
     stage,
     probability: list[0]?.probability ?? 0,
-    count: list.length,
-    total: list.reduce((a, d) => a + d.amount, 0),
+    count: count ?? list.length,
+    total: total ?? list.reduce((a, d) => a + d.amount, 0),
     weighted: list.reduce((a, d) => a + d.weighted, 0),
     deals: list,
   };
-}) as Parameters<typeof buildBoard>[0];
-const board = () =>
-  buildBoard(
-    open,
-    { items: byStage('WON'), total: byStage('WON').length },
-    { items: byStage('LOST'), total: 9 },
-  );
+};
+const open = ['LEAD', 'QUALIFIED', 'PROPOSAL', 'NEGOTIATION'].map((s) => column(s));
+// LOST: the server holds 9 closed in the window and lists fewer (count/total cover all 9).
+const closed = [column('WON'), column('LOST', 9, 123_456_00)];
+const board = () => buildBoard({ columns: open, closed } as Pipeline);
 const col = (cols: BoardColumn[], stage: string) => cols.find((c) => c.stage === stage)!;
 
 describe('money in centavos', () => {
@@ -93,7 +92,7 @@ describe('card signal (next activity word)', () => {
 });
 
 describe('board data', () => {
-  it('builds six columns; a closed column listing fewer than its count is incomplete', () => {
+  it("builds six columns from pipeline columns + closed; counts and sums are the server's", () => {
     const cols = board();
     expect(cols.map((c) => c.stage)).toEqual([
       'LEAD',
@@ -106,6 +105,14 @@ describe('board data', () => {
     expect(col(cols, 'WON').complete).toBe(true);
     expect(col(cols, 'LOST').complete).toBe(false);
     expect(col(cols, 'LOST').count).toBe(9);
+    expect(col(cols, 'LOST').total).toBe(123_456_00);
+    expect(col(cols, 'WON').deals.map((d) => d.id)).toEqual(byStage('WON').map((d) => d.id));
+  });
+
+  it('a stage the server leaves out is an empty column (no closed deals in the window)', () => {
+    const cols = buildBoard({ columns: open, closed: [] } as unknown as Pipeline);
+    expect(col(cols, 'WON')).toMatchObject({ count: 0, total: 0, deals: [], complete: true });
+    expect(col(cols, 'LOST')).toMatchObject({ count: 0, total: 0, deals: [], complete: true });
   });
 
   it('moves a deal before another and moves its amount and weighted with it', () => {

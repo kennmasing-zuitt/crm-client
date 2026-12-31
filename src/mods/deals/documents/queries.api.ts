@@ -60,6 +60,16 @@ export const PipelineDoc = graphql(`
           ...DealFields
         }
       }
+      closed {
+        stage
+        probability
+        count
+        total
+        weighted
+        deals {
+          ...DealFields
+        }
+      }
     }
   }
 `);

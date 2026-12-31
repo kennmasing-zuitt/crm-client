@@ -23,7 +23,7 @@ afterEach(() => vi.unstubAllGlobals());
 describe('POST /ai/key (SYNTHESIS graft 1: never GraphQL)', () => {
   it('sends the key in the JSON body of /ai/key only, with the CSRF header and the cookie', async () => {
     const fetchMock = fakeFetch(200, {
-      status: { available: true, provider: 'OPENAI', model: 'gpt-4o-mini' },
+      status: { available: true, provider: 'OPENAI', model: 'gpt-6-luna' },
     });
     await setAiKey('OPENAI', CANARY);
     expect(fetchMock).toHaveBeenCalledTimes(1);

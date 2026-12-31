@@ -1,16 +1,20 @@
 import type { LocationQuery, LocationQueryRaw } from 'vue-router';
 
-import type { ContactFilter, Lifecycle } from '@/generated/schema';
+import type { ContactFilter, ContactSort, Lifecycle } from '@/generated/schema';
 
 import { isLifecycle } from './display';
 import { LIMITS } from './form';
 
-/** Saved views on the heading rule. "Recently active" needs the server sort (report request 1). */
-export type ContactView = 'all' | 'mine';
+/** Saved views on the heading rule. Recently active is the whole list, most recently active first. */
+export type ContactView = 'all' | 'mine' | 'recent';
 export const VIEWS: readonly { key: ContactView; label: string }[] = [
   { key: 'all', label: 'All contacts' },
   { key: 'mine', label: 'Mine' },
+  { key: 'recent', label: 'Recently active' },
 ];
+const VIEW_KEYS = VIEWS.map((v) => v.key) as readonly string[];
+export const isContactView = (value: unknown): value is ContactView =>
+  typeof value === 'string' && VIEW_KEYS.includes(value);
 
 /** The list's view and filters, kept in the URL so they can be shared and survive a reload. */
 export interface ContactListState {
@@ -26,9 +30,10 @@ const one = (value: LocationQuery[string] | undefined) =>
   (Array.isArray(value) ? value[0] : value)?.trim() || null;
 
 export function stateFromQuery(query: LocationQuery): ContactListState {
+  const view = one(query.view);
   const lifecycle = one(query.lifecycle);
   return {
-    view: one(query.view) === 'mine' ? 'mine' : 'all',
+    view: isContactView(view) ? view : 'all',
     q: (one(query.q) ?? '').slice(0, LIMITS.search),
     lifecycle: isLifecycle(lifecycle) ? lifecycle : null,
     ownerId: one(query.owner),
@@ -62,3 +67,7 @@ export function filterOf(state: ContactListState, meId: string | null): ContactF
     tag: state.tag,
   };
 }
+
+/** The list order of a view: Recently active is LAST_ACTIVITY_DESC, the others by name. */
+export const sortOf = (state: ContactListState): ContactSort =>
+  state.view === 'recent' ? 'LAST_ACTIVITY_DESC' : 'NAME_ASC';

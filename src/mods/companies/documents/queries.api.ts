@@ -24,8 +24,8 @@ export const CompanyFields = graphql(`
 `);
 
 export const CompaniesDoc = graphql(`
-  query Companies($filter: CompanyFilter, $cursor: String, $first: Int) {
-    companies(filter: $filter, cursor: $cursor, first: $first) {
+  query Companies($filter: CompanyFilter, $sort: CompanySort, $cursor: String, $first: Int) {
+    companies(filter: $filter, sort: $sort, cursor: $cursor, first: $first) {
       total
       nextCursor
       items {

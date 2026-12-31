@@ -25,6 +25,7 @@ export const MoveDealDoc = graphql(`
     $expectedVersion: Int!
     $lostReason: LostReason
     $lostNote: String
+    $closedOn: Date
   ) {
     moveDeal(
       id: $id
@@ -33,6 +34,7 @@ export const MoveDealDoc = graphql(`
       expectedVersion: $expectedVersion
       lostReason: $lostReason
       lostNote: $lostNote
+      closedOn: $closedOn
     ) {
       ...DealFields
     }

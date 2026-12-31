@@ -88,7 +88,7 @@ describe('ContactsPage', () => {
     const { w } = await page(['contacts:write', 'activities:write']);
     expect(w.find('.l-heading-facts').text()).toBe('120 contacts · 1 in this view');
     const tabs = w.findAll('[role=tab]').map((t) => t.text());
-    expect(tabs).toEqual(['All contacts120', 'Mine34']);
+    expect(tabs).toEqual(['All contacts120', 'Mine34', 'Recently active']);
     expect(w.find('tbody').text()).toContain('Maria Lourdes Santos');
     expect(w.find('.l-heading-actions').text()).toBe('Add contact');
     expect(w.find('.l-row-actions button').text()).toBe('Log call');
@@ -107,7 +107,20 @@ describe('ContactsPage', () => {
     expect(r.currentRoute.value.query).toEqual({ view: 'mine' });
     expect(fetchContacts).toHaveBeenLastCalledWith(
       expect.objectContaining({
-        filter: expect.objectContaining({ ownerId: 'me1' }),
+        filter: { filter: expect.objectContaining({ ownerId: 'me1' }), sort: 'NAME_ASC' },
+        cursor: null,
+      }),
+    );
+  });
+
+  it('Recently active (DECISIONS 20) asks for the whole list, most recently active first', async () => {
+    const { w, r } = await page([]);
+    await w.findAll('[role=tab]')[2]!.trigger('click');
+    await flushPromises();
+    expect(r.currentRoute.value.query).toEqual({ view: 'recent' });
+    expect(fetchContacts).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        filter: { filter: expect.objectContaining({ ownerId: null }), sort: 'LAST_ACTIVITY_DESC' },
         cursor: null,
       }),
     );

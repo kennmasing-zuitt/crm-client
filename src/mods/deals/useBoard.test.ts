@@ -13,29 +13,29 @@ import type { BoardColumn } from './lib/board';
 
 vi.mock('./deals.api', () => ({
   fetchPipeline: vi.fn(),
-  fetchDeals: vi.fn(),
   moveDeal: vi.fn(),
 }));
 
 const deals = mockDeals('2026-12-31');
 const stage = (s: string) => deals.filter((d) => d.stage === s);
-const page = (s: string) => ({ items: stage(s), total: stage(s).length, nextCursor: null });
+const column = (s: api.Deal['stage']) => ({
+  stage: s,
+  probability: stage(s)[0]!.probability,
+  count: stage(s).length,
+  total: stage(s).reduce((a, d) => a + d.amount, 0),
+  weighted: stage(s).reduce((a, d) => a + d.weighted, 0),
+  deals: stage(s),
+});
 const pipeline = (scope: 'MINE' | 'TEAM' | 'ALL') => ({
   scope,
-  columns: (['LEAD', 'QUALIFIED', 'PROPOSAL', 'NEGOTIATION'] as const).map((s) => ({
-    stage: s,
-    probability: stage(s)[0]!.probability,
-    count: stage(s).length,
-    total: stage(s).reduce((a, d) => a + d.amount, 0),
-    weighted: stage(s).reduce((a, d) => a + d.weighted, 0),
-    deals: stage(s),
-  })),
+  columns: (['LEAD', 'QUALIFIED', 'PROPOSAL', 'NEGOTIATION'] as const).map(column),
+  closed: (['WON', 'LOST'] as const).map(column),
 });
 
 async function setup() {
   let board!: ReturnType<typeof useBoard>;
   const scope = ref<'MINE' | 'TEAM' | 'ALL'>('TEAM');
-  mount(defineComponent({ setup: () => ((board = useBoard(scope, () => 'me')), () => h('div')) }));
+  mount(defineComponent({ setup: () => ((board = useBoard(scope)), () => h('div')) }));
   await vi.waitFor(() => expect(board.columns.value.length).toBe(6));
   return { board, scope };
 }
@@ -44,7 +44,6 @@ const ids = (cols: BoardColumn[], s: string) => col(cols, s).deals.map((d) => d.
 
 beforeEach(() => {
   vi.mocked(api.fetchPipeline).mockImplementation(async (scope) => pipeline(scope));
-  vi.mocked(api.fetchDeals).mockImplementation(async ({ filter }) => page(filter.stage!));
 });
 afterEach(() => {
   vi.clearAllMocks();
@@ -53,15 +52,15 @@ afterEach(() => {
 });
 
 describe('useBoard: optimistic move with rollback', () => {
-  it('loads Won and Lost for the scope; Mine asks for my deals only', async () => {
-    const { scope } = await setup();
-    expect(api.fetchDeals).toHaveBeenCalledWith({ filter: { stage: 'WON' }, first: 50 });
+  it('one pipeline read per scope fills all six columns, Won and Lost from closed', async () => {
+    const { board, scope } = await setup();
+    expect(api.fetchPipeline).toHaveBeenCalledTimes(1);
+    expect(api.fetchPipeline).toHaveBeenLastCalledWith('TEAM');
+    expect(ids(board.columns.value, 'WON')).toEqual(stage('WON').map((d) => d.id));
+    expect(ids(board.columns.value, 'LOST')).toEqual(stage('LOST').map((d) => d.id));
     scope.value = 'MINE';
     await vi.waitFor(() => expect(api.fetchPipeline).toHaveBeenLastCalledWith('MINE'));
-    expect(api.fetchDeals).toHaveBeenCalledWith({
-      filter: { stage: 'LOST', ownerId: 'me' },
-      first: 50,
-    });
+    expect(api.fetchPipeline).toHaveBeenCalledTimes(2);
   });
 
   it('moves at once, sends the version and before id, then shows the server copy', async () => {
@@ -81,6 +80,7 @@ describe('useBoard: optimistic move with rollback', () => {
       expectedVersion: deal.version,
       lostReason: null,
       lostNote: null,
+      closedOn: null,
     });
     answer({
       ...deal,
@@ -146,5 +146,20 @@ describe('useBoard: optimistic move with rollback', () => {
     vi.mocked(api.moveDeal).mockClear();
     expect(await board.move(a!.id, 'LEAD', b!.id)).toBe(true);
     expect(api.moveDeal).not.toHaveBeenCalled();
+  });
+
+  it('Won sends the confirmed close date; an open stage never sends one', async () => {
+    const { board } = await setup();
+    const [deal, other] = stage('PROPOSAL');
+    vi.mocked(api.moveDeal).mockResolvedValue({ ...deal!, stage: 'WON' });
+    await board.move(deal!.id, 'WON', null, undefined, '2026-12-20');
+    expect(api.moveDeal).toHaveBeenLastCalledWith(
+      expect.objectContaining({ stage: 'WON', closedOn: '2026-12-20', lostReason: null }),
+    );
+    vi.mocked(api.moveDeal).mockResolvedValue({ ...other!, stage: 'NEGOTIATION' });
+    await board.move(other!.id, 'NEGOTIATION', null, undefined, '2026-12-20');
+    expect(api.moveDeal).toHaveBeenLastCalledWith(
+      expect.objectContaining({ stage: 'NEGOTIATION', closedOn: null }),
+    );
   });
 });

@@ -8,7 +8,7 @@ import RecordActions from './components/RecordActions.vue';
 import { MOCK_COMPANIES } from './fixtures/companies';
 import { bareHost, checkForm, emptyForm, toInput } from './lib/form';
 import { useCursorList } from './lib/useCursorList';
-import { filterOf, queryFromState, rangeOf, stateFromQuery } from './lib/views';
+import { filterOf, queryFromState, rangeOf, sortOf, stateFromQuery } from './lib/views';
 
 describe('company form', () => {
   it('stores a bare host and nulls empty optionals', () => {
@@ -58,6 +58,16 @@ describe('company list state', () => {
     expect(rangeOf(2, 20, 45)).toBe('21–40 of 45');
     expect(rangeOf(1, 20, 0)).toBe('0 of 0');
   });
+
+  it('Recently active (DECISIONS 20) is a view in the URL that orders by last activity', () => {
+    const recent = stateFromQuery({ view: 'recent' });
+    expect(queryFromState(recent)).toEqual({ view: 'recent' });
+    expect([sortOf(recent), sortOf(stateFromQuery({}))]).toEqual([
+      'LAST_ACTIVITY_DESC',
+      'NAME_ASC',
+    ]);
+    expect(stateFromQuery({ view: 'nonsense' }).view).toBe('all');
+  });
 });
 
 describe('companies mocks', () => {
@@ -70,6 +80,17 @@ describe('companies mocks', () => {
     expect(page.items.map((c) => c.name)).toEqual(
       [...page.items.map((c) => c.name)].sort((a, b) => a.localeCompare(b)),
     );
+  });
+
+  it('orders LAST_ACTIVITY_DESC newest first, never-active last, like the server', () => {
+    const page = q.companies!({ sort: 'LAST_ACTIVITY_DESC', first: 50 }) as {
+      items: { lastActivityAt: string | null }[];
+    };
+    const at = page.items.map((c) => c.lastActivityAt);
+    const active = at.filter((v): v is string => v !== null);
+    expect(active).toEqual([...active].sort().reverse());
+    expect(at.slice(active.length).every((v) => v === null)).toBe(true);
+    expect(at.at(-1)).toBeNull();
   });
 
   it('refuses a name that differs only in case and punctuation', () => {

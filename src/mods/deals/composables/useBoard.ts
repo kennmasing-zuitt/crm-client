@@ -4,7 +4,7 @@ import { useToast } from '@/components/ui';
 import type { DealStage, LostReason, PipelineScope } from '@/generated/gql/graphql';
 import { toGraphqlError, type GraphqlError } from '@/lib/errors/graphqlError';
 
-import { fetchDeals, fetchPipeline, moveDeal, type Deal } from '../deals.api';
+import { fetchPipeline, moveDeal, type Deal } from '../deals.api';
 import {
   buildBoard,
   insertDeal,
@@ -20,16 +20,15 @@ export interface LostInput {
   reason: LostReason;
   note: string | null;
 }
-/** Won and Lost list this many of their latest deals. */
-const CLOSED_PAGE = 50;
 const RELOAD_ON = new Set(['VERSION_CONFLICT', 'NOT_FOUND']);
 
 /**
- * The board for a scope: four open columns from `pipeline`, Won and Lost from `deals`. `move` is
+ * The board for a scope, one `pipeline` read: four open columns, then Won and Lost (closed in the
+ * last 90 days). `move` is
  * optimistic: the card moves at once, the server's copy replaces it, and on an error the card goes
  * back where it was and a toast shows the server's message (a stale version reloads the board).
  */
-export function useBoard(scope: Ref<PipelineScope>, meId: () => string | null) {
+export function useBoard(scope: Ref<PipelineScope>) {
   const columns = shallowRef<BoardColumn[]>([]);
   const loading = ref(false);
   const error = shallowRef<GraphqlError>();
@@ -39,19 +38,11 @@ export function useBoard(scope: Ref<PipelineScope>, meId: () => string | null) {
 
   async function load() {
     const mine = ++ticket;
-    const s = scope.value;
-    const ownerId = s === 'MINE' ? meId() : null;
-    const closed = (stage: DealStage) =>
-      fetchDeals({ filter: { stage, ...(ownerId ? { ownerId } : {}) }, first: CLOSED_PAGE });
     loading.value = true;
     try {
-      const [pipeline, won, lost] = await Promise.all([
-        fetchPipeline(s),
-        closed('WON'),
-        closed('LOST'),
-      ]);
+      const pipeline = await fetchPipeline(scope.value);
       if (mine !== ticket) return;
-      columns.value = buildBoard(pipeline.columns, won, lost);
+      columns.value = buildBoard(pipeline);
       error.value = undefined;
     } catch (thrown) {
       if (mine === ticket) error.value = toGraphqlError(thrown);
@@ -69,7 +60,13 @@ export function useBoard(scope: Ref<PipelineScope>, meId: () => string | null) {
   }
 
   /** Moves a deal; resolves true when the server accepted it. */
-  async function move(id: string, stage: DealStage, before: string | null, lost?: LostInput) {
+  async function move(
+    id: string,
+    stage: DealStage,
+    before: string | null,
+    lost?: LostInput,
+    closedOn?: string,
+  ) {
     const at = locate(columns.value, id);
     if (!at || pending.value.has(id)) return false;
     if (isNoop(columns.value, id, stage, before)) return true;
@@ -85,6 +82,7 @@ export function useBoard(scope: Ref<PipelineScope>, meId: () => string | null) {
         expectedVersion: at.deal.version,
         lostReason: lost?.reason ?? null,
         lostNote: lost?.note || null,
+        closedOn: isClosedStage(stage) ? (closedOn ?? null) : null,
       });
       columns.value = replaceDeal(columns.value, deal);
       push({ tone: 'success', text: `${deal.title} moved to ${STAGE_LABEL[deal.stage]}` });

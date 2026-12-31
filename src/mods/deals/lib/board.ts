@@ -3,7 +3,8 @@ import type { DealStage, PipelineQuery } from '@/generated/gql/graphql';
 import type { Deal } from '../deals.api';
 import { STAGE_WEIGHT, STAGES, isClosedStage } from './stages';
 
-// The board as plain data: six columns (four open from `pipeline`, Won and Lost from `deals`).
+// The board as plain data: six columns, all from `pipeline` (four open, then Won and Lost from
+// `closed`: deals closed in the last 90 Manila days, DECISIONS 21).
 // Every change returns new arrays, so an optimistic move can be rolled back by keeping the old.
 export interface BoardColumn {
   stage: DealStage;
@@ -15,11 +16,7 @@ export interface BoardColumn {
   /** False when the server holds more deals than the column lists (sums then cover only some). */
   complete: boolean;
 }
-type OpenColumn = PipelineQuery['pipeline']['columns'][number];
-export interface ClosedPage {
-  items: Deal[];
-  total: number;
-}
+type PipelineData = Pick<PipelineQuery['pipeline'], 'columns' | 'closed'>;
 
 export const weightedOf = (amount: number, stage: DealStage) =>
   Math.round((amount * STAGE_WEIGHT[stage]) / 100);
@@ -39,12 +36,14 @@ function summed(stage: DealStage, deals: Deal[], count = deals.length): BoardCol
   };
 }
 
-/** Six columns in stage order; Won and Lost list their deals newest stage change first. */
-export function buildBoard(open: readonly OpenColumn[], won: ClosedPage, lost: ClosedPage) {
+/**
+ * Six columns in stage order, counts and sums as the server gave them (they cover every deal of
+ * the column, also those beyond the cards listed); Won and Lost list the latest closed first.
+ */
+export function buildBoard(pipeline: PipelineData) {
+  const all = [...pipeline.columns, ...pipeline.closed];
   return STAGES.map((stage): BoardColumn => {
-    if (stage === 'WON') return summed(stage, [...won.items], won.total);
-    if (stage === 'LOST') return summed(stage, [...lost.items], lost.total);
-    const col = open.find((c) => c.stage === stage);
+    const col = all.find((c) => c.stage === stage);
     if (!col) return summed(stage, []);
     const deals = [...col.deals];
     return { ...col, deals, complete: deals.length >= col.count };

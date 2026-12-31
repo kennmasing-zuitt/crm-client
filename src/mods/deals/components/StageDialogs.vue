@@ -18,7 +18,8 @@ defineProps<{ mover: ReturnType<typeof useStageMove> }>();
     :open="mover.wonOpen.value"
     :title="mover.asking.value?.title ?? ''"
     :amount="mover.asking.value?.amount ?? 0"
+    :created-at="mover.asking.value?.createdAt ?? ''"
     @close="mover.cancel()"
-    @confirm="mover.confirm()"
+    @confirm="mover.confirm(undefined, $event)"
   />
 </template>

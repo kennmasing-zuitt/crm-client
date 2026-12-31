@@ -19,8 +19,10 @@ import { useCursorList } from '../lib/useCursorList';
 import {
   type CompanyListState,
   filterOf,
+  isCompanyView,
   queryFromState,
   rangeOf,
+  sortOf,
   stateFromQuery,
   VIEWS,
 } from '../lib/views';
@@ -35,7 +37,11 @@ const toast = useToast();
 
 const state = computed(() => stateFromQuery(route.query));
 const meId = computed(() => me.value?.id ?? null);
-const list = useCursorList(fetchCompanies, () => filterOf(state.value, meId.value), PAGE_SIZE);
+const list = useCursorList(
+  fetchCompanies,
+  () => ({ filter: filterOf(state.value, meId.value), sort: sortOf(state.value) }),
+  PAGE_SIZE,
+);
 const counts = useQuery(
   async (id: string | null) => {
     const [all, mine] = await Promise.all([
@@ -52,13 +58,14 @@ function change(patch: Partial<CompanyListState>) {
 }
 const view = computed({
   get: () => state.value.view,
-  set: (key: string) => change({ view: key === 'mine' ? 'mine' : 'all' }),
+  set: (key: string) => change({ view: isCompanyView(key) ? key : 'all' }),
 });
 const tabs = computed(() =>
   VIEWS.map((v) => ({
     key: v.key,
     label: v.label,
-    count: counts.data.value ? counts.data.value[v.key] : undefined,
+    // Recently active is an order of the whole list, not a subset: no count of its own.
+    count: v.key !== 'recent' && counts.data.value ? counts.data.value[v.key] : undefined,
   })),
 );
 
