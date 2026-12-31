@@ -17,8 +17,16 @@
 }
 .l-panels {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-xl);
   align-content: start;
+}
+/* A side panel never grows past its column: long unbroken content (a nowrap table, an email)
+   truncates or scrolls inside the panel instead of widening the pane. */
+.l-panels > *,
+.l-panel-block {
+  min-width: 0;
+  max-width: 100%;
 }
 .l-panel-block > h2 {
   display: flex;
@@ -101,6 +109,19 @@
 @media (max-width: 959px) {
   .l-record {
     grid-template-columns: minmax(0, 1fr);
+  }
+  /* Phone timeline: time and person go under the summary, so the summary keeps the width. */
+  .l-timeline-entry {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--space-md);
+    padding-block: var(--space-xs);
+  }
+  .l-timeline-entry > .l-tag {
+    grid-row: span 2;
+  }
+  .l-timeline-meta {
+    grid-column: 2;
   }
   .l-record > * + * {
     border-left: 0;

@@ -42,6 +42,8 @@ export const routes: readonly RouteRecordRaw[] = Object.freeze([
   {
     path: '/:rest(.*)*',
     component: () => import('../pages/NotFoundPage.vue'),
-    meta: { public: true, title: 'Page not found' },
+    // Public, and inside the shell when someone is signed in (App.vue: layout app + a session),
+    // so a mistyped address keeps the navigation.
+    meta: { public: true, layout: 'app', title: 'Page not found' },
   },
 ]);

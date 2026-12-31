@@ -44,6 +44,12 @@ describe('NavList (text-only a1 nav, DECISIONS 17)', () => {
       links.map((a) => a.find('.l-nav-count').exists() && a.get('.l-nav-count').text()),
     ).toEqual(['7', '1,284', false, false]);
     expect(links[1]!.attributes('aria-current')).toBe('page');
+    expect(links.map((a) => a.attributes('aria-label') ?? null)).toEqual([
+      'My day, 7',
+      'Contacts, 1,284',
+      null,
+      null,
+    ]);
   });
 
   it('formatCount groups thousands and drops missing or negative counts', () => {

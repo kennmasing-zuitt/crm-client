@@ -1,0 +1,99 @@
+/* Pipeline board (DESIGN.md board-column, deal-card; a1 pipeline.html; DECISIONS 17-18).
+   Tokens only; lengths of 3 px or more come from tokens. */
+.board {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(var(--board-column-min), 1fr));
+  gap: var(--board-gap);
+  margin-top: var(--space-sm);
+  overflow-x: auto;
+  padding-bottom: var(--space-sm);
+}
+.board.is-dragging,
+.board.is-dragging * {
+  cursor: grabbing;
+  user-select: none;
+}
+.board-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--page);
+}
+.board-col.is-drop .board-cards {
+  background: var(--selected);
+  outline: 1px dashed var(--primary);
+}
+.board-col-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-bottom: var(--space-sm);
+  border-bottom: var(--rule-heavy);
+  background: var(--page);
+}
+.board-track {
+  position: relative;
+  height: var(--marker);
+  margin-top: var(--space-lg);
+  background: var(--rule-strong);
+}
+.board-fill {
+  height: 100%;
+  background: var(--ink);
+}
+.board-pct {
+  position: absolute;
+  left: 0;
+  bottom: var(--space-xs);
+  font: var(--type-meta-sm);
+  color: var(--support);
+}
+.board-col-l1,
+.board-col-l2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-sm);
+  white-space: nowrap;
+}
+.board-col-l1 {
+  margin-top: var(--space-sm);
+}
+.board-col-name {
+  font: var(--type-data-strong);
+  color: var(--ink);
+}
+.board-col-meta {
+  font: var(--type-meta-sm);
+  color: var(--support);
+}
+.board-col-l2 b {
+  font: var(--type-data-strong);
+  color: var(--ink);
+}
+.board-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--board-gap);
+  min-height: var(--space-4xl);
+  margin: 0;
+  padding: var(--space-sm) 0;
+  list-style: none;
+}
+.board-drop-end {
+  height: var(--marker);
+  background: var(--primary);
+}
+.board-more {
+  align-self: flex-start;
+  padding: var(--space-xs) var(--space-sm);
+}
+@media (max-width: 720px) {
+  .board {
+    grid-template-columns: repeat(6, minmax(80vw, 1fr));
+    scroll-snap-type: x mandatory;
+  }
+  .board-col {
+    scroll-snap-align: start;
+  }
+}

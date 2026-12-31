@@ -80,6 +80,9 @@ describe('PageHeading facts line (tabular figures on numbers only)', () => {
       '74 deals · ₱180,172,000 total · Owner Andrea Reyes · Ticket TCK-26-0000412-7',
     );
     expect(w.get('.l-fact-sep').attributes('aria-hidden')).toBe('true');
+    expect(w.get('.l-fact-sep').text()).toBe('·');
+    expect(w.get('.l-fact-sep').element.textContent).toBe(' ·');
+    expect(w.get('.l-fact-sep').element.nextSibling?.textContent).toBe(' ');
   });
 
   it('a plain string facts line has no figure marks, and no facts draws no line', () => {

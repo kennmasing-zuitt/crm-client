@@ -1,0 +1,133 @@
+/* Deal card: about 76 px, 1 px rule edge, 4 px radius; selected = tint + 2 px cobalt marker. */
+.deal-card {
+  position: relative;
+  padding: var(--space-sm);
+  border: var(--hairline);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font: var(--type-data-md);
+  color: var(--ink);
+  touch-action: pan-x pan-y;
+}
+.deal-card.can-drag {
+  cursor: grab;
+  user-select: none;
+}
+.deal-card.is-selected {
+  padding-left: calc(var(--space-sm) - 1px);
+  border-left: var(--marker) solid var(--primary);
+  background: var(--selected);
+}
+.deal-card.is-lifted {
+  opacity: 0.4;
+}
+.deal-card.is-busy {
+  opacity: 0.7;
+}
+.deal-card.is-before::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(-1 * var(--space-xs) - 1px);
+  height: var(--marker);
+  background: var(--primary);
+}
+.deal-card-l1,
+.deal-card-l2,
+.deal-card-l3 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+.deal-card-name {
+  min-width: 0;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: var(--type-data-strong);
+  color: var(--ink);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: inherit;
+}
+.deal-card-name::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.deal-card-name:focus-visible {
+  outline: none;
+}
+.deal-card:has(.deal-card-name:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+.deal-card-own {
+  flex: none;
+  margin-left: auto;
+  font: var(--type-meta-sm);
+  color: var(--support);
+}
+.deal-card-l2 {
+  justify-content: space-between;
+  font: var(--type-meta-sm);
+  color: var(--support);
+}
+.deal-card-company {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.deal-card-l3 {
+  margin-top: var(--space-xs);
+}
+.deal-card-l3 .l-weight {
+  flex: 1;
+}
+.deal-card-l3 b {
+  flex: none;
+  font: var(--type-data-strong);
+}
+.deal-card-menu {
+  position: absolute;
+  top: var(--space-xs);
+  right: var(--space-xs);
+  z-index: 2;
+  opacity: 0;
+}
+.deal-card:hover .deal-card-menu,
+.deal-card:focus-within .deal-card-menu,
+.deal-card-menu:has([aria-expanded='true']) {
+  opacity: 1;
+}
+.deal-card:hover .deal-card-own,
+.deal-card:focus-within .deal-card-own {
+  visibility: hidden;
+}
+.deal-card-menu .deal-move {
+  background: var(--surface);
+}
+@media (hover: none) {
+  .deal-card-menu {
+    opacity: 1;
+  }
+  .deal-card-own {
+    visibility: hidden;
+  }
+}
+.deal-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 80;
+  margin: 0;
+  list-style: none;
+  pointer-events: none;
+  border-color: var(--border-control);
+  transition: none;
+}

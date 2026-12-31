@@ -10,8 +10,11 @@
 .l-filterbar-end {
   margin-left: auto;
   display: flex;
+  flex-wrap: wrap; /* on a phone the end group wraps instead of running off the screen */
+  justify-content: flex-end;
   align-items: center;
-  gap: var(--space-md);
+  gap: var(--space-sm) var(--space-md);
+  max-width: 100%;
 }
 .l-filterbar-count {
   font: var(--type-data-md);

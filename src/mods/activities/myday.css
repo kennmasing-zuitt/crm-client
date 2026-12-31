@@ -1,0 +1,118 @@
+/* Activities module: My day grid and lists. Tokens only (no-slop). */
+
+/* My day: 2 x 2 grid of lists (WINNER graft 1). */
+.a-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-xl);
+  align-items: start;
+}
+.a-col {
+  display: grid;
+  gap: var(--space-xl);
+  align-content: start;
+  min-width: 0;
+}
+.a-card {
+  background: var(--surface);
+  border: var(--hairline);
+  border-radius: var(--radius-md);
+  padding: var(--space-lg);
+  min-width: 0;
+}
+.a-card > h2 {
+  display: flex;
+  gap: var(--space-sm);
+  align-items: baseline;
+  margin-bottom: var(--space-sm);
+}
+.a-card > h2 .l-count {
+  font: var(--type-data-md);
+  color: var(--support);
+}
+.a-sub {
+  padding: var(--space-sm) 0 var(--space-xs);
+  font: var(--type-label-sm);
+  color: var(--support);
+}
+.a-list {
+  border-top: var(--hairline);
+}
+.a-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-height: var(--row);
+  border-bottom: var(--hairline);
+  font: var(--type-data-md);
+  color: var(--ink);
+}
+.a-row.is-overdue::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 calc(var(--space-lg) * -1);
+  width: var(--marker);
+  background: var(--danger);
+}
+.a-row-main {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.a-row-main a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.a-row-main a:hover,
+.a-row-main a:focus-visible {
+  color: var(--primary);
+  text-decoration: underline;
+}
+.a-row-meta {
+  margin-left: var(--space-sm);
+  color: var(--support);
+}
+.a-row-end {
+  flex: none;
+  font: var(--type-label-sm);
+  color: var(--ink);
+  font-feature-settings: 'tnum' 1;
+}
+.a-row-end.is-danger {
+  color: var(--danger);
+}
+.a-row-end.is-waiting {
+  color: var(--waiting-text);
+}
+.a-row .l-check {
+  flex: none;
+}
+.a-row-ref {
+  flex: none;
+  font: var(--type-meta-sm);
+  color: var(--support);
+}
+.a-row-prompt {
+  border-bottom: var(--hairline);
+  padding-bottom: var(--space-md);
+}
+@media (max-width: 1279px) {
+  .a-grid,
+  .a-col {
+    gap: var(--space-lg);
+  }
+}
+@media (max-width: 959px) {
+  .a-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .a-card {
+    padding: var(--space-md);
+  }
+  .a-row.is-overdue::before {
+    left: calc(var(--space-md) * -1);
+  }
+}

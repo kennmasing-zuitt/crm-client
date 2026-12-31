@@ -7,8 +7,10 @@ export const analyticsRoutes: RouteRecordRaw[] = [
     meta: { layout: 'app', perm: 'forecast:read', title: 'Forecast' },
   },
   {
-    path: '/trends',
-    component: () => import('./pages/TrendsPage.vue'),
-    meta: { layout: 'app', perm: 'analytics:read', title: 'Trends' },
+    path: '/reports',
+    component: () => import('./pages/ReportsPage.vue'),
+    meta: { layout: 'app', perm: 'analytics:read', title: 'Reports' },
   },
+  // The page was "Trends" before DECISIONS 20: old links land on Reports with their filters.
+  { path: '/trends', redirect: (to) => ({ path: '/reports', query: to.query }) },
 ];

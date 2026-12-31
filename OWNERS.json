@@ -1,7 +1,12 @@
 {
-  "c-people": ["src/mods/contacts/**", "src/mods/companies/**"],
-  "c-pipeline": ["src/mods/deals/**"],
-  "c-activities": ["src/mods/activities/**", "src/mods/mail/**"],
-  "c-service": ["src/mods/segments/**", "src/mods/campaigns/**", "src/mods/tickets/**"],
-  "c-insights": ["src/mods/analytics/**", "src/mods/ai/**"]
+  "c-people": ["src/mods/contacts/**", "src/mods/companies/**", "e2e/c-people/**"],
+  "c-pipeline": ["src/mods/deals/**", "e2e/c-pipeline/**"],
+  "c-activities": ["src/mods/activities/**", "src/mods/mail/**", "e2e/c-activities/**"],
+  "c-service": [
+    "src/mods/segments/**",
+    "src/mods/campaigns/**",
+    "src/mods/tickets/**",
+    "e2e/c-service/**"
+  ],
+  "c-insights": ["src/mods/analytics/**", "src/mods/ai/**", "e2e/c-insights/**"]
 }

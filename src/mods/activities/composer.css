@@ -1,0 +1,65 @@
+/* Activities module: the Log composer and its follow-up prompt. Tokens only (no-slop). */
+
+/* Log composer (a1 contact.html): a surface card, tabs on top, fields on a 2-column grid. */
+.a-composer {
+  background: var(--surface);
+  border: var(--hairline);
+  border-radius: var(--radius-md);
+  padding: 0 var(--space-md) var(--space-md);
+}
+.a-composer .l-tabs {
+  margin: 0 calc(var(--space-md) * -1);
+  padding: 0 var(--space-md);
+  min-height: var(--control);
+}
+.a-composer-body,
+.a-fields {
+  display: grid;
+  gap: var(--space-md);
+}
+.a-composer-body {
+  padding-top: var(--space-md);
+}
+.a-fields-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+.a-composer-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+}
+
+/* Follow-up prompt: shown in the composer after a call, or on a My day row after a task. */
+.a-prompt {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-md) 0 0;
+}
+.a-prompt-head {
+  display: flex;
+  gap: var(--space-sm);
+  align-items: baseline;
+  font: var(--type-data-md);
+}
+.a-prompt-head b {
+  font: var(--type-data-strong);
+  color: var(--ink);
+}
+.a-prompt-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+.a-prompt-other {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+@media (max-width: 959px) {
+  .a-fields-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

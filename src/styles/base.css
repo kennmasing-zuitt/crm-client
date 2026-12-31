@@ -133,3 +133,18 @@ svg {
 .l-scroll-x {
   overflow-x: auto;
 }
+/* One line with an ellipsis (long emails, domains, names); put the full value in a title. */
+.l-truncate {
+  display: inline-block;
+  max-width: 100%;
+  min-width: 0;
+  vertical-align: bottom;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* A .l-row on one line: the items truncate (with .l-truncate) instead of wrapping. */
+.l-row.l-row-nowrap {
+  flex-wrap: nowrap;
+  min-width: 0;
+}

@@ -6,7 +6,8 @@ import { currentNav, formatCount, type ShellNavGroup } from './shellNav';
 
 // The left nav: product name, then each section (label + 32 px text items with an optional count
 // at the right end). No icons (DECISIONS 17). Built by the app from the module nav files filtered
-// by can(); this component only draws it.
+// by can(); this component only draws it. A link with a count is named "My day, 7" (label, then
+// the figure), never the run-together "My day7".
 const props = defineProps<{ groups: ShellNavGroup[]; productName: string }>();
 const emit = defineEmits<{ navigate: [] }>();
 const route = useRoute();
@@ -28,6 +29,9 @@ const current = computed(() =>
         :key="item.to"
         :to="item.to"
         :aria-current="item.to === current ? 'page' : undefined"
+        :aria-label="
+          formatCount(item.count) ? `${item.label}, ${formatCount(item.count)}` : undefined
+        "
         @click="emit('navigate')"
       >
         <span class="l-nav-text">{{ item.label }}</span>

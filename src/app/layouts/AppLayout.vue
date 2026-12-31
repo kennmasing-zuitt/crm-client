@@ -14,6 +14,7 @@ import { SearchPalette } from '@/mods/search/public';
 
 import { navFor } from '../nav';
 import { isSearchShortcut } from './shortcuts';
+import { useNavCounts } from './useNavCounts';
 
 const router = useRouter();
 const { me } = useSession();
@@ -28,6 +29,10 @@ const groups = computed(() =>
     label: group.label,
     entries: group.entries.map(({ to, label }) => ({ to, label, count: navCounts.get(to) })),
   })),
+);
+useNavCounts(
+  computed(() => visible.value.flatMap((group) => group.entries)),
+  can,
 );
 // The palette's "Go to" list: the same destinations the nav shows this reader.
 const destinations = computed(() =>

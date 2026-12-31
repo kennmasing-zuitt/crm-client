@@ -2,6 +2,7 @@ import { GraphQLError } from 'graphql';
 
 import { keysOf, roleDef, scopeOf } from '@/lib/authz/table';
 import type { ModuleMocks } from '@/lib/registry/mocks';
+import { mockPersonName, mockTeam, mockUserId, type MockLocal } from '@/lib/registry/mockPeople';
 import { demoRoleFor } from '@/mods/roles/public';
 
 // Mock-mode answers for the sign-in steps (VITE_API=mock, development only). A demo email
@@ -29,14 +30,15 @@ function state() {
   const roleKey = session ? demoRoleFor(session.email) : null;
   if (!session || !roleKey) return { stage: null, me: null };
   if (session.stage !== 'FULL') return { stage: session.stage, me: null };
-  const [given = 'Demo', family = 'User'] = roleDef(roleKey).label.split(' ');
+  // demoRoleFor() accepted the address, so its local part is one of the demo accounts.
+  const local = session.email.trim().toLowerCase().split('@')[0] as MockLocal;
   const me = {
-    id: `mock-${session.email}`,
+    id: mockUserId(local),
     email: session.email,
-    name: { given, middle: null, family, suffix: null, display: `${given} ${family}` },
+    name: mockPersonName(local),
     roleKey,
     roleLabel: roleDef(roleKey).label,
-    team: roleDef(roleKey).hasTeam ? 'NCR' : null,
+    team: mockTeam(local),
     home: roleDef(roleKey).home,
     permissions: keysOf(roleKey),
     scopes: keysOf(roleKey).map((key) => ({ key, scope: SCOPES[scopeOf(roleKey, key) ?? 'A'] })),

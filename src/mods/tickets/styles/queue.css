@@ -1,0 +1,5 @@
+/* Queue: the subject takes the width left over and truncates, so SLA stays on screen. */
+.tk-queue .l-table td.l-pri {
+  width: 100%;
+  max-width: 0;
+}

@@ -4,6 +4,7 @@
 /* Weight bar: an outlined rule-strong track whose length is the value's share of the largest,
    with the inked part at the stage weight (the canvas bar). */
 .l-weight {
+  position: relative;
   height: var(--weight-bar-height);
   min-width: 0;
 }
@@ -20,8 +21,19 @@
   left: -1px;
   background: var(--ink);
 }
+/* Forecast bar (WINNER graft 1): the previous period's value as a tick across the bar, on the
+   same scale as the track; the element sets its own left: n%. */
+.l-weight-tick {
+  position: absolute;
+  top: calc(-1 * var(--space-xs) / 2);
+  bottom: calc(-1 * var(--space-xs) / 2);
+  width: var(--marker);
+  margin-left: calc(-1 * var(--marker) / 2);
+  background: var(--support);
+}
 @media (forced-colors: active) {
-  .l-weight-fill {
+  .l-weight-fill,
+  .l-weight-tick {
     background: CanvasText;
   }
 }
@@ -49,7 +61,7 @@
 }
 
 /* Heading facts: figures in ink and tabular, words in support grey. A fact never breaks inside;
-   the line wraps at the separators. */
+   the line wraps after a separator dot, never before it. */
 .l-heading-facts b {
   font-weight: 600;
   color: var(--ink);
@@ -58,7 +70,7 @@
   white-space: nowrap;
 }
 .l-fact-sep {
-  white-space: pre-wrap;
+  white-space: pre;
 }
 
 /* Drawer stepping header: "3 of 12 in Proposal" with previous and next. */

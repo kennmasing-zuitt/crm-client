@@ -3,33 +3,6 @@
   padding: var(--space-xl) var(--gutter) var(--space-3xl);
   min-width: 0;
 }
-.l-heading {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  column-gap: var(--space-lg);
-  padding-bottom: var(--heading-gap);
-  margin-bottom: var(--heading-gap);
-  border-bottom: var(--rule-heavy);
-}
-.l-heading h1 {
-  color: var(--ink);
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.l-heading-facts {
-  grid-column: 1;
-  margin-top: var(--space-sm);
-  font: var(--type-data-md);
-  color: var(--support);
-}
-.l-heading-actions {
-  grid-column: 2;
-  grid-row: 1;
-  display: flex;
-  gap: var(--space-sm);
-  align-items: center;
-}
 .l-section {
   display: grid;
   gap: var(--space-md);
@@ -80,6 +53,7 @@
 .l-datarows {
   display: grid;
   grid-template-columns: var(--property-label) minmax(0, 1fr);
+  align-content: start; /* rows keep their height when the list is stretched to a column */
   column-gap: var(--space-lg);
 }
 .l-datarow {

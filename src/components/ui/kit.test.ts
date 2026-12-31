@@ -21,6 +21,18 @@ describe('form fields: labels only, the name on the input itself (LESSONS rule 3
     expect(w.get('[role=alert]').text()).toBe('Enter an email address.');
   });
 
+  it('LInput passes min and max to a date input, and leaves them off when not given', () => {
+    const w = mount(LInput, {
+      props: { label: 'Close date', type: 'date', min: '2026-12-01', max: '2026-12-31' },
+    });
+    expect(w.get('input').attributes()).toMatchObject({ min: '2026-12-01', max: '2026-12-31' });
+    const plain = mount(LInput, { props: { label: 'Name' } })
+      .get('input')
+      .attributes();
+    expect(plain.min).toBeUndefined();
+    expect(plain.max).toBeUndefined();
+  });
+
   it('LCodeInput is one numeric one-time-code field that keeps digits only', async () => {
     const w = mount(LCodeInput, {
       props: {

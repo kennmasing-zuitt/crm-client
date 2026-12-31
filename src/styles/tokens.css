@@ -70,6 +70,9 @@
   --gutter-narrow: 16px;
   --section-gap: 32px;
   --heading-gap: 16px;
+  /* A heading title keeps at least this width; when its actions do not fit beside it they wrap
+     below the title (phones with several record actions). */
+  --heading-title-min: 160px;
   --row: 36px;
   --row-compact: 32px;
   --control: 40px;
@@ -102,6 +105,7 @@
   --icon: 16px;
   --dot: 8px;
   --cell-max: 320px;
+  --cell-max-narrow: 240px;
   --menu-width: 224px;
   --record-centre-min: 480px;
   --picker-height: 288px;

@@ -1,4 +1,4 @@
-// The only e2e file that reads the environment. playwright.config.ts sets all three.
+// The only e2e file that reads the environment. playwright.config.ts sets the first three.
 function need(name: string): string {
   const value = process.env[name];
   if (!value) throw new Error(`${name} is not set. Run the suite with: npm run e2e`);
@@ -17,5 +17,9 @@ export const e2eEnv = {
   /** Folder for what the specs share during one run (sessions, used codes, sign-in budget). */
   get stateDir() {
     return need('E2E_STATE_DIR');
+  },
+  /** E2E_GRAPHQL_LOG=1 writes one line per GraphQL request to the state folder (request audit). */
+  get graphqlLog() {
+    return !!process.env.E2E_GRAPHQL_LOG;
   },
 };

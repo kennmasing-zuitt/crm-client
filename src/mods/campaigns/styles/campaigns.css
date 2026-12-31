@@ -1,0 +1,9 @@
+/* Campaign page: the queued message as sent, wrapped. Tokens only. */
+.cp-body {
+  padding: var(--space-lg);
+  border: var(--hairline);
+  background: var(--surface);
+  font: var(--type-body-md);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

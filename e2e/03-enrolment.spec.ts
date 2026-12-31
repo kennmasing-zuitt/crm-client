@@ -44,6 +44,10 @@ test('a new account sets its password, enrols its authenticator and lands home',
   const password = strongPassword();
   await page.getByLabel('New password', { exact: true }).fill(password);
   await page.getByLabel('Repeat new password').fill(password);
+  // This click sends two AUTH-bucket calls: setNewPassword, then the enrol page's
+  // beginTotpEnrolment (contract auth.graphql @limit). Both count, or the next spec's window
+  // starts two calls short (CSAT shares the bucket).
+  await spendAuth(2);
   await page.getByRole('button', { name: 'Continue' }).click();
 
   await expect(page).toHaveURL(/\/sign-in\/enrol$/);
@@ -81,7 +85,7 @@ test('a new account sets its password, enrols its authenticator and lands home',
     /^Segments/,
     /^Campaigns/,
     /^Forecast/,
-    /^Trends/,
+    /^Reports/,
   ]);
   await page.screenshot({ path: testInfo.outputPath('palette-1440.png'), animations: 'disabled' });
   await page.keyboard.type('pipe');

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 
-import { LPager, PageHeading } from '@/components/ui';
+import { LPager, LSpinner, PageHeading } from '@/components/ui';
 import { useQuery } from '@/lib/async/useQuery';
 
 import { type AuditQuery, fetchAuditActors, fetchAuditEvents } from '../audit.api';
@@ -30,7 +30,9 @@ const actorOptions = computed(() =>
 const total = computed(() => events.data.value?.total ?? 0);
 const pageCount = computed(() => Math.max(1, Math.ceil(total.value / PAGE_SIZE)));
 const facts = computed(() =>
-  events.data.value ? `${total.value.toLocaleString('en-PH')} events` : undefined,
+  events.data.value
+    ? `${total.value.toLocaleString('en-PH')} ${total.value === 1 ? 'event' : 'events'}`
+    : undefined,
 );
 </script>
 
@@ -43,5 +45,6 @@ const facts = computed(() =>
       <AuditTable :events="events.data.value.items" empty="No events" />
       <LPager v-if="pageCount > 1" v-model:page="page" :page-count="pageCount" />
     </template>
+    <LSpinner v-else />
   </div>
 </template>
