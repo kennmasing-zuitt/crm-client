@@ -7,6 +7,11 @@ export const segmentsRoutes: RouteRecordRaw[] = [
     meta: { layout: 'app', perm: 'segments:read', title: 'Segments' },
   },
   {
+    path: '/segments/new',
+    component: () => import('./pages/SegmentPage.vue'),
+    meta: { layout: 'app', perm: 'segments:write', title: 'New segment' },
+  },
+  {
     path: '/segments/:id',
     component: () => import('./pages/SegmentPage.vue'),
     props: true,

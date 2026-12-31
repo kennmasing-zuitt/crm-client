@@ -1,0 +1,138 @@
+/* Ticket page (a1 ticket.html): message blocks, reply box, SLA rule, CSAT score. Tokens only. */
+.tk-centre {
+  background: var(--page);
+}
+.tk-msgs {
+  display: grid;
+  gap: var(--space-md);
+}
+.tk-msg,
+.tk-reply,
+.tk-csat {
+  background: var(--surface);
+  border: var(--hairline);
+  border-radius: var(--radius-md);
+  min-width: 0;
+}
+.tk-msg.is-internal {
+  border-style: dashed;
+  border-color: var(--border-control);
+}
+.tk-msg-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-lg);
+  border-bottom: var(--hairline);
+  font: var(--type-data-strong);
+}
+.tk-msg.is-internal .tk-msg-head {
+  border-bottom-style: dashed;
+  border-bottom-color: var(--border-control);
+}
+.tk-msg-kind {
+  font: var(--type-meta-sm);
+  color: var(--support);
+}
+.tk-msg-time {
+  margin-left: auto;
+  font: var(--type-meta-sm);
+  color: var(--support);
+  white-space: nowrap;
+}
+.tk-msg-body {
+  padding: var(--space-md) var(--space-lg);
+  font: var(--type-body-md);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.tk-reply .l-tabs {
+  padding: 0 var(--space-lg);
+}
+.tk-reply-body {
+  display: grid;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg) var(--space-lg);
+}
+.tk-reply-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.tk-sla {
+  display: grid;
+  gap: var(--space-sm);
+}
+.tk-sla-rule {
+  height: var(--marker);
+  background: var(--rule-strong);
+}
+.tk-sla-rule.is-waiting {
+  background: var(--waiting);
+}
+.tk-sla-rule.is-danger {
+  background: var(--danger);
+}
+.tk-sla-rule.is-success {
+  background: var(--success);
+}
+.tk-csat {
+  display: grid;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+}
+.tk-csat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+.tk-score {
+  display: flex;
+  gap: var(--space-sm);
+}
+.tk-score > span {
+  display: inline-grid;
+  place-items: center;
+  width: var(--control-sm);
+  height: var(--control-sm);
+  border: var(--control-edge);
+  border-radius: var(--radius-sm);
+  font: var(--type-data-md);
+  font-feature-settings: 'tnum' 1;
+}
+.tk-score > span.is-on {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface);
+}
+.tk-assoc {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: var(--row);
+  border-bottom: var(--hairline);
+  font: var(--type-data-md);
+  min-width: 0;
+}
+.tk-assoc > a {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tk-assoc-tail {
+  flex: none;
+  font: var(--type-meta-sm);
+  color: var(--support);
+}
+/* A property value that would wrap truncates instead (full value in its title). */
+.tk-ellipsis {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

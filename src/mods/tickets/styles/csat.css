@@ -1,0 +1,28 @@
+/* Public CSAT score: five native radios drawn as the same boxes as the closed-ticket view. */
+.tk-score-pick {
+  display: flex;
+  gap: var(--space-sm);
+}
+.tk-score-pick label {
+  display: inline-grid;
+  place-items: center;
+  width: var(--control);
+  height: var(--control);
+  border: var(--control-edge);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font: var(--type-label-ui);
+  cursor: pointer;
+}
+.tk-score-pick label:hover {
+  border-color: var(--ink);
+}
+.tk-score-pick label:has(input:checked) {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface);
+}
+.tk-score-pick label:has(input:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
