@@ -16,5 +16,15 @@ export default defineConfig({
       '/graphql': { target: apiTarget, changeOrigin: false },
     },
   },
-  test: { environment: 'node', include: ['src/**/*.test.ts'] },
+  build: {
+    // Top-level await in main.ts (mock mode is installed before the router starts).
+    target: 'es2022',
+  },
+  test: {
+    environment: 'node',
+    include: ['src/**/*.test.ts'],
+    maxWorkers: 2,
+    // One graphql realm: @graphql-tools must load the same (ESM) graphql the tests import.
+    server: { deps: { inline: [/@graphql-tools\//] } },
+  },
 });

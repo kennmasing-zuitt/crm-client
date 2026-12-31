@@ -44,7 +44,9 @@ export function decide(to: Target, session: AuthState): true | RouteLocationRaw 
   return true;
 }
 
-export function toTarget(to: RouteLocationNormalized): Target {
+export function toTarget(
+  to: Pick<RouteLocationNormalized, 'path' | 'fullPath' | 'query' | 'meta' | 'matched'>,
+): Target {
   const perms = to.matched.flatMap((record) => (record.meta.perm ? [record.meta.perm] : []));
   return { path: to.path, fullPath: to.fullPath, query: to.query, meta: to.meta, perms };
 }
