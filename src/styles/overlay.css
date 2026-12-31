@@ -1,0 +1,83 @@
+.l-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: var(--scrim);
+  display: flex;
+}
+.l-drawer {
+  margin-left: auto;
+  width: 360px;
+  max-width: 100%;
+  height: 100%;
+  background: var(--surface);
+  border-left: 1px solid var(--ink);
+  display: flex;
+  flex-direction: column;
+}
+.l-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 12px 12px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.l-drawer-head h2 {
+  font: 600 16px/20px var(--font);
+  letter-spacing: -0.005em;
+}
+.l-drawer-body {
+  padding: 16px 20px;
+  display: grid;
+  gap: 14px;
+  overflow: auto;
+  align-content: start;
+  flex: 1;
+}
+.l-drawer-foot {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  padding: 12px 20px;
+  border-top: 1px solid var(--line);
+}
+.l-scrim-modal {
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.l-modal {
+  width: 480px;
+  max-width: 100%;
+  max-height: 100%;
+  background: var(--surface);
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  display: flex;
+  flex-direction: column;
+}
+.l-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 12px 0 20px;
+}
+.l-modal-head h2 {
+  font: 600 16px/20px var(--font);
+  letter-spacing: -0.005em;
+}
+.l-modal-body {
+  padding: 12px 20px 20px;
+  display: grid;
+  gap: 14px;
+  overflow: auto;
+  align-content: start;
+}
+.l-modal-foot {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  padding: 0 20px 20px;
+}

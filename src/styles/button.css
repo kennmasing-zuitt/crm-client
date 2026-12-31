@@ -1,0 +1,134 @@
+.l-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  position: relative;
+}
+.l-btn:hover {
+  background: var(--sunken);
+  border-color: var(--ink-2);
+}
+.l-btn:active {
+  background: var(--line);
+}
+.l-btn-primary {
+  background: var(--blue-700);
+  border-color: var(--blue-700);
+  color: var(--surface);
+}
+.l-btn-primary:hover {
+  background: var(--blue-800);
+  border-color: var(--blue-800);
+}
+.l-btn-primary:active {
+  background: var(--blue-900);
+  border-color: var(--blue-900);
+}
+.l-btn-danger {
+  background: var(--danger-700);
+  border-color: var(--danger-700);
+  color: var(--surface);
+}
+.l-btn-danger:hover,
+.l-btn-danger:active {
+  background: var(--danger-800);
+  border-color: var(--danger-800);
+}
+.l-btn-ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--blue-700);
+}
+.l-btn-ghost:hover {
+  background: var(--blue-50);
+  border-color: transparent;
+}
+.l-btn-ghost:active {
+  background: var(--blue-100);
+}
+.l-btn-sm {
+  height: 28px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+.l-btn-lg {
+  height: 40px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+.l-btn-icon {
+  width: 32px;
+  padding: 0;
+}
+.l-btn-icon.l-btn-sm {
+  width: 28px;
+}
+.l-btn-icon.l-btn-ghost {
+  color: var(--ink-2);
+}
+.l-btn-block {
+  width: 100%;
+}
+.l-btn:disabled:not(.is-loading),
+.l-btn:disabled:not(.is-loading):hover {
+  background: var(--sunken);
+  border-color: var(--line);
+  color: var(--ink-3);
+  cursor: not-allowed;
+}
+.l-btn.is-loading {
+  cursor: progress;
+}
+.l-btn-ghost:disabled:not(.is-loading),
+.l-btn-ghost:disabled:not(.is-loading):hover {
+  background: transparent;
+  border-color: transparent;
+}
+.l-btn.is-loading > :not(.l-spinner) {
+  visibility: hidden;
+}
+.l-btn.is-loading > .l-spinner {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+.l-spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--line);
+  border-top-color: currentcolor;
+  border-radius: 50%;
+  animation: l-spin 0.7s linear infinite;
+  color: var(--blue-700);
+}
+.l-btn .l-spinner {
+  border-color: transparent;
+  border-top-color: currentcolor;
+  border-right-color: currentcolor;
+  color: inherit;
+}
+.l-spinner-lg {
+  width: 24px;
+  height: 24px;
+}
+@keyframes l-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .l-spinner {
+    animation-duration: 2s;
+  }
+}

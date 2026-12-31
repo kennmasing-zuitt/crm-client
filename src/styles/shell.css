@@ -1,0 +1,82 @@
+.l-shell-head {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.l-top {
+  display: flex;
+  align-items: stretch;
+  min-height: 48px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.l-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px 0 28px;
+  color: var(--ink);
+  font: 600 16px/20px var(--font);
+  letter-spacing: -0.01em;
+}
+.l-brand:hover {
+  text-decoration: none;
+}
+.l-mark {
+  width: 28px;
+  height: 28px;
+  background: var(--blue-700);
+  color: var(--surface);
+  display: grid;
+  place-items: center;
+  border-radius: 2px;
+  flex: none;
+  font: 700 17px/1 var(--font);
+}
+.l-mark-lg {
+  width: 40px;
+  height: 40px;
+  font-size: 24px;
+}
+.l-top-meta {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.l-user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  border-left: 1px solid var(--line);
+  white-space: nowrap;
+}
+.l-user-nm {
+  display: flex;
+  flex-direction: column;
+  line-height: 16px;
+}
+.l-user-nm b {
+  font-weight: 600;
+}
+.l-user-nm small {
+  font-size: 11px;
+  color: var(--ink-3);
+  font-weight: 500;
+}
+.l-avatar {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  background: var(--blue-100);
+  color: var(--blue-800);
+  font: 600 11px/1 var(--font);
+  border-radius: 2px;
+  letter-spacing: 0.02em;
+  flex: none;
+}

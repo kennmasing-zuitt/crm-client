@@ -1,0 +1,76 @@
+@media screen and (max-width: 760px) {
+  .l-shell {
+    display: block;
+    min-height: 0;
+  }
+  .l-rail {
+    display: none;
+  }
+  .l-main {
+    padding-bottom: calc(56px + env(safe-area-inset-bottom));
+  }
+  .l-brand {
+    padding: 0 8px 0 12px;
+  }
+  .l-top-meta,
+  .l-top .l-user-nm {
+    display: none;
+  }
+  .l-user {
+    margin-left: auto;
+    padding: 0 12px;
+    border-left: 0;
+  }
+  .l-tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    display: flex;
+    align-items: stretch;
+    height: calc(56px + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+  }
+  .l-tabbar > a,
+  .l-tabbar > button {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 0 2px;
+    border: 0;
+    border-top: 2px solid transparent;
+    background: none;
+    color: var(--ink-2);
+    font: 500 11px/14px var(--font);
+    cursor: pointer;
+  }
+  .l-tabbar > a:hover {
+    text-decoration: none;
+  }
+  .l-tabbar span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .l-tabbar > :active {
+    background: var(--sunken);
+  }
+  .l-tabbar > :focus-visible {
+    outline-offset: -2px;
+  }
+  .l-tabbar > [aria-current='page'],
+  .l-tabbar > .is-current {
+    color: var(--blue-700);
+    background: var(--blue-50);
+    border-top-color: var(--blue-700);
+    font-weight: 600;
+  }
+}

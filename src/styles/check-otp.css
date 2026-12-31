@@ -1,0 +1,61 @@
+.l-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: 500;
+  min-height: 20px;
+}
+.l-check input {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: var(--surface);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex: none;
+}
+.l-check input:hover {
+  border-color: var(--ink-2);
+}
+.l-check input:checked {
+  background: var(--blue-700);
+  border-color: var(--blue-700);
+}
+.l-check input:checked::after {
+  content: '';
+  width: 9px;
+  height: 5px;
+  border-left: 2px solid var(--surface);
+  border-bottom: 2px solid var(--surface);
+  transform: translateY(-1px) rotate(-45deg);
+}
+.l-check input:disabled {
+  background: var(--sunken);
+  border-color: var(--line);
+  cursor: not-allowed;
+}
+.l-check input:disabled:checked {
+  background: var(--line-strong);
+  border-color: var(--line-strong);
+}
+.l-check.is-disabled {
+  color: var(--ink-3);
+  cursor: not-allowed;
+}
+.l-otp {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr));
+  gap: 8px;
+  max-width: calc(var(--n, 6) * 60px);
+}
+.l-otp .l-input {
+  height: 52px;
+  padding: 0;
+  text-align: center;
+  font: 600 22px/1 var(--font);
+}

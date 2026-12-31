@@ -1,0 +1,140 @@
+.l-page {
+  padding: 0 24px 48px;
+  min-width: 0;
+}
+.l-page-head {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  padding: 20px 0 16px;
+}
+.l-page-head h1 {
+  font: 600 28px/32px var(--font);
+  letter-spacing: -0.02em;
+}
+.l-page-head .l-count {
+  font: 500 14px/24px var(--font);
+  color: var(--ink-3);
+}
+.l-page-head .l-end {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.l-panel {
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.l-page > .l-panel,
+.l-page > .l-bleed {
+  margin-left: -24px;
+  margin-right: -24px;
+}
+.l-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+}
+.l-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.l-stack-sm {
+  gap: 8px;
+}
+.l-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.l-row-end {
+  margin-left: auto;
+}
+.l-section {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr);
+  gap: 8px 24px;
+  padding: 14px 0 16px;
+  border-top: 1px solid var(--line);
+}
+.l-section > h3 {
+  font: 600 11px/16px var(--font);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  padding-top: 2px;
+}
+.l-section > h3 .l-n {
+  display: block;
+  color: var(--ink-3);
+  font-weight: 500;
+}
+.l-signed {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  color: var(--green-800);
+  font-weight: 600;
+}
+.l-signed svg {
+  color: var(--green-700);
+}
+.l-signed span {
+  color: var(--ink-2);
+  font-weight: 400;
+}
+.l-addendum {
+  border-left: 2px solid var(--ink);
+  padding: 2px 0 2px 14px;
+  max-width: calc(76ch + 16px);
+}
+.l-addendum header {
+  display: flex;
+  gap: 6px 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 4px;
+}
+.l-addendum header b {
+  font-weight: 600;
+}
+.l-addendum p {
+  line-height: 20px;
+}
+@media (max-width: 760px) {
+  .l-page {
+    padding: 0 12px 32px;
+  }
+  .l-page > .l-panel,
+  .l-page > .l-bleed {
+    margin-left: -12px;
+    margin-right: -12px;
+  }
+  .l-page-head {
+    padding: 16px 0 12px;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    align-items: center;
+  }
+  .l-page-head h1 {
+    font-size: 22px;
+    line-height: 28px;
+  }
+  .l-grid-2 {
+    grid-template-columns: 1fr;
+  }
+  .l-section {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .l-section > h3 .l-n {
+    display: inline;
+    margin-right: 6px;
+  }
+}

@@ -1,0 +1,31 @@
+:root {
+  --canvas: #f5f7fa;
+  --surface: #fff;
+  --sunken: #edf1f5;
+  --line: #d9e0e7;
+  --line-strong: #7c8a9a;
+  --ink: #0d1b2a;
+  --ink-2: #3a4a5b;
+  --ink-3: #586779;
+  --blue-900: #062e66;
+  --blue-800: #083d85;
+  --blue-700: #0a4da6;
+  --blue-200: #bfd3ee;
+  --blue-100: #e7eff9;
+  --blue-50: #f2f6fc;
+  --green-800: #065c3b;
+  --green-700: #08734a;
+  --green-200: #a9d9bf;
+  --green-100: #e3f3ea;
+  --danger-800: #8f1a12;
+  --danger-700: #b42318;
+  --danger-200: #f0b8b2;
+  --danger-100: #fdecea;
+  --warning-800: #7a4d00;
+  --warning-200: #e9c877;
+  --warning-100: #fff3d6;
+  --scrim: rgb(13 27 42 / 32%);
+  --font: 'Hanken Grotesk Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --head-h: 48px;
+  --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%233a4a5b' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}

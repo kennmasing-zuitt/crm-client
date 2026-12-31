@@ -1,0 +1,135 @@
+.l-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.l-field > label,
+.l-field > .l-field-label {
+  font: 500 12px/16px var(--font);
+  color: var(--ink-2);
+}
+.l-req {
+  color: var(--danger-700);
+  margin-left: 2px;
+}
+.l-input,
+.l-select,
+.l-textarea {
+  width: 100%;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.l-input:hover,
+.l-select:hover,
+.l-textarea:hover {
+  border-color: var(--ink-2);
+}
+.l-input:focus,
+.l-select:focus,
+.l-textarea:focus {
+  outline: 2px solid var(--blue-700);
+  outline-offset: 1px;
+  border-color: var(--blue-700);
+}
+.l-textarea {
+  height: auto;
+  padding: 6px 8px;
+  line-height: 18px;
+  resize: vertical;
+  display: block;
+}
+.l-select {
+  appearance: none;
+  padding-right: 28px;
+  background-image: var(--chev);
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  cursor: pointer;
+}
+.l-input:disabled,
+.l-select:disabled,
+.l-textarea:disabled,
+.l-input:read-only,
+.l-textarea:read-only {
+  background: var(--sunken);
+  border-color: var(--line);
+  color: var(--ink-2);
+  opacity: 1;
+  -webkit-text-fill-color: var(--ink-2);
+}
+.l-input:disabled,
+.l-select:disabled,
+.l-textarea:disabled {
+  cursor: not-allowed;
+}
+.l-input.is-error,
+.l-select.is-error,
+.l-textarea.is-error {
+  border-color: var(--danger-700);
+}
+.l-input.is-mono {
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+.l-input-lg {
+  height: 40px;
+  font-size: 14px;
+  padding: 0 10px;
+}
+.l-err {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  color: var(--danger-700);
+  font: 500 12px/16px var(--font);
+}
+.l-input-wrap {
+  position: relative;
+  display: flex;
+}
+.l-input-wrap.has-icon > svg {
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  margin-top: -8px;
+  color: var(--ink-3);
+  pointer-events: none;
+}
+.l-input-wrap.has-icon > .l-input {
+  padding-left: 30px;
+}
+.l-input-wrap.has-end > .l-input {
+  padding-right: 36px;
+}
+.l-input-end {
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  color: var(--ink-3);
+  font: 500 12px/16px var(--font);
+}
+span.l-input-end {
+  padding: 0 6px;
+  pointer-events: none;
+}
+button.l-input-end {
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+  border-radius: 2px;
+}
+button.l-input-end:hover {
+  color: var(--ink);
+  background: var(--sunken);
+}
