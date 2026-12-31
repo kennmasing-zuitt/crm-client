@@ -25,16 +25,23 @@ export const REASON_LABEL: Record<DenyReason, string> = {
   RANK: 'Rank',
 };
 
-const ACTION_LABEL: Record<string, string> = {
+// One label per action the server writes (crm-server src/mods/audit/tests/actions.test.ts).
+export const ACTION_LABEL: Record<string, string> = {
   'auth.sign-in': 'Sign-in',
   'auth.sign-out': 'Sign-out',
   'auth.sign-out-everywhere': 'Sign-out everywhere',
   'auth.password-change': 'Password change',
   'auth.totp-enrol': 'Authenticator set up',
-  'auth.security-settings': 'Security settings changed',
+  'auth.totp': 'Authenticator code',
+  'auth.lockout': 'Account locked',
+  'security.denied-permission': 'Refused: no permission',
+  'security.denied-scope': 'Refused: outside scope',
+  'security.denied-rank': 'Refused: rank rule',
+  'security.settings-update': 'Security settings changed',
   'users.view': 'Account opened',
   'users.create': 'Account created',
   'users.update': 'Account edited',
+  'users.change-role': 'Role changed',
   'users.set-status': 'Account status changed',
   'users.temp-password': 'Temporary password issued',
   'users.unlock': 'Account unlocked',
