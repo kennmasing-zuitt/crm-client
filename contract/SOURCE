@@ -1,1 +1,1 @@
-3eafcbd4bb00852530925ea07b9509a718a025f9 ci(platform): day-1 checks: clock, boot-dist, prove-rules, ownership coverage, gitleaks proof, PR title
+6e9be4f5e162972debda50c7e2659f271b455675 test(contract): prove SEGMENT records and UserRef owners (DECISIONS 16)

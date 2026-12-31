@@ -7,6 +7,7 @@ const PATHS: Record<RecordType, string | null> = {
   DEAL: '/deals',
   TICKET: '/tickets',
   CAMPAIGN: '/campaigns',
+  SEGMENT: '/segments',
   ACTIVITY: null,
 };
 
@@ -16,6 +17,7 @@ export const TYPE_LABELS: Record<RecordType, string> = {
   DEAL: 'Deals',
   TICKET: 'Tickets',
   CAMPAIGN: 'Campaigns',
+  SEGMENT: 'Segments',
   ACTIVITY: 'Activities',
 };
 

@@ -5,6 +5,7 @@ import { nextTick } from 'vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
 
 import SearchPalette from './components/SearchPalette.vue';
+import { recordPath, TYPE_LABELS } from './paths';
 
 vi.mock('./search.api', () => ({
   searchRecords: vi.fn(async () => [
@@ -65,5 +66,13 @@ describe('SearchPalette (records by type, then Go to)', () => {
     await flushPromises();
     expect(router.currentRoute.value.path).toBe('/contacts/c1');
     w.unmount();
+  });
+});
+
+describe('record paths', () => {
+  it('a segment hit opens its segment page (DECISIONS 16: SEGMENT is a record type)', () => {
+    expect(recordPath({ type: 'SEGMENT', id: 's 1' })).toBe('/segments/s%201');
+    expect(TYPE_LABELS.SEGMENT).toBe('Segments');
+    expect(recordPath({ type: 'ACTIVITY', id: 'a1' })).toBeNull();
   });
 });
