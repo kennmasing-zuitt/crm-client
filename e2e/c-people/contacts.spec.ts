@@ -47,6 +47,8 @@ test('Contacts: team scope, saved views, search, row height and phone layout', a
   expect(found).toBeLessThan(2000);
   await expect(page).toHaveURL(new RegExp(`q=${prefix}`));
   await page.getByLabel('Search contacts').fill('');
+  await expect(page).not.toHaveURL(/q=/);
+  await expect(page.locator('.l-filterbar-count')).toHaveText('88 contacts');
 
   await page.getByRole('button', { name: '32' }).click();
   await expect(page.getByRole('table', { name: 'Contacts' })).toHaveClass(/is-compact/);
